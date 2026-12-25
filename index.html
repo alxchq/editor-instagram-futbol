@@ -4,78 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor de publicaciones</title>
-<meta name="claude:search" content="Editor para montar publicaciones de fútbol para Instagram desde el móvil. Se eligen fotos propias, una plantilla de cuadrícula y dos líneas de texto, y sale una imagen vertical con una franja negra, titular amarillo o naranja, segunda línea blanca y firma. Collage, plantilla de noticias, creador de imágenes para redes.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap">
+<meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se eligen fotos propias, una plantilla de cuadrícula y el texto, y salen imágenes verticales: portadas con franja negra y titular dorado o naranja, y páginas interiores blancas o negras con texto, frase resaltada y foto. Collage, plantilla de noticias, creador de imágenes para redes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Oswald:wght@700&display=swap">
 <style>
-/* Una sola columna para el móvil: vista previa fija arriba, controles debajo. Siempre oscuro, como las imágenes. */
+/* Una sola columna para el móvil: vista previa fija arriba, controles debajo. Siempre oscuro, como las portadas. */
 :root {
   color-scheme: dark;
-  --fondo: #0d0e10;
-  --panel: #17191d;
-  --borde: #2b2f36;
-  --texto: #f2f2ee;
+  --fondo: #0b0c0f;
+  --panel: #15171c;
+  --borde: #2a2e37;
+  --texto: #f4f3ee;
   --suave: #9aa0aa;
-  --marca: #ffd60a;
+  --marca: #ffd21f;
   --aviso: #ff7a59;
-  --titular: "Anton", Impact, "Arial Narrow", sans-serif;
+  --titular: "Oswald", "Anton", Impact, "Arial Narrow", sans-serif;
   --cuerpo: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--cuerpo); font-size: 16px; }
-main { max-width: 560px; margin: 0 auto; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 16px; }
-h1 { font-family: var(--titular); font-weight: 400; font-size: 26px; letter-spacing: .02em; text-transform: uppercase; margin: 16px 0 0; }
+main { max-width: 560px; margin: 0 auto; padding: 0 16px 56px; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-family: var(--titular); font-weight: 700; font-size: 24px; letter-spacing: .03em; text-transform: uppercase; margin: 14px 0 0; }
+h1 em { font-style: normal; color: var(--marca); }
 h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 0; }
 p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.4; }
-.vista { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: 8px 0; display: flex; justify-content: center; }
-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 46vh; touch-action: none; border-radius: 6px; background: #000; }
-section { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.vista { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 44vh; touch-action: none; border-radius: 8px; background: #000; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.paginas { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+.paginas button { flex: 0 0 auto; min-height: 38px; padding: 6px 12px; font-size: 14px; }
+section { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
-input[type=text] { font: inherit; font-weight: 400; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 12px; width: 100%; min-width: 0; }
+input[type=text], textarea { font: inherit; font-weight: 400; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; width: 100%; min-width: 0; }
+textarea { min-height: 120px; resize: vertical; line-height: 1.35; }
 input[type=range] { width: 100%; accent-color: var(--marca); height: 32px; }
 .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fila > span { font-size: 14px; font-weight: 600; flex: 0 0 100%; }
-button { font: inherit; font-weight: 600; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
-button[aria-pressed=true] { border-color: var(--marca); color: var(--marca); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--marca); color: var(--marca); background: #1d1a08; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
 button:disabled { opacity: .4; cursor: default; }
-button.principal { background: var(--marca); border-color: var(--marca); color: #111; font-weight: 700; width: 100%; font-size: 17px; }
+button.principal { background: linear-gradient(#ffe24a, #ffb300); border-color: #ffb300; color: #111; font-weight: 700; width: 100%; font-size: 17px; min-height: 52px; }
 .color i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--borde); }
 .mini { display: grid; gap: 2px; width: 26px; height: 32px; margin: 0 auto 4px; }
 .mini b { background: currentColor; border-radius: 1px; opacity: .8; }
 .plantilla { padding: 8px 10px; font-size: 13px; min-width: 60px; }
-#resultado img { max-width: 100%; border-radius: 6px; display: block; }
-#resultado { display: flex; flex-direction: column; gap: 12px; }
+#resultado { display: flex; flex-direction: column; gap: 16px; }
+#resultado figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+#resultado img { max-width: 100%; border-radius: 8px; display: block; }
 #mensaje { color: var(--aviso); }
 [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Editor de publicaciones</h1>
+  <h1>Editor de <em>publicaciones</em></h1>
 
-  <div class="vista"><canvas id="lienzo" width="1080" height="1350" aria-label="Vista previa de la publicación"></canvas></div>
+  <div class="vista">
+    <canvas id="lienzo" width="1080" height="1350" aria-label="Vista previa de la página"></canvas>
+    <div class="paginas" id="paginas" aria-label="Páginas del carrusel"></div>
+  </div>
   <p>Toca un hueco para poner una foto. Arrastra la foto para encuadrarla y pellizca para acercarla.</p>
 
   <section>
-    <h2>Texto</h2>
-    <label>Titular
-      <input type="text" id="t1" value="¡Victoria para cerrar el año!" autocomplete="off">
-    </label>
-    <div class="fila" id="color1"><span>Color del titular</span></div>
-    <label>Segunda línea
-      <input type="text" id="t2" value="Doblete de Mbappé en Riazor" autocomplete="off">
-    </label>
-    <div class="fila" id="color2"><span>Color de la segunda línea</span></div>
-    <label>Firma
-      <input type="text" id="firma" value="@alxchq" autocomplete="off">
-    </label>
-    <div class="fila" id="banda"><span>Dónde va el texto</span></div>
+    <h2>Esta página</h2>
+    <div class="fila" id="estilo"><span>Tipo de página</span></div>
+
+    <div id="dePortada" style="display:contents">
+      <label>Titular
+        <input type="text" id="t1" autocomplete="off">
+      </label>
+      <label>Segunda línea
+        <input type="text" id="t2" autocomplete="off">
+      </label>
+      <div class="fila" id="banda"><span>Dónde va el texto</span></div>
+    </div>
+
+    <div id="deInterior" style="display:contents">
+      <label>Texto (deja una línea en blanco entre párrafos)
+        <textarea id="cuerpo" autocomplete="off"></textarea>
+      </label>
+      <label>Frase resaltada
+        <input type="text" id="pastilla" autocomplete="off">
+      </label>
+      <div class="fila" id="fondo"><span>Fondo</span></div>
+    </div>
+
+    <div class="fila">
+      <button type="button" id="duplicar">Duplicar página</button>
+      <button type="button" id="borrar">Borrar página</button>
+    </div>
   </section>
 
   <section>
-    <h2>Fotos</h2>
+    <h2>Fotos de esta página</h2>
     <div class="fila" id="plantilla"><span>Plantilla</span></div>
-    <div class="fila" id="formato"><span>Formato</span></div>
     <button type="button" id="varias">Añadir varias fotos a la vez</button>
     <div class="fila" id="deFoto">
       <span id="cualFoto">Foto 1</span>
@@ -84,19 +105,27 @@ button.principal { background: var(--marca); border-color: var(--marca); color: 
       <button type="button" id="despues" aria-label="Mover la foto al hueco siguiente">Después ▶</button>
       <button type="button" id="quitar">Quitar</button>
     </div>
-    <label>Acercar la foto elegida
+    <label id="deZoom">Acercar la foto elegida
       <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
     </label>
   </section>
 
   <section>
-    <button type="button" class="principal" id="crear">Crear imagen</button>
+    <h2>Aspecto de todo el carrusel</h2>
+    <div class="fila" id="letra"><span>Tipo de letra del titular</span></div>
+    <div class="fila" id="color1"><span>Color del titular</span></div>
+    <div class="fila" id="color2"><span>Color de la segunda línea</span></div>
+    <div class="fila" id="formato"><span>Formato</span></div>
+    <label>Firma
+      <input type="text" id="firma" autocomplete="off">
+    </label>
+  </section>
+
+  <section>
+    <button type="button" class="principal" id="crear">Crear imágenes</button>
     <p id="mensaje" hidden></p>
-    <div id="resultado" hidden>
-      <img id="final" alt="Imagen terminada">
-      <button type="button" id="guardar" hidden>Guardar en el móvil</button>
-      <p>También puedes mantener pulsada la imagen y elegir guardarla en Fotos.</p>
-    </div>
+    <div id="resultado" hidden></div>
+    <p id="ayudaGuardar" hidden>Si el botón de guardar no aparece o falla, mantén pulsada la imagen y elige guardarla en Fotos.</p>
   </section>
 
   <input type="file" id="una" accept="image/*" hidden>
@@ -106,184 +135,353 @@ button.principal { background: var(--marca); border-color: var(--marca); color: 
 <script>
 const $ = id => document.getElementById(id);
 const lienzo = $('lienzo'), ctx = lienzo.getContext('2d');
-const FUENTE = '"Anton", Impact, "Arial Narrow", sans-serif';
-const HUECO = 6, DEGRADADO = 90, MARGEN = 44;
+const TEXTO = '"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif';
+const DEGRADADO = 110, MARGEN = 44;
 
 const FORMATOS = { '4:5': [1080, 1350], '3:4': [1080, 1440], '1:1': [1080, 1080] };
-const PLANTILLAS = { '1': [1], '1+1': [1, 1], '2+2': [2, 2], '2+1': [2, 1], '1+2': [1, 2], '2': [2], '3+3': [3, 3] };
-const COLORES = { Amarillo: '#ffd60a', Naranja: '#ff9500', Blanco: '#ffffff' };
+const PLANTILLAS = { '0': [], '1': [1], '1+1': [1, 1], '2': [2], '2+2': [2, 2], '2+1': [2, 1], '1+2': [1, 2], '3+3': [3, 3] };
+const LETRAS = { Oswald: '700 SIZEpx "Oswald"', Anton: '400 SIZEpx "Anton"', Bebas: '400 SIZEpx "Bebas Neue"', Barlow: '800 SIZEpx "Barlow Condensed"' };
+const RESERVA = ', Impact, "Arial Narrow", sans-serif';
+// Cada color es un degradado de arriba abajo, como en los titulares de referencia.
+const COLORES = { Dorado: ['#ffe94a', '#ffb300'], Naranja: ['#ffb03a', '#ff6a00'], Blanco: ['#ffffff', '#ffffff'] };
 const BANDAS = { centro: 'En el centro', abajo: 'Abajo', arriba: 'Arriba' };
+const total = p => PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
 
-// Lo que se recuerda entre visitas (las fotos no se guardan en ningún sitio).
-const estado = { formato: '4:5', plantilla: '2+2', banda: 'centro', color1: 'Amarillo', color2: 'Blanco' };
-try { Object.assign(estado, JSON.parse(localStorage.getItem('editor-publicaciones') || '{}')); } catch (e) {}
-if (!FORMATOS[estado.formato]) estado.formato = '4:5';
-if (!PLANTILLAS[estado.plantilla]) estado.plantilla = '2+2';
-if (!BANDAS[estado.banda]) estado.banda = 'centro';
-if (!COLORES[estado.color1]) estado.color1 = 'Amarillo';
-if (!COLORES[estado.color2]) estado.color2 = 'Blanco';
-const recordar = () => { try { localStorage.setItem('editor-publicaciones', JSON.stringify(estado)); } catch (e) {} };
+/* ---------- Estado ---------- */
+// Aspecto: se recuerda entre visitas. Las fotos no se guardan en ningún sitio.
+const aspecto = { formato: '4:5', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', firma: '@alxchq' };
+const EJEMPLO = [
+  { estilo: 'portada', plantilla: '2+2', banda: 'centro', t1: '¡Victoria para cerrar el año!', t2: 'Doblete de Mbappé en Riazor' },
+  { estilo: 'interior', plantilla: '1', fondo: 'blanco', cuerpo: 'El Madrid ganó 0-3 en Riazor con dos goles de Mbappé y uno de Bellingham.\n\nCourtois sostuvo al equipo en la primera parte.', pastilla: '¿Quién fue el mejor?' },
+];
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+let paginas = [], actual = 0, elegida = 0, celdas = [];
+const pag = () => paginas[actual];
 
-const fotos = [];          // por hueco: {img, zoom, px, py} o undefined
-let elegida = 0;           // hueco elegido
-let celdas = [];           // rectángulos de los huecos en el último dibujo
+function leerGuardado() {
+  try {
+    const g = JSON.parse(localStorage.getItem('editor-publicaciones') || '{}');
+    if (g.color1 === 'Amarillo') g.color1 = 'Dorado';
+    if (g.color2 === 'Amarillo') g.color2 = 'Dorado';
+    for (const k of Object.keys(aspecto)) if (typeof g[k] === 'string') aspecto[k] = g[k];
+    return g;
+  } catch (e) { return {}; }
+}
+function sanear() {
+  if (!FORMATOS[aspecto.formato]) aspecto.formato = '4:5';
+  if (!COLORES[aspecto.color1]) aspecto.color1 = 'Dorado';
+  if (!COLORES[aspecto.color2]) aspecto.color2 = 'Blanco';
+  if (!LETRAS[aspecto.letra]) aspecto.letra = 'Oswald';
+  for (const p of paginas) {
+    if (!PLANTILLAS[p.plantilla]) p.plantilla = '1';
+    if (!BANDAS[p.banda]) p.banda = 'centro';
+    if (p.estilo !== 'portada') p.estilo = 'interior';
+    if (p.fondo !== 'negro') p.fondo = 'blanco';
+  }
+  if (!paginas.length) paginas = EJEMPLO.map(nueva);
+  actual = Math.min(Math.max(0, actual | 0), paginas.length - 1);
+}
+const sinFotos = () => ({ paginas: paginas.map(({ fotos, ...resto }) => resto), actual });
+function recordar() { try { localStorage.setItem('editor-publicaciones', JSON.stringify({ ...aspecto, ...sinFotos() })); } catch (e) {} }
 
 /* ---------- Texto ---------- */
+const fuenteTitular = t => LETRAS[aspecto.letra].replace('SIZE', t) + RESERVA;
 function partir(texto, ancho) {
-  const lineas = []; let actual = '';
+  const lineas = []; let linea = '';
   for (const palabra of texto.split(/\s+/).filter(Boolean)) {
-    const prueba = actual ? actual + ' ' + palabra : palabra;
-    if (actual && ctx.measureText(prueba).width > ancho) { lineas.push(actual); actual = palabra; }
-    else actual = prueba;
+    const prueba = linea ? linea + ' ' + palabra : palabra;
+    if (linea && ctx.measureText(prueba).width > ancho) { lineas.push(linea); linea = palabra; }
+    else linea = prueba;
   }
-  if (actual) lineas.push(actual);
+  if (linea) lineas.push(linea);
   return lineas;
 }
-// Busca la letra más grande con la que el texto cabe: primero en una línea, luego en dos, etc.
-function encajar(texto, max, min, maxLineas, ancho) {
+// Busca la letra más grande con la que el titular cabe: primero en una línea, luego en dos, etc.
+function encajar(texto, max, min, maxLineas, ancho, fuente) {
   texto = texto.trim().toUpperCase();
   if (!texto) return null;
-  for (let n = 1; n <= maxLineas; n++) {
-    for (let t = max; t >= min; t -= 2) {
-      ctx.font = `${t}px ${FUENTE}`;
-      const lineas = partir(texto, ancho);
-      if (lineas.length <= n && lineas.every(l => ctx.measureText(l).width <= ancho)) return { t, lineas };
-    }
+  const cabe = t => { ctx.font = fuente(t); const l = partir(texto, ancho); return l.every(x => ctx.measureText(x).width <= ancho) ? l : null; };
+  for (let n = 1; n <= maxLineas; n++)
+    for (let t = max; t >= min; t -= 2) { const l = cabe(t); if (l && l.length <= n) return { t, lineas: l }; }
+  for (let t = min; t >= 20; t -= 2) { const l = cabe(t); if (l) return { t, lineas: l }; }
+  ctx.font = fuente(20); return { t: 20, lineas: partir(texto, ancho) };
+}
+// Texto largo con párrafos: la letra más grande que quepa en el alto dado. '' marca el salto de párrafo.
+function encajarParrafos(texto, max, min, ancho, alto) {
+  const parrafos = texto.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean);
+  if (!parrafos.length) return null;
+  let ultimo = null;
+  for (let t = max; t >= min; t -= 2) {
+    ctx.font = `600 ${t}px ${TEXTO}`;
+    const lineas = [];
+    parrafos.forEach((p, i) => { if (i) lineas.push(''); lineas.push(...partir(p, ancho)); });
+    const h = lineas.reduce((a, l) => a + (l ? t * 1.32 : t * .55), 0);
+    ultimo = { t, lineas, h };
+    if (h <= alto) break;
   }
-  for (let t = min; t >= 20; t -= 2) {
-    ctx.font = `${t}px ${FUENTE}`;
-    const lineas = partir(texto, ancho);
-    if (lineas.every(l => ctx.measureText(l).width <= ancho)) return { t, lineas };
-  }
-  ctx.font = `20px ${FUENTE}`;
-  return { t: 20, lineas: partir(texto, ancho) };
+  return ultimo;
+}
+function degradado(colores, y0, y1) {
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(.15, colores[0]); g.addColorStop(.9, colores[1]);
+  return g;
+}
+function redondeado(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
 /* ---------- Dibujo ---------- */
-function dibujar(paraGuardar) {
-  const [W, H] = FORMATOS[estado.formato];
-  if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; }
-  const filas = PLANTILLAS[estado.plantilla];
-  const ancho = W - 2 * MARGEN;
-
-  const b1 = encajar($('t1').value, 96, 62, 2, ancho);
-  const b2 = encajar($('t2').value, 62, 44, 3, ancho);
-  const bf = encajar($('firma').value, 34, 34, 1, ancho);
-  const bloques = [[b1, COLORES[estado.color1], 1.14], [b2, COLORES[estado.color2], 1.18],
-                   [bf, estado.color1 === 'Naranja' ? COLORES.Amarillo : COLORES.Naranja, 1.2]].filter(b => b[0]);
-  let altoBanda = 0;
-  for (const [b, , inter] of bloques) altoBanda += b.lineas.length * b.t * inter;
-  if (altoBanda) altoBanda = Math.round(altoBanda + 44 + 8 * (bloques.length - 1));
-
-  // Zonas donde van las fotos y posición de la franja.
-  let yBanda, zonas;
-  if (estado.banda === 'abajo') { yBanda = H - altoBanda; zonas = [[0, yBanda, filas]]; }
-  else if (estado.banda === 'arriba') { yBanda = 0; zonas = [[altoBanda, H, filas]]; }
-  else {
-    yBanda = Math.round((H - altoBanda) / 2);
-    if (filas.length === 1) zonas = [[0, H, filas]];
-    else { const m = Math.ceil(filas.length / 2); zonas = [[0, yBanda, filas.slice(0, m)], [yBanda + altoBanda, H, filas.slice(m)]]; }
-  }
-
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  celdas = [];
+function rejilla(zonas, W, hueco) {
+  const r = [];
   for (const [y0, y1, fs] of zonas) {
-    const alto = (y1 - y0 - HUECO * (fs.length - 1)) / fs.length;
+    if (!fs.length) continue;
+    const alto = (y1 - y0 - hueco * (fs.length - 1)) / fs.length;
     fs.forEach((columnas, f) => {
-      const an = (W - HUECO * (columnas - 1)) / columnas;
-      for (let c = 0; c < columnas; c++) celdas.push({ x: c * (an + HUECO), y: y0 + f * (alto + HUECO), w: an, h: alto });
+      const an = (W - hueco * (columnas - 1)) / columnas;
+      for (let c = 0; c < columnas; c++) r.push({ x: c * (an + hueco), y: y0 + f * (alto + hueco), w: an, h: alto });
     });
   }
-  celdas.forEach((r, i) => {
-    const f = fotos[i];
+  return r;
+}
+function pintarFotos(p, rects, paraGuardar, vacio) {
+  rects.forEach((r, i) => {
+    const f = p.fotos[i];
     ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
     if (f) {
       const e = Math.max(r.w / f.img.naturalWidth, r.h / f.img.naturalHeight) * f.zoom;
       const w = f.img.naturalWidth * e, h = f.img.naturalHeight * e;
       ctx.drawImage(f.img, r.x - (w - r.w) * f.px, r.y - (h - r.h) * f.py, w, h);
     } else if (!paraGuardar) {
-      ctx.fillStyle = '#1b1d22'; ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.fillStyle = vacio; ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.fillStyle = '#7d838d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = `120px ${FUENTE}`; ctx.fillText('+', r.x + r.w / 2, r.y + r.h / 2 - 40);
-      ctx.font = `44px ${FUENTE}`; ctx.fillText('FOTO ' + (i + 1), r.x + r.w / 2, r.y + r.h / 2 + 60);
+      ctx.font = fuenteTitular(110); ctx.fillText('+', r.x + r.w / 2, r.y + r.h / 2 - 50);
+      ctx.font = fuenteTitular(40); ctx.fillText('FOTO ' + (i + 1), r.x + r.w / 2, r.y + r.h / 2 + 50);
     }
     ctx.restore();
   });
+}
+
+function portada(p, W, H, paraGuardar) {
+  const filas = PLANTILLAS[p.plantilla], ancho = W - 2 * MARGEN;
+  const b1 = encajar(p.t1, 104, 64, 2, ancho, fuenteTitular);
+  const b2 = encajar(p.t2, 60, 42, 3, ancho, fuenteTitular);
+  const bf = encajar(aspecto.firma, 42, 42, 1, ancho - 60, fuenteTitular);
+  const bloques = [[b1, COLORES[aspecto.color1], 1.16], [b2, COLORES[aspecto.color2], 1.22],
+                   [bf, aspecto.color1 === 'Naranja' ? COLORES.Dorado : COLORES.Dorado, 1.5, true]].filter(b => b[0]);
+  let altoBanda = 0;
+  for (const [b, , inter] of bloques) altoBanda += b.lineas.length * b.t * inter;
+  if (altoBanda) altoBanda = Math.round(altoBanda + 40);
+
+  let yBanda, zonas;
+  if (p.banda === 'abajo') { yBanda = H - altoBanda; zonas = [[0, yBanda, filas]]; }
+  else if (p.banda === 'arriba') { yBanda = 0; zonas = [[altoBanda, H, filas]]; }
+  else {
+    yBanda = Math.round((H - altoBanda) / 2);
+    if (filas.length <= 1) zonas = [[0, H, filas]];
+    else { const m = Math.ceil(filas.length / 2); zonas = [[0, yBanda, filas.slice(0, m)], [yBanda + altoBanda, H, filas.slice(m)]]; }
+  }
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const rects = rejilla(zonas, W, 0);
+  pintarFotos(p, rects, paraGuardar, '#1b1d22');
+  if (!paraGuardar) { ctx.strokeStyle = '#000'; ctx.lineWidth = 2; rects.forEach(r => ctx.strokeRect(r.x, r.y, r.w, r.h)); }
 
   if (altoBanda) {
     for (const [desde, hasta] of [[yBanda - DEGRADADO, yBanda], [yBanda + altoBanda + DEGRADADO, yBanda + altoBanda]]) {
       const g = ctx.createLinearGradient(0, desde, 0, hasta);
-      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.6, 'rgba(0,0,0,.75)'); g.addColorStop(1, '#000');
       ctx.fillStyle = g; ctx.fillRect(0, Math.min(desde, hasta), W, DEGRADADO);
     }
     ctx.fillStyle = '#000'; ctx.fillRect(0, yBanda, W, altoBanda);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let y = yBanda + 22;
-    for (const [b, color, inter] of bloques) {
-      ctx.font = `${b.t}px ${FUENTE}`; ctx.fillStyle = color;
-      for (const linea of b.lineas) { ctx.fillText(linea, W / 2, y + b.t * inter / 2 + b.t * .04); y += b.t * inter; }
-      y += 8;
+    let y = yBanda + 20;
+    for (const [b, colores, inter, esFirma] of bloques) {
+      ctx.font = fuenteTitular(b.t);
+      for (const linea of b.lineas) {
+        const alto = b.t * inter, yc = y + alto / 2 + b.t * .03;
+        if (esFirma) firmaPortada(linea, W / 2, yc, b.t, colores);
+        else {
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+          ctx.fillStyle = degradado(colores, yc - b.t * .5, yc + b.t * .5);
+          ctx.fillText(linea, W / 2, yc);
+          ctx.restore();
+        }
+        y += alto;
+      }
     }
   }
+  return rects;
+}
+// Firma inclinada con borde blanco y un pequeño icono de cámara delante.
+function firmaPortada(texto, cx, cy, t, colores) {
+  ctx.save();
+  ctx.font = fuenteTitular(t);
+  const an = ctx.measureText(texto).width, icono = t * .95, todo = icono + 12 + an, x0 = cx - todo / 2;
+  const g = ctx.createLinearGradient(x0, cy + icono / 2, x0 + icono, cy - icono / 2);
+  g.addColorStop(0, '#feda75'); g.addColorStop(.5, '#d62976'); g.addColorStop(1, '#4f5bd5');
+  ctx.strokeStyle = g; ctx.lineWidth = t * .11;
+  redondeado(x0 + 3, cy - icono / 2 + 3, icono - 6, icono - 6, icono * .26); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x0 + icono / 2, cy, icono * .2, 0, 7); ctx.stroke();
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x0 + icono * .72, cy - icono * .22, t * .06, 0, 7); ctx.fill();
+  ctx.translate(x0 + icono + 12 + an / 2, cy); ctx.transform(1, 0, -.16, 1, 0, 0);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = t * .16; ctx.strokeText(texto, 0, t * .03);
+  ctx.fillStyle = degradado(colores, -t * .5, t * .5); ctx.fillText(texto, 0, t * .03);
+  ctx.restore();
+}
 
-  if (!paraGuardar && celdas[elegida]) {
-    const r = celdas[elegida];
-    ctx.strokeStyle = COLORES.Amarillo; ctx.lineWidth = 8; ctx.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
+function interior(p, W, H, paraGuardar) {
+  const filas = PLANTILLAS[p.plantilla], hayFotos = filas.length > 0, M = 72, ancho = W - 2 * M;
+  const claro = p.fondo !== 'negro';
+  ctx.fillStyle = claro ? '#ffffff' : '#000000'; ctx.fillRect(0, 0, W, H);
+
+  // Frase resaltada: se encoge hasta caber en una línea.
+  let frase = p.pastilla.trim(), tf = 46;
+  if (frase) { for (; tf > 26; tf -= 2) { ctx.font = `700 ${tf}px ${TEXTO}`; if (ctx.measureText(frase).width <= ancho - 90) break; } }
+  const altoFrase = frase ? tf * 2 : 0;
+  const altoMax = (hayFotos ? H * .46 : H - 2 * M - 80) - (frase ? altoFrase + 34 : 0);
+  const cuerpo = encajarParrafos(p.cuerpo, hayFotos ? 50 : 60, 28, ancho, altoMax);
+  const altoBloque = (cuerpo ? cuerpo.h : 0) + (frase ? altoFrase + (cuerpo ? 34 : 0) : 0);
+
+  let y = hayFotos ? M : Math.round((H - altoBloque) / 2);
+  const arribaFotos = altoBloque ? y + altoBloque + 56 : 0;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (cuerpo) {
+    ctx.font = `600 ${cuerpo.t}px ${TEXTO}`; ctx.fillStyle = claro ? '#111111' : '#ffffff';
+    for (const linea of cuerpo.lineas) {
+      const alto = linea ? cuerpo.t * 1.32 : cuerpo.t * .55;
+      if (linea) ctx.fillText(linea, W / 2, y + alto / 2);
+      y += alto;
+    }
+    y += 34;
+  }
+  if (frase) {
+    ctx.font = `700 ${tf}px ${TEXTO}`;
+    const an = ctx.measureText(frase).width + 90;
+    ctx.fillStyle = degradado(['#ffe27a', '#ffd04a'], y, y + altoFrase);
+    redondeado((W - an) / 2, y, an, altoFrase, 22); ctx.fill();
+    ctx.fillStyle = '#111111'; ctx.fillText(frase, W / 2, y + altoFrase / 2 + tf * .04);
+  }
+
+  const rects = hayFotos ? rejilla([[arribaFotos, H, filas]], W, 8) : [];
+  pintarFotos(p, rects, paraGuardar, claro ? '#e4e6ea' : '#1b1d22');
+
+  const firma = aspecto.firma.trim();
+  if (firma) {
+    ctx.font = `700 34px ${TEXTO}`;
+    const an = ctx.measureText(firma).width;
+    if (hayFotos) {
+      const w = an + 96, h = 76, x = (W - w) / 2, yy = H - h - 44;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#ffffff'; redondeado(x, yy, w, h, 20); ctx.fill(); ctx.restore();
+      ctx.fillStyle = degradado(COLORES.Dorado, yy + 22, yy + 54);
+      ctx.beginPath(); ctx.arc(x + 40, yy + h / 2, 14, 0, 7); ctx.fill();
+      ctx.fillStyle = '#111111'; ctx.textAlign = 'left'; ctx.fillText(firma, x + 66, yy + h / 2 + 2);
+    } else { ctx.fillStyle = '#8a8f98'; ctx.fillText(firma, W / 2, H - 70); }
+  }
+  return rects;
+}
+
+function dibujar(paraGuardar, p = pag()) {
+  const [W, H] = FORMATOS[aspecto.formato];
+  if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; }
+  ctx.shadowColor = 'transparent';
+  const rects = (p.estilo === 'portada' ? portada : interior)(p, W, H, paraGuardar);
+  if (p === pag()) celdas = rects;
+  if (!paraGuardar && rects[elegida]) {
+    const r = rects[elegida];
+    ctx.strokeStyle = COLORES.Dorado[0]; ctx.lineWidth = 8; ctx.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
   }
 }
 
-function refrescar() {
-  const total = PLANTILLAS[estado.plantilla].reduce((a, b) => a + b, 0);
-  if (elegida >= total) elegida = total - 1;
-  dibujar(false);
-  const f = fotos[elegida];
-  $('cualFoto').textContent = `Foto ${elegida + 1} de ${total}` + (f ? '' : ' (vacía)');
-  $('cambiar').textContent = f ? 'Cambiar' : 'Poner foto';
-  $('quitar').disabled = !f;
-  $('antes').disabled = elegida === 0;
-  $('despues').disabled = elegida >= total - 1;
-  $('zoom').disabled = !f;
-  $('zoom').value = f ? f.zoom : 1;
-  $('resultado').hidden = true;
-}
-
-/* ---------- Opciones con botones ---------- */
-function opciones(idCaja, clave, lista, pintar) {
+/* ---------- Pantalla ---------- */
+const grupos = [];
+function opciones(idCaja, leer, escribir, lista, pintar) {
   const caja = $(idCaja);
   for (const [valor, etiqueta] of lista) {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.valor = valor;
     pintar ? pintar(b, valor, etiqueta) : b.textContent = etiqueta;
-    b.addEventListener('click', () => { estado[clave] = valor; recordar(); marcar(); refrescar(); });
+    b.addEventListener('click', () => { escribir(valor); refrescar(); });
     caja.appendChild(b);
   }
-  const marcar = () => caja.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.valor === estado[clave]));
-  marcar();
+  grupos.push(() => caja.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.valor === leer())));
 }
 const pintarColor = (b, valor) => {
   b.className = 'color';
-  const punto = document.createElement('i'); punto.style.background = COLORES[valor];
+  const punto = document.createElement('i'); punto.style.background = `linear-gradient(${COLORES[valor][0]}, ${COLORES[valor][1]})`;
   b.append(punto, valor);
 };
 const pintarPlantilla = (b, valor) => {
   b.className = 'plantilla';
-  const filas = PLANTILLAS[valor], mini = document.createElement('div');
-  mini.className = 'mini'; mini.style.gridTemplateRows = `repeat(${filas.length}, 1fr)`;
+  const filas = PLANTILLAS[valor], mini = document.createElement('div'), n = filas.reduce((a, c) => a + c, 0);
+  mini.className = 'mini'; mini.style.gridTemplateRows = `repeat(${filas.length || 1}, 1fr)`;
   for (const columnas of filas) {
     const fila = document.createElement('div');
     fila.style.cssText = `display:grid;gap:2px;grid-template-columns:repeat(${columnas},1fr)`;
     for (let i = 0; i < columnas; i++) fila.appendChild(document.createElement('b'));
     mini.appendChild(fila);
   }
-  const total = filas.reduce((a, c) => a + c, 0);
-  b.append(mini, total === 1 ? '1 foto' : total + ' fotos');
-  b.setAttribute('aria-label', `Plantilla de ${total} fotos, filas de ${filas.join(' y ')}`);
+  if (!n) mini.style.border = '1px dashed currentColor';
+  b.append(mini, n === 0 ? 'Sin fotos' : n === 1 ? '1 foto' : n + ' fotos');
+  b.setAttribute('aria-label', n ? `Plantilla de ${n} fotos, filas de ${filas.join(' y ')}` : 'Solo texto, sin fotos');
 };
-opciones('color1', 'color1', Object.keys(COLORES).map(c => [c, c]), pintarColor);
-opciones('color2', 'color2', ['Blanco', 'Amarillo', 'Naranja'].map(c => [c, c]), pintarColor);
-opciones('banda', 'banda', Object.entries(BANDAS));
-opciones('plantilla', 'plantilla', Object.keys(PLANTILLAS).map(p => [p, p]), pintarPlantilla);
-opciones('formato', 'formato', [['4:5', 'Vertical 4:5'], ['3:4', 'Vertical 3:4'], ['1:1', 'Cuadrado']]);
+const pintarLetra = (b, valor) => { b.textContent = valor; b.style.font = LETRAS[valor].replace('SIZE', 20) + RESERVA; b.style.textTransform = 'uppercase'; };
+const deAspecto = k => [() => aspecto[k], v => { aspecto[k] = v; }];
+const dePagina = k => [() => pag()[k], v => { pag()[k] = v; }];
+opciones('estilo', ...dePagina('estilo'), [['portada', 'Portada con fotos'], ['interior', 'Interior con texto']]);
+opciones('banda', ...dePagina('banda'), Object.entries(BANDAS));
+opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro']]);
+opciones('plantilla', ...dePagina('plantilla'), Object.keys(PLANTILLAS).map(p => [p, p]), pintarPlantilla);
+opciones('letra', ...deAspecto('letra'), Object.keys(LETRAS).map(l => [l, l]), pintarLetra);
+opciones('color1', ...deAspecto('color1'), Object.keys(COLORES).map(c => [c, c]), pintarColor);
+opciones('color2', ...deAspecto('color2'), ['Blanco', 'Dorado', 'Naranja'].map(c => [c, c]), pintarColor);
+opciones('formato', ...deAspecto('formato'), [['4:5', 'Vertical 4:5'], ['3:4', 'Vertical 3:4'], ['1:1', 'Cuadrado']]);
+
+const CAMPOS = ['t1', 't2', 'cuerpo', 'pastilla'];
+function tiraPaginas() {
+  const tira = $('paginas'); tira.textContent = '';
+  paginas.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = `${i + 1} · ${p.estilo === 'portada' ? 'Portada' : 'Interior'}`;
+    b.setAttribute('aria-pressed', i === actual);
+    b.addEventListener('click', () => { actual = i; elegida = 0; refrescar(true); });
+    tira.appendChild(b);
+  });
+  const mas = document.createElement('button');
+  mas.type = 'button'; mas.textContent = '+ Página';
+  mas.addEventListener('click', () => { paginas.push(nueva({ fondo: paginas[paginas.length - 1].fondo })); actual = paginas.length - 1; elegida = 0; refrescar(true); });
+  tira.appendChild(mas);
+}
+function refrescar(cambioDePagina) {
+  const p = pag(), n = total(p);
+  if (elegida >= n) elegida = Math.max(0, n - 1);
+  if (cambioDePagina) for (const c of CAMPOS) $(c).value = p[c];
+  dibujar(false);
+  tiraPaginas(); grupos.forEach(g => g());
+  $('dePortada').hidden = p.estilo !== 'portada';
+  $('deInterior').hidden = p.estilo !== 'interior';
+  $('borrar').disabled = paginas.length < 2;
+  const f = p.fotos[elegida];
+  $('deFoto').hidden = $('deZoom').hidden = $('varias').hidden = n === 0;
+  $('cualFoto').textContent = `Foto ${elegida + 1} de ${n}` + (f ? '' : ' (vacía)');
+  $('cambiar').textContent = f ? 'Cambiar' : 'Poner foto';
+  $('quitar').disabled = !f;
+  $('antes').disabled = elegida === 0;
+  $('despues').disabled = elegida >= n - 1;
+  $('zoom').disabled = !f; $('zoom').value = f ? f.zoom : 1;
+  $('resultado').hidden = $('ayudaGuardar').hidden = true;
+  recordar();
+}
+for (const c of CAMPOS) $(c).addEventListener('input', e => { pag()[c] = e.target.value; refrescar(); });
+$('firma').addEventListener('input', e => { aspecto.firma = e.target.value; refrescar(); });
+$('duplicar').addEventListener('click', () => {
+  const p = pag(); paginas.splice(actual + 1, 0, { ...p, fotos: p.fotos.map(f => f && { ...f }) });
+  actual++; refrescar(true);
+});
+$('borrar').addEventListener('click', () => { if (paginas.length < 2) return; paginas.splice(actual, 1); actual = Math.max(0, actual - 1); elegida = 0; refrescar(true); });
 
 /* ---------- Fotos ---------- */
 function cargar(archivo) {
@@ -295,57 +493,54 @@ function cargar(archivo) {
   });
 }
 function avisar(texto) { $('mensaje').textContent = texto; $('mensaje').hidden = !texto; }
-
 $('una').addEventListener('change', async e => {
   const archivo = e.target.files[0]; e.target.value = '';
   if (!archivo) return;
-  try { fotos[elegida] = await cargar(archivo); avisar(''); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
+  try { pag().fotos[elegida] = await cargar(archivo); avisar(''); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
   refrescar();
 });
 $('muchas').addEventListener('change', async e => {
-  const archivos = [...e.target.files]; e.target.value = '';
-  const total = PLANTILLAS[estado.plantilla].reduce((a, b) => a + b, 0);
-  const libres = [...Array(total).keys()].filter(i => !fotos[i]);
-  let sobran = 0;
+  const archivos = [...e.target.files], p = pag(); e.target.value = '';
+  const libres = [...Array(total(p)).keys()].filter(i => !p.fotos[i]);
+  let sobran = 0; avisar('');
   for (const archivo of archivos) {
     if (!libres.length) { sobran++; continue; }
-    try { fotos[libres.shift()] = await cargar(archivo); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
+    try { p.fotos[libres.shift()] = await cargar(archivo); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
   }
   if (sobran) avisar(`No quedaban huecos para ${sobran} foto${sobran > 1 ? 's' : ''}. Elige una plantilla con más huecos o quita alguna.`);
   refrescar();
 });
 $('varias').addEventListener('click', () => $('muchas').click());
 $('cambiar').addEventListener('click', () => $('una').click());
-$('quitar').addEventListener('click', () => { fotos[elegida] = undefined; refrescar(); });
+$('quitar').addEventListener('click', () => { pag().fotos[elegida] = undefined; refrescar(); });
 function mover(paso) {
-  const otro = elegida + paso;
-  [fotos[elegida], fotos[otro]] = [fotos[otro], fotos[elegida]];
+  const f = pag().fotos, otro = elegida + paso;
+  [f[elegida], f[otro]] = [f[otro], f[elegida]];
   elegida = otro; refrescar();
 }
 $('antes').addEventListener('click', () => mover(-1));
 $('despues').addEventListener('click', () => mover(1));
-$('zoom').addEventListener('input', e => { if (fotos[elegida]) { fotos[elegida].zoom = +e.target.value; dibujar(false); } });
-for (const id of ['t1', 't2', 'firma']) $(id).addEventListener('input', refrescar);
+$('zoom').addEventListener('input', e => { const f = pag().fotos[elegida]; if (f) { f.zoom = +e.target.value; dibujar(false); } });
 
 /* ---------- Tocar, arrastrar y pellizcar en la vista previa ---------- */
 const dedos = new Map(); let movido = false, pellizco = null;
 const enLienzo = e => { const r = lienzo.getBoundingClientRect(), k = lienzo.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, k }; };
-const hueco = p => celdas.findIndex(r => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h);
+const hueco = q => celdas.findIndex(r => q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h);
 lienzo.addEventListener('pointerdown', e => {
-  lienzo.setPointerCapture(e.pointerId);
+  try { lienzo.setPointerCapture(e.pointerId); } catch (err) {}
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (dedos.size === 1) {
     movido = false;
     const i = hueco(enLienzo(e));
     if (i >= 0 && i !== elegida) { elegida = i; refrescar(); }
-  } else if (dedos.size === 2 && fotos[elegida]) {
+  } else if (dedos.size === 2 && pag().fotos[elegida]) {
     const [a, b] = [...dedos.values()];
-    pellizco = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: fotos[elegida].zoom };
+    pellizco = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: pag().fotos[elegida].zoom };
   }
 });
 lienzo.addEventListener('pointermove', e => {
   const antes = dedos.get(e.pointerId); if (!antes) return;
-  const f = fotos[elegida], r = celdas[elegida];
+  const f = pag().fotos[elegida], r = celdas[elegida];
   if (dedos.size === 2 && pellizco && f) {
     dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const [a, b] = [...dedos.values()];
@@ -369,44 +564,63 @@ lienzo.addEventListener('pointercancel', soltar);
 lienzo.addEventListener('click', e => {
   if (movido) return;
   const i = hueco(enLienzo(e));
-  if (i >= 0 && !fotos[i]) { elegida = i; refrescar(); $('una').click(); }
+  if (i >= 0 && !pag().fotos[i]) { elegida = i; refrescar(); $('una').click(); }
 });
 
 /* ---------- Crear y guardar ---------- */
-let descargas = null, archivoFinal = null;
-window.claude?.use?.('downloads').then(d => { descargas = d; if (d && archivoFinal) $('guardar').hidden = false; }).catch(() => {});
+let descargas = null;
+window.claude?.use?.('downloads').then(d => { descargas = d; if (d) document.querySelectorAll('#resultado button').forEach(b => b.hidden = false); }).catch(() => {});
+const aBlob = () => new Promise(r => lienzo.toBlob(r, 'image/jpeg', 0.93));
 
-$('crear').addEventListener('click', () => {
-  const total = PLANTILLAS[estado.plantilla].reduce((a, b) => a + b, 0);
-  const vacios = [...Array(total).keys()].filter(i => !fotos[i]).length;
-  dibujar(true);
-  lienzo.toBlob(blob => {
-    dibujar(false);
-    if (!blob) { avisar('No se ha podido crear la imagen. Prueba con fotos más pequeñas.'); return; }
-    archivoFinal = blob;
-    if ($('final').src) URL.revokeObjectURL($('final').src);
-    $('final').src = URL.createObjectURL(blob);
-    $('resultado').hidden = false;
-    $('guardar').hidden = !descargas;
-    avisar(vacios ? `Aviso: ${vacios} hueco${vacios > 1 ? 's' : ''} sin foto; en la imagen sale${vacios > 1 ? 'n' : ''} en negro.` : '');
-    $('resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, 'image/jpeg', 0.93);
-});
-$('guardar').addEventListener('click', async () => {
-  if (!descargas || !archivoFinal) return;
+$('crear').addEventListener('click', async () => {
+  const caja = $('resultado');
+  caja.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+  caja.textContent = '';
+  let vacios = 0, fallo = false;
   const d = new Date(), dos = n => String(n).padStart(2, '0');
-  const nombre = `alxchq-${d.getFullYear()}${dos(d.getMonth() + 1)}${dos(d.getDate())}-${dos(d.getHours())}${dos(d.getMinutes())}.jpg`;
-  try { await descargas.save({ filename: nombre, data: archivoFinal }); avisar(''); }
+  const marca = `${d.getFullYear()}${dos(d.getMonth() + 1)}${dos(d.getDate())}-${dos(d.getHours())}${dos(d.getMinutes())}`;
+  for (let i = 0; i < paginas.length; i++) {
+    const p = paginas[i];
+    vacios += [...Array(total(p)).keys()].filter(j => !p.fotos[j]).length;
+    dibujar(true, p);
+    const blob = await aBlob();
+    if (!blob) { fallo = true; continue; }
+    const figura = document.createElement('figure'), img = document.createElement('img'), boton = document.createElement('button');
+    img.src = URL.createObjectURL(blob); img.alt = `Página ${i + 1} terminada`;
+    boton.type = 'button'; boton.textContent = paginas.length > 1 ? `Guardar la página ${i + 1}` : 'Guardar en el móvil';
+    boton.hidden = !descargas;
+    boton.addEventListener('click', () => guardar(blob, `alxchq-${marca}-${i + 1}.jpg`, boton));
+    figura.append(img, boton); caja.appendChild(figura);
+  }
+  dibujar(false);
+  caja.hidden = $('ayudaGuardar').hidden = false;
+  avisar(fallo ? 'Alguna imagen no se ha podido crear. Prueba con fotos más pequeñas.'
+       : vacios ? `Aviso: ${vacios} hueco${vacios > 1 ? 's' : ''} sin foto; en la imagen sale${vacios > 1 ? 'n' : ''} vacío${vacios > 1 ? 's' : ''}.` : '');
+  caja.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+async function guardar(blob, nombre, boton) {
+  if (!descargas) return;
+  try { await descargas.save({ filename: nombre, data: blob }); boton.textContent = 'Guardada ✓'; avisar(''); }
   catch (err) {
     if (err && err.code === 'declined') return;
     if (err && err.code === 'rate_limited') avisar('Hay otro guardado abierto. Espera un momento y vuelve a pulsar.');
-    else { $('guardar').hidden = true; avisar('Aquí no se puede guardar con el botón. Mantén pulsada la imagen y elige guardarla.'); }
+    else avisar('Aquí no se puede guardar con el botón. Mantén pulsada la imagen y elige guardarla.');
   }
-});
+}
 
-refrescar();
-document.fonts?.load(`96px "Anton"`).then(refrescar).catch(() => {});
+/* ---------- Arranque ---------- */
+function empezar(dato) {
+  const guardado = leerGuardado();
+  const origen = dato && Array.isArray(dato.paginas) ? dato : guardado;
+  if (Array.isArray(origen.paginas)) { paginas = origen.paginas.map(nueva); actual = origen.actual | 0; }
+  sanear();
+  $('firma').value = aspecto.firma;
+  refrescar(true);
+  const letras = [...Object.values(LETRAS).map(l => l.replace('SIZE', 60)), `600 40px "Archivo"`, `700 40px "Archivo"`];
+  Promise.all(letras.map(l => document.fonts?.load(l))).then(() => refrescar()).catch(() => {});
+}
+window.claude?.hot?.snapshot?.(() => sinFotos());
+window.claude?.hot?.ready ? window.claude.hot.ready(empezar) : empezar(window.claude?.hot?.data ?? {});
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
