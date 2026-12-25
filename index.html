@@ -33,11 +33,16 @@ summary::after { content: "Abrir ▾"; color: var(--marca); letter-spacing: 0; t
 details[open] summary::after { content: "Cerrar ▴"; }
 p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.4; }
 .vista { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-#lienzo { display: block; width: auto; height: auto; max-width: 100%; max-height: 42vh; touch-action: none; border-radius: 8px; background: #000; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+#lienzo { display: block; width: auto; height: auto; max-width: 100%; max-height: 38vh; touch-action: none; border-radius: 8px; background: #000; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
 .paginas { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding: 2px; align-items: stretch; }
 .paginas button { flex: 0 0 auto; min-height: 0; padding: 3px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 1; color: var(--suave); }
 .paginas canvas { display: block; width: 40px; height: auto; border-radius: 4px; }
-.paginas .mas { width: 48px; justify-content: center; font-size: 22px; color: var(--marca); }
+.paginas .mas { padding: 3px 8px; justify-content: center; color: var(--texto); }
+.paginas .mas span { font-size: 22px; color: var(--marca); }
+.acciones { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.acciones button { min-width: 44px; }
+.acciones .borrar { color: var(--aviso); }
+#deshacer { border-color: var(--marca); color: var(--marca); }
 section, details { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 details > div { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
@@ -78,9 +83,16 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
     <div class="fila" id="listaModelos"></div>
   </section>
 
-  <div class="vista">
+  <div class="vista" id="vista">
     <canvas id="lienzo" width="1080" height="1350" aria-label="Vista previa de la página"></canvas>
     <div class="paginas" id="paginas" aria-label="Páginas del carrusel"></div>
+    <div class="acciones" aria-label="Acciones sobre la página elegida">
+      <button type="button" class="pequeno" id="pagAntes" aria-label="Mover esta página hacia delante">◀</button>
+      <button type="button" class="pequeno" id="pagDespues" aria-label="Mover esta página hacia atrás">▶</button>
+      <button type="button" class="pequeno" id="duplicar">Duplicar</button>
+      <button type="button" class="pequeno borrar" id="borrar">Borrar página</button>
+    </div>
+    <button type="button" class="pequeno" id="deshacer" hidden>Recuperar la página borrada</button>
   </div>
   <p>Toca un hueco para poner fotos. Arrastra la foto para encuadrarla y pellizca para acercarla.</p>
 
@@ -120,14 +132,6 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
     <label id="deZoom">Acercar la foto elegida
       <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
     </label>
-
-    <div class="fila">
-      <span>Esta página</span>
-      <button type="button" class="pequeno" id="pagAntes" aria-label="Mover la página hacia delante">◀ Mover</button>
-      <button type="button" class="pequeno" id="pagDespues" aria-label="Mover la página hacia atrás">Mover ▶</button>
-      <button type="button" class="pequeno" id="duplicar">Duplicar</button>
-      <button type="button" class="pequeno" id="borrar">Borrar</button>
-    </div>
   </section>
 
   <section>
@@ -236,8 +240,10 @@ function sanear() {
   if (!paginas.length) paginas = MODELOS.Noticia.paginas.map(nueva);
   actual = Math.min(Math.max(0, actual | 0), paginas.length - 1);
 }
-const sinFotos = () => ({ paginas: paginas.map(({ fotos, ...resto }) => resto), actual });
-function recordar() { try { localStorage.setItem('editor-publicaciones', JSON.stringify({ ...aspecto, ...sinFotos() })); } catch (e) {} }
+// «cambio» es la hora del último cambio: al abrir se usa la copia más reciente, para que no vuelvan páginas ya borradas.
+let cambio = 0;
+const sinFotos = () => ({ paginas: paginas.map(({ fotos, ...resto }) => resto), actual, cambio });
+function recordar() { cambio = Date.now(); try { localStorage.setItem('editor-publicaciones', JSON.stringify({ ...aspecto, ...sinFotos() })); } catch (e) {} }
 
 /* ---------- Texto ---------- */
 const fuenteTitular = t => LETRAS[aspecto.letra].replace('SIZE', Math.round(t)) + RESERVA;
@@ -563,7 +569,8 @@ function tiraPaginas() {
       tira.appendChild(b);
     });
     const mas = document.createElement('button');
-    mas.type = 'button'; mas.className = 'mas'; mas.textContent = '+'; mas.setAttribute('aria-label', 'Añadir una página');
+    const signo = document.createElement('span'); signo.textContent = '+';
+    mas.type = 'button'; mas.className = 'mas'; mas.append(signo, 'Página'); mas.setAttribute('aria-label', 'Añadir una página');
     mas.addEventListener('click', () => { paginas.push(nueva({ fondo: paginas[paginas.length - 1].fondo })); actual = paginas.length - 1; elegida = 0; refrescar(true); });
     tira.appendChild(mas);
   }
@@ -601,12 +608,24 @@ function refrescar(cambioDePagina) {
   $('cualFoto').textContent = `Foto ${elegida + 1} de ${n}` + (f ? '' : ' (vacía)');
   $('cambiar').textContent = f ? 'Cambiar' : 'Poner foto';
   $('quitar').disabled = !f;
+  $('antes').hidden = $('despues').hidden = n < 2;
   $('antes').disabled = elegida === 0;
   $('despues').disabled = elegida >= n - 1;
   $('zoom').value = f ? f.zoom : 1;
   $('quitarAvatar').hidden = !aspecto.avatar;
   $('ponerAvatar').textContent = aspecto.avatar ? 'Cambiar tu foto de perfil' : 'Elegir tu foto de perfil';
   $('resultado').hidden = $('ayudaGuardar').hidden = true;
+  if (cambioDePagina) {
+    // Con muchas páginas, la miniatura elegida se trae a la vista dentro de la tira.
+    const tira = $('paginas'), b = tira.children[actual];
+    if (b) {
+      const rb = b.getBoundingClientRect(), rt = tira.getBoundingClientRect();
+      if (actual === paginas.length - 1) tira.scrollLeft = tira.scrollWidth;
+      else if (rb.left < rt.left) tira.scrollLeft -= rt.left - rb.left + 6;
+      else if (rb.right > rt.right) tira.scrollLeft += rb.right - rt.right + 60;
+    }
+  }
+  ajustarMargen();
   recordar();
 }
 for (const c of CAMPOS) $(c).addEventListener('input', e => { pag()[c] = e.target.value; refrescar(); });
@@ -615,7 +634,29 @@ $('duplicar').addEventListener('click', () => {
   const p = pag(); paginas.splice(actual + 1, 0, { ...p, fotos: p.fotos.map(f => f && { ...f }) });
   actual++; refrescar(true);
 });
-$('borrar').addEventListener('click', () => { if (paginas.length < 2) return; paginas.splice(actual, 1); actual = Math.max(0, actual - 1); elegida = 0; refrescar(true); });
+// Borrar no pide confirmación: durante unos segundos se puede recuperar la página, con sus fotos.
+let borradas = [], relojDeshacer = 0;
+function mostrarDeshacer() {
+  const b = $('deshacer'), n = borradas.length;
+  b.hidden = !n;
+  b.textContent = n > 1 ? `Recuperar la última página borrada (quedan ${n})` : 'Recuperar la página borrada';
+  clearTimeout(relojDeshacer);
+  if (n) relojDeshacer = setTimeout(() => { borradas = []; mostrarDeshacer(); ajustarMargen(); }, 15000);
+}
+$('borrar').addEventListener('click', () => {
+  if (paginas.length < 2) return;
+  borradas.push({ p: paginas.splice(actual, 1)[0], i: actual });
+  actual = Math.min(actual, paginas.length - 1); elegida = 0;
+  mostrarDeshacer(); refrescar(true);
+});
+$('deshacer').addEventListener('click', () => {
+  const u = borradas.pop(); if (!u) return;
+  actual = Math.min(u.i, paginas.length); paginas.splice(actual, 0, u.p); elegida = 0;
+  mostrarDeshacer(); refrescar(true);
+});
+// La vista previa va fija arriba: los saltos de pantalla tienen que dejarle sitio.
+function ajustarMargen() { document.documentElement.style.scrollPaddingTop = ($('vista').offsetHeight + 8) + 'px'; }
+addEventListener('resize', ajustarMargen);
 function moverPagina(paso) {
   const otra = actual + paso; if (otra < 0 || otra >= paginas.length) return;
   [paginas[actual], paginas[otra]] = [paginas[otra], paginas[actual]]; actual = otra; refrescar(true);
@@ -636,7 +677,7 @@ for (const [nombre, m] of Object.entries(MODELOS)) {
       clearTimeout(relojModelo); relojModelo = setTimeout(() => { pendiente = null; $('avisoNuevo').textContent = 'Se borra lo que hay ahora. El aspecto y la firma se mantienen.'; }, 5000);
       return;
     }
-    pendiente = null; paginas = m.paginas.map(nueva); actual = 0; elegida = 0;
+    pendiente = null; paginas = m.paginas.map(nueva); actual = 0; elegida = 0; borradas = []; mostrarDeshacer();
     $('modelos').hidden = true; $('nuevo').setAttribute('aria-expanded', 'false');
     $('avisoNuevo').textContent = 'Se borra lo que hay ahora. El aspecto y la firma se mantienen.';
     refrescar(true); window.scrollTo({ top: 0 });
@@ -784,7 +825,10 @@ $('crear').addEventListener('click', async () => {
   caja.hidden = $('ayudaGuardar').hidden = false;
   avisar(fallo ? 'Alguna imagen no se ha podido crear. Prueba con fotos más pequeñas.'
        : vacios ? `Aviso: ${vacios} hueco${vacios > 1 ? 's' : ''} sin foto; en la imagen sale${vacios > 1 ? 'n' : ''} vacío${vacios > 1 ? 's' : ''}.` : '');
-  caja.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Se espera a que las imágenes tengan tamaño para saltar justo a la primera, debajo de la vista previa.
+  await Promise.all([...caja.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  ajustarMargen();
+  caja.scrollIntoView({ block: 'start' });
 });
 async function guardar(blob, nombre, boton) {
   if (!descargas) return;
@@ -799,7 +843,8 @@ async function guardar(blob, nombre, boton) {
 /* ---------- Arranque ---------- */
 function empezar(dato) {
   const guardado = leerGuardado();
-  const origen = dato && Array.isArray(dato.paginas) ? dato : guardado;
+  const hayDato = dato && Array.isArray(dato.paginas), hayGuardado = Array.isArray(guardado.paginas);
+  const origen = hayDato && (!hayGuardado || (dato.cambio || 0) > (guardado.cambio || 0)) ? dato : guardado;
   if (Array.isArray(origen.paginas)) { paginas = origen.paginas.filter(p => p && typeof p === 'object').map(nueva); actual = origen.actual | 0; }
   sanear();
   $('firma').value = aspecto.firma;
