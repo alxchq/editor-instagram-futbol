@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de publicaciones</title>
+<meta name="claude:search" content="Editor para montar publicaciones de fútbol para Instagram desde el móvil. Se eligen fotos propias, una plantilla de cuadrícula y dos líneas de texto, y sale una imagen vertical con una franja negra, titular amarillo o naranja, segunda línea blanca y firma. Collage, plantilla de noticias, creador de imágenes para redes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap">
+<style>
+/* Una sola columna para el móvil: vista previa fija arriba, controles debajo. Siempre oscuro, como las imágenes. */
+:root {
+  color-scheme: dark;
+  --fondo: #0d0e10;
+  --panel: #17191d;
+  --borde: #2b2f36;
+  --texto: #f2f2ee;
+  --suave: #9aa0aa;
+  --marca: #ffd60a;
+  --aviso: #ff7a59;
+  --titular: "Anton", Impact, "Arial Narrow", sans-serif;
+  --cuerpo: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--cuerpo); font-size: 16px; }
+main { max-width: 560px; margin: 0 auto; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-family: var(--titular); font-weight: 400; font-size: 26px; letter-spacing: .02em; text-transform: uppercase; margin: 16px 0 0; }
+h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 0; }
+p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.4; }
+.vista { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: 8px 0; display: flex; justify-content: center; }
+canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 46vh; touch-action: none; border-radius: 6px; background: #000; }
+section { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+input[type=text] { font: inherit; font-weight: 400; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 12px; width: 100%; min-width: 0; }
+input[type=range] { width: 100%; accent-color: var(--marca); height: 32px; }
+.fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fila > span { font-size: 14px; font-weight: 600; flex: 0 0 100%; }
+button { font: inherit; font-weight: 600; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--marca); color: var(--marca); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+button:disabled { opacity: .4; cursor: default; }
+button.principal { background: var(--marca); border-color: var(--marca); color: #111; font-weight: 700; width: 100%; font-size: 17px; }
+.color i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--borde); }
+.mini { display: grid; gap: 2px; width: 26px; height: 32px; margin: 0 auto 4px; }
+.mini b { background: currentColor; border-radius: 1px; opacity: .8; }
+.plantilla { padding: 8px 10px; font-size: 13px; min-width: 60px; }
+#resultado img { max-width: 100%; border-radius: 6px; display: block; }
+#resultado { display: flex; flex-direction: column; gap: 12px; }
+#mensaje { color: var(--aviso); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Editor de publicaciones</h1>
+
+  <div class="vista"><canvas id="lienzo" width="1080" height="1350" aria-label="Vista previa de la publicación"></canvas></div>
+  <p>Toca un hueco para poner una foto. Arrastra la foto para encuadrarla y pellizca para acercarla.</p>
+
+  <section>
+    <h2>Texto</h2>
+    <label>Titular
+      <input type="text" id="t1" value="¡Victoria para cerrar el año!" autocomplete="off">
+    </label>
+    <div class="fila" id="color1"><span>Color del titular</span></div>
+    <label>Segunda línea
+      <input type="text" id="t2" value="Doblete de Mbappé en Riazor" autocomplete="off">
+    </label>
+    <div class="fila" id="color2"><span>Color de la segunda línea</span></div>
+    <label>Firma
+      <input type="text" id="firma" value="@alxchq" autocomplete="off">
+    </label>
+    <div class="fila" id="banda"><span>Dónde va el texto</span></div>
+  </section>
+
+  <section>
+    <h2>Fotos</h2>
+    <div class="fila" id="plantilla"><span>Plantilla</span></div>
+    <div class="fila" id="formato"><span>Formato</span></div>
+    <button type="button" id="varias">Añadir varias fotos a la vez</button>
+    <div class="fila" id="deFoto">
+      <span id="cualFoto">Foto 1</span>
+      <button type="button" id="cambiar">Cambiar</button>
+      <button type="button" id="antes" aria-label="Mover la foto al hueco anterior">◀ Antes</button>
+      <button type="button" id="despues" aria-label="Mover la foto al hueco siguiente">Después ▶</button>
+      <button type="button" id="quitar">Quitar</button>
+    </div>
+    <label>Acercar la foto elegida
+      <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+    </label>
+  </section>
+
+  <section>
+    <button type="button" class="principal" id="crear">Crear imagen</button>
+    <p id="mensaje" hidden></p>
+    <div id="resultado" hidden>
+      <img id="final" alt="Imagen terminada">
+      <button type="button" id="guardar" hidden>Guardar en el móvil</button>
+      <p>También puedes mantener pulsada la imagen y elegir guardarla en Fotos.</p>
+    </div>
+  </section>
+
+  <input type="file" id="una" accept="image/*" hidden>
+  <input type="file" id="muchas" accept="image/*" multiple hidden>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const lienzo = $('lienzo'), ctx = lienzo.getContext('2d');
+const FUENTE = '"Anton", Impact, "Arial Narrow", sans-serif';
+const HUECO = 6, DEGRADADO = 90, MARGEN = 44;
+
+const FORMATOS = { '4:5': [1080, 1350], '3:4': [1080, 1440], '1:1': [1080, 1080] };
+const PLANTILLAS = { '1': [1], '1+1': [1, 1], '2+2': [2, 2], '2+1': [2, 1], '1+2': [1, 2], '2': [2], '3+3': [3, 3] };
+const COLORES = { Amarillo: '#ffd60a', Naranja: '#ff9500', Blanco: '#ffffff' };
+const BANDAS = { centro: 'En el centro', abajo: 'Abajo', arriba: 'Arriba' };
+
+// Lo que se recuerda entre visitas (las fotos no se guardan en ningún sitio).
+const estado = { formato: '4:5', plantilla: '2+2', banda: 'centro', color1: 'Amarillo', color2: 'Blanco' };
+try { Object.assign(estado, JSON.parse(localStorage.getItem('editor-publicaciones') || '{}')); } catch (e) {}
+if (!FORMATOS[estado.formato]) estado.formato = '4:5';
+if (!PLANTILLAS[estado.plantilla]) estado.plantilla = '2+2';
+if (!BANDAS[estado.banda]) estado.banda = 'centro';
+if (!COLORES[estado.color1]) estado.color1 = 'Amarillo';
+if (!COLORES[estado.color2]) estado.color2 = 'Blanco';
+const recordar = () => { try { localStorage.setItem('editor-publicaciones', JSON.stringify(estado)); } catch (e) {} };
+
+const fotos = [];          // por hueco: {img, zoom, px, py} o undefined
+let elegida = 0;           // hueco elegido
+let celdas = [];           // rectángulos de los huecos en el último dibujo
+
+/* ---------- Texto ---------- */
+function partir(texto, ancho) {
+  const lineas = []; let actual = '';
+  for (const palabra of texto.split(/\s+/).filter(Boolean)) {
+    const prueba = actual ? actual + ' ' + palabra : palabra;
+    if (actual && ctx.measureText(prueba).width > ancho) { lineas.push(actual); actual = palabra; }
+    else actual = prueba;
+  }
+  if (actual) lineas.push(actual);
+  return lineas;
+}
+// Busca la letra más grande con la que el texto cabe: primero en una línea, luego en dos, etc.
+function encajar(texto, max, min, maxLineas, ancho) {
+  texto = texto.trim().toUpperCase();
+  if (!texto) return null;
+  for (let n = 1; n <= maxLineas; n++) {
+    for (let t = max; t >= min; t -= 2) {
+      ctx.font = `${t}px ${FUENTE}`;
+      const lineas = partir(texto, ancho);
+      if (lineas.length <= n && lineas.every(l => ctx.measureText(l).width <= ancho)) return { t, lineas };
+    }
+  }
+  for (let t = min; t >= 20; t -= 2) {
+    ctx.font = `${t}px ${FUENTE}`;
+    const lineas = partir(texto, ancho);
+    if (lineas.every(l => ctx.measureText(l).width <= ancho)) return { t, lineas };
+  }
+  ctx.font = `20px ${FUENTE}`;
+  return { t: 20, lineas: partir(texto, ancho) };
+}
+
+/* ---------- Dibujo ---------- */
+function dibujar(paraGuardar) {
+  const [W, H] = FORMATOS[estado.formato];
+  if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; }
+  const filas = PLANTILLAS[estado.plantilla];
+  const ancho = W - 2 * MARGEN;
+
+  const b1 = encajar($('t1').value, 96, 62, 2, ancho);
+  const b2 = encajar($('t2').value, 62, 44, 3, ancho);
+  const bf = encajar($('firma').value, 34, 34, 1, ancho);
+  const bloques = [[b1, COLORES[estado.color1], 1.14], [b2, COLORES[estado.color2], 1.18],
+                   [bf, estado.color1 === 'Naranja' ? COLORES.Amarillo : COLORES.Naranja, 1.2]].filter(b => b[0]);
+  let altoBanda = 0;
+  for (const [b, , inter] of bloques) altoBanda += b.lineas.length * b.t * inter;
+  if (altoBanda) altoBanda = Math.round(altoBanda + 44 + 8 * (bloques.length - 1));
+
+  // Zonas donde van las fotos y posición de la franja.
+  let yBanda, zonas;
+  if (estado.banda === 'abajo') { yBanda = H - altoBanda; zonas = [[0, yBanda, filas]]; }
+  else if (estado.banda === 'arriba') { yBanda = 0; zonas = [[altoBanda, H, filas]]; }
+  else {
+    yBanda = Math.round((H - altoBanda) / 2);
+    if (filas.length === 1) zonas = [[0, H, filas]];
+    else { const m = Math.ceil(filas.length / 2); zonas = [[0, yBanda, filas.slice(0, m)], [yBanda + altoBanda, H, filas.slice(m)]]; }
+  }
+
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  celdas = [];
+  for (const [y0, y1, fs] of zonas) {
+    const alto = (y1 - y0 - HUECO * (fs.length - 1)) / fs.length;
+    fs.forEach((columnas, f) => {
+      const an = (W - HUECO * (columnas - 1)) / columnas;
+      for (let c = 0; c < columnas; c++) celdas.push({ x: c * (an + HUECO), y: y0 + f * (alto + HUECO), w: an, h: alto });
+    });
+  }
+  celdas.forEach((r, i) => {
+    const f = fotos[i];
+    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+    if (f) {
+      const e = Math.max(r.w / f.img.naturalWidth, r.h / f.img.naturalHeight) * f.zoom;
+      const w = f.img.naturalWidth * e, h = f.img.naturalHeight * e;
+      ctx.drawImage(f.img, r.x - (w - r.w) * f.px, r.y - (h - r.h) * f.py, w, h);
+    } else if (!paraGuardar) {
+      ctx.fillStyle = '#1b1d22'; ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.fillStyle = '#7d838d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `120px ${FUENTE}`; ctx.fillText('+', r.x + r.w / 2, r.y + r.h / 2 - 40);
+      ctx.font = `44px ${FUENTE}`; ctx.fillText('FOTO ' + (i + 1), r.x + r.w / 2, r.y + r.h / 2 + 60);
+    }
+    ctx.restore();
+  });
+
+  if (altoBanda) {
+    for (const [desde, hasta] of [[yBanda - DEGRADADO, yBanda], [yBanda + altoBanda + DEGRADADO, yBanda + altoBanda]]) {
+      const g = ctx.createLinearGradient(0, desde, 0, hasta);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
+      ctx.fillStyle = g; ctx.fillRect(0, Math.min(desde, hasta), W, DEGRADADO);
+    }
+    ctx.fillStyle = '#000'; ctx.fillRect(0, yBanda, W, altoBanda);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let y = yBanda + 22;
+    for (const [b, color, inter] of bloques) {
+      ctx.font = `${b.t}px ${FUENTE}`; ctx.fillStyle = color;
+      for (const linea of b.lineas) { ctx.fillText(linea, W / 2, y + b.t * inter / 2 + b.t * .04); y += b.t * inter; }
+      y += 8;
+    }
+  }
+
+  if (!paraGuardar && celdas[elegida]) {
+    const r = celdas[elegida];
+    ctx.strokeStyle = COLORES.Amarillo; ctx.lineWidth = 8; ctx.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
+  }
+}
+
+function refrescar() {
+  const total = PLANTILLAS[estado.plantilla].reduce((a, b) => a + b, 0);
+  if (elegida >= total) elegida = total - 1;
+  dibujar(false);
+  const f = fotos[elegida];
+  $('cualFoto').textContent = `Foto ${elegida + 1} de ${total}` + (f ? '' : ' (vacía)');
+  $('cambiar').textContent = f ? 'Cambiar' : 'Poner foto';
+  $('quitar').disabled = !f;
+  $('antes').disabled = elegida === 0;
+  $('despues').disabled = elegida >= total - 1;
+  $('zoom').disabled = !f;
+  $('zoom').value = f ? f.zoom : 1;
+  $('resultado').hidden = true;
+}
+
+/* ---------- Opciones con botones ---------- */
+function opciones(idCaja, clave, lista, pintar) {
+  const caja = $(idCaja);
+  for (const [valor, etiqueta] of lista) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.valor = valor;
+    pintar ? pintar(b, valor, etiqueta) : b.textContent = etiqueta;
+    b.addEventListener('click', () => { estado[clave] = valor; recordar(); marcar(); refrescar(); });
+    caja.appendChild(b);
+  }
+  const marcar = () => caja.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.valor === estado[clave]));
+  marcar();
+}
+const pintarColor = (b, valor) => {
+  b.className = 'color';
+  const punto = document.createElement('i'); punto.style.background = COLORES[valor];
+  b.append(punto, valor);
+};
+const pintarPlantilla = (b, valor) => {
+  b.className = 'plantilla';
+  const filas = PLANTILLAS[valor], mini = document.createElement('div');
+  mini.className = 'mini'; mini.style.gridTemplateRows = `repeat(${filas.length}, 1fr)`;
+  for (const columnas of filas) {
+    const fila = document.createElement('div');
+    fila.style.cssText = `display:grid;gap:2px;grid-template-columns:repeat(${columnas},1fr)`;
+    for (let i = 0; i < columnas; i++) fila.appendChild(document.createElement('b'));
+    mini.appendChild(fila);
+  }
+  const total = filas.reduce((a, c) => a + c, 0);
+  b.append(mini, total === 1 ? '1 foto' : total + ' fotos');
+  b.setAttribute('aria-label', `Plantilla de ${total} fotos, filas de ${filas.join(' y ')}`);
+};
+opciones('color1', 'color1', Object.keys(COLORES).map(c => [c, c]), pintarColor);
+opciones('color2', 'color2', ['Blanco', 'Amarillo', 'Naranja'].map(c => [c, c]), pintarColor);
+opciones('banda', 'banda', Object.entries(BANDAS));
+opciones('plantilla', 'plantilla', Object.keys(PLANTILLAS).map(p => [p, p]), pintarPlantilla);
+opciones('formato', 'formato', [['4:5', 'Vertical 4:5'], ['3:4', 'Vertical 3:4'], ['1:1', 'Cuadrado']]);
+
+/* ---------- Fotos ---------- */
+function cargar(archivo) {
+  return new Promise((bien, mal) => {
+    const img = new Image();
+    img.onload = () => bien({ img, zoom: 1, px: .5, py: .5 });
+    img.onerror = () => mal(new Error('No se ha podido abrir ' + archivo.name));
+    img.src = URL.createObjectURL(archivo);
+  });
+}
+function avisar(texto) { $('mensaje').textContent = texto; $('mensaje').hidden = !texto; }
+
+$('una').addEventListener('change', async e => {
+  const archivo = e.target.files[0]; e.target.value = '';
+  if (!archivo) return;
+  try { fotos[elegida] = await cargar(archivo); avisar(''); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
+  refrescar();
+});
+$('muchas').addEventListener('change', async e => {
+  const archivos = [...e.target.files]; e.target.value = '';
+  const total = PLANTILLAS[estado.plantilla].reduce((a, b) => a + b, 0);
+  const libres = [...Array(total).keys()].filter(i => !fotos[i]);
+  let sobran = 0;
+  for (const archivo of archivos) {
+    if (!libres.length) { sobran++; continue; }
+    try { fotos[libres.shift()] = await cargar(archivo); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
+  }
+  if (sobran) avisar(`No quedaban huecos para ${sobran} foto${sobran > 1 ? 's' : ''}. Elige una plantilla con más huecos o quita alguna.`);
+  refrescar();
+});
+$('varias').addEventListener('click', () => $('muchas').click());
+$('cambiar').addEventListener('click', () => $('una').click());
+$('quitar').addEventListener('click', () => { fotos[elegida] = undefined; refrescar(); });
+function mover(paso) {
+  const otro = elegida + paso;
+  [fotos[elegida], fotos[otro]] = [fotos[otro], fotos[elegida]];
+  elegida = otro; refrescar();
+}
+$('antes').addEventListener('click', () => mover(-1));
+$('despues').addEventListener('click', () => mover(1));
+$('zoom').addEventListener('input', e => { if (fotos[elegida]) { fotos[elegida].zoom = +e.target.value; dibujar(false); } });
+for (const id of ['t1', 't2', 'firma']) $(id).addEventListener('input', refrescar);
+
+/* ---------- Tocar, arrastrar y pellizcar en la vista previa ---------- */
+const dedos = new Map(); let movido = false, pellizco = null;
+const enLienzo = e => { const r = lienzo.getBoundingClientRect(), k = lienzo.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, k }; };
+const hueco = p => celdas.findIndex(r => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h);
+lienzo.addEventListener('pointerdown', e => {
+  lienzo.setPointerCapture(e.pointerId);
+  dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (dedos.size === 1) {
+    movido = false;
+    const i = hueco(enLienzo(e));
+    if (i >= 0 && i !== elegida) { elegida = i; refrescar(); }
+  } else if (dedos.size === 2 && fotos[elegida]) {
+    const [a, b] = [...dedos.values()];
+    pellizco = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: fotos[elegida].zoom };
+  }
+});
+lienzo.addEventListener('pointermove', e => {
+  const antes = dedos.get(e.pointerId); if (!antes) return;
+  const f = fotos[elegida], r = celdas[elegida];
+  if (dedos.size === 2 && pellizco && f) {
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const [a, b] = [...dedos.values()];
+    f.zoom = Math.min(4, Math.max(1, pellizco.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pellizco.d));
+    $('zoom').value = f.zoom; movido = true; dibujar(false); return;
+  }
+  const k = enLienzo(e).k, dx = (e.clientX - antes.x) * k, dy = (e.clientY - antes.y) * k;
+  if (Math.abs(dx) + Math.abs(dy) < 2 && !movido) return;
+  dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  movido = true;
+  if (!f || !r) return;
+  const esc = Math.max(r.w / f.img.naturalWidth, r.h / f.img.naturalHeight) * f.zoom;
+  const sx = f.img.naturalWidth * esc - r.w, sy = f.img.naturalHeight * esc - r.h;
+  if (sx > 1) f.px = Math.min(1, Math.max(0, f.px - dx / sx));
+  if (sy > 1) f.py = Math.min(1, Math.max(0, f.py - dy / sy));
+  dibujar(false);
+});
+const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; };
+lienzo.addEventListener('pointerup', soltar);
+lienzo.addEventListener('pointercancel', soltar);
+lienzo.addEventListener('click', e => {
+  if (movido) return;
+  const i = hueco(enLienzo(e));
+  if (i >= 0 && !fotos[i]) { elegida = i; refrescar(); $('una').click(); }
+});
+
+/* ---------- Crear y guardar ---------- */
+let descargas = null, archivoFinal = null;
+window.claude?.use?.('downloads').then(d => { descargas = d; if (d && archivoFinal) $('guardar').hidden = false; }).catch(() => {});
+
+$('crear').addEventListener('click', () => {
+  const total = PLANTILLAS[estado.plantilla].reduce((a, b) => a + b, 0);
+  const vacios = [...Array(total).keys()].filter(i => !fotos[i]).length;
+  dibujar(true);
+  lienzo.toBlob(blob => {
+    dibujar(false);
+    if (!blob) { avisar('No se ha podido crear la imagen. Prueba con fotos más pequeñas.'); return; }
+    archivoFinal = blob;
+    if ($('final').src) URL.revokeObjectURL($('final').src);
+    $('final').src = URL.createObjectURL(blob);
+    $('resultado').hidden = false;
+    $('guardar').hidden = !descargas;
+    avisar(vacios ? `Aviso: ${vacios} hueco${vacios > 1 ? 's' : ''} sin foto; en la imagen sale${vacios > 1 ? 'n' : ''} en negro.` : '');
+    $('resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 'image/jpeg', 0.93);
+});
+$('guardar').addEventListener('click', async () => {
+  if (!descargas || !archivoFinal) return;
+  const d = new Date(), dos = n => String(n).padStart(2, '0');
+  const nombre = `alxchq-${d.getFullYear()}${dos(d.getMonth() + 1)}${dos(d.getDate())}-${dos(d.getHours())}${dos(d.getMinutes())}.jpg`;
+  try { await descargas.save({ filename: nombre, data: archivoFinal }); avisar(''); }
+  catch (err) {
+    if (err && err.code === 'declined') return;
+    if (err && err.code === 'rate_limited') avisar('Hay otro guardado abierto. Espera un momento y vuelve a pulsar.');
+    else { $('guardar').hidden = true; avisar('Aquí no se puede guardar con el botón. Mantén pulsada la imagen y elige guardarla.'); }
+  }
+});
+
+refrescar();
+document.fonts?.load(`96px "Anton"`).then(refrescar).catch(() => {});
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
