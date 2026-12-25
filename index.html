@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor de publicaciones</title>
-<meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se eligen fotos propias, una plantilla de cuadrícula y el texto, y salen imágenes verticales: portadas con franja negra y titular dorado o naranja, y páginas interiores blancas o negras con texto, frase resaltada y foto. Collage, plantilla de noticias, creador de imágenes para redes.">
+<meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se parte de un modelo (noticia, pospartido, cita), se ponen fotos propias y texto, y salen imágenes verticales: portadas con franja negra y titular dorado o naranja, y páginas interiores blancas o negras con texto, frase resaltada y foto. La firma se puede cambiar, mover o quitar. Collage, plantilla de noticias, creador de imágenes para redes.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Oswald:wght@700&display=swap">
 <style>
-/* Una sola columna para el móvil: vista previa fija arriba, controles debajo. Siempre oscuro, como las portadas. */
+/* Una sola columna para el móvil: vista previa y miniaturas fijas arriba, lo de cada día primero, el aspecto plegado al final. Siempre oscuro, como las portadas. */
 :root {
   color-scheme: dark;
   --fondo: #0b0c0f;
@@ -23,15 +23,23 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--cuerpo); font-size: 16px; }
 main { max-width: 560px; margin: 0 auto; padding: 0 16px 56px; display: flex; flex-direction: column; gap: 14px; }
-h1 { font-family: var(--titular); font-weight: 700; font-size: 24px; letter-spacing: .03em; text-transform: uppercase; margin: 14px 0 0; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+h1 { font-family: var(--titular); font-weight: 700; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; margin: 0; }
 h1 em { font-style: normal; color: var(--marca); }
-h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 0; }
+h2, summary { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 0; }
+summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "Abrir ▾"; color: var(--marca); letter-spacing: 0; text-transform: none; }
+details[open] summary::after { content: "Cerrar ▴"; }
 p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.4; }
 .vista { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 44vh; touch-action: none; border-radius: 8px; background: #000; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
-.paginas { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
-.paginas button { flex: 0 0 auto; min-height: 38px; padding: 6px 12px; font-size: 14px; }
-section { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+#lienzo { display: block; width: auto; height: auto; max-width: 100%; max-height: 42vh; touch-action: none; border-radius: 8px; background: #000; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.paginas { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding: 2px; align-items: stretch; }
+.paginas button { flex: 0 0 auto; min-height: 0; padding: 3px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 1; color: var(--suave); }
+.paginas canvas { display: block; width: 40px; height: auto; border-radius: 4px; }
+.paginas .mas { width: 48px; justify-content: center; font-size: 22px; color: var(--marca); }
+section, details { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+details > div { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
 input[type=text], textarea { font: inherit; font-weight: 400; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; width: 100%; min-width: 0; }
 textarea { min-height: 120px; resize: vertical; line-height: 1.35; }
@@ -40,13 +48,16 @@ input[type=range] { width: 100%; accent-color: var(--marca); height: 32px; }
 .fila > span { font-size: 14px; font-weight: 600; flex: 0 0 100%; }
 button { font: inherit; font-weight: 600; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
 button[aria-pressed=true] { border-color: var(--marca); color: var(--marca); background: #1d1a08; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
 button:disabled { opacity: .4; cursor: default; }
 button.principal { background: linear-gradient(#ffe24a, #ffb300); border-color: #ffb300; color: #111; font-weight: 700; width: 100%; font-size: 17px; min-height: 52px; }
+button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 .color i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--borde); }
 .mini { display: grid; gap: 2px; width: 26px; height: 32px; margin: 0 auto 4px; }
 .mini b { background: currentColor; border-radius: 1px; opacity: .8; }
 .plantilla { padding: 8px 10px; font-size: 13px; min-width: 60px; }
+.modelo { flex: 1 1 45%; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.modelo small { color: var(--suave); font-weight: 400; }
 #resultado { display: flex; flex-direction: column; gap: 16px; }
 #resultado figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 #resultado img { max-width: 100%; border-radius: 8px; display: block; }
@@ -56,24 +67,33 @@ button.principal { background: linear-gradient(#ffe24a, #ffb300); border-color: 
 </head>
 <body>
 <main>
-  <h1>Editor de <em>publicaciones</em></h1>
+  <header>
+    <h1>Editor de <em>publicaciones</em></h1>
+    <button type="button" class="pequeno" id="nuevo" aria-expanded="false">Nuevo</button>
+  </header>
+
+  <section id="modelos" hidden>
+    <h2>Empezar un carrusel nuevo</h2>
+    <p id="avisoNuevo">Se borra lo que hay ahora. El aspecto y la firma se mantienen.</p>
+    <div class="fila" id="listaModelos"></div>
+  </section>
 
   <div class="vista">
     <canvas id="lienzo" width="1080" height="1350" aria-label="Vista previa de la página"></canvas>
     <div class="paginas" id="paginas" aria-label="Páginas del carrusel"></div>
   </div>
-  <p>Toca un hueco para poner una foto. Arrastra la foto para encuadrarla y pellizca para acercarla.</p>
+  <p>Toca un hueco para poner fotos. Arrastra la foto para encuadrarla y pellizca para acercarla.</p>
 
   <section>
-    <h2>Esta página</h2>
-    <div class="fila" id="estilo"><span>Tipo de página</span></div>
+    <h2 id="tituloPagina">Página 1</h2>
+    <div class="fila" id="estilo"></div>
 
     <div id="dePortada" style="display:contents">
       <label>Titular
-        <input type="text" id="t1" autocomplete="off">
+        <input type="text" id="t1" autocomplete="off" enterkeyhint="next">
       </label>
       <label>Segunda línea
-        <input type="text" id="t2" autocomplete="off">
+        <input type="text" id="t2" autocomplete="off" enterkeyhint="done">
       </label>
       <div class="fila" id="banda"><span>Dónde va el texto</span></div>
     </div>
@@ -83,42 +103,31 @@ button.principal { background: linear-gradient(#ffe24a, #ffb300); border-color: 
         <textarea id="cuerpo" autocomplete="off"></textarea>
       </label>
       <label>Frase resaltada
-        <input type="text" id="pastilla" autocomplete="off">
+        <input type="text" id="pastilla" autocomplete="off" enterkeyhint="done">
       </label>
       <div class="fila" id="fondo"><span>Fondo</span></div>
     </div>
 
-    <div class="fila">
-      <button type="button" id="duplicar">Duplicar página</button>
-      <button type="button" id="borrar">Borrar página</button>
-    </div>
-  </section>
-
-  <section>
-    <h2>Fotos de esta página</h2>
-    <div class="fila" id="plantilla"><span>Plantilla</span></div>
-    <button type="button" id="varias">Añadir varias fotos a la vez</button>
+    <div class="fila" id="plantilla"><span>Fotos</span></div>
+    <button type="button" id="varias">Añadir fotos</button>
     <div class="fila" id="deFoto">
       <span id="cualFoto">Foto 1</span>
-      <button type="button" id="cambiar">Cambiar</button>
-      <button type="button" id="antes" aria-label="Mover la foto al hueco anterior">◀ Antes</button>
-      <button type="button" id="despues" aria-label="Mover la foto al hueco siguiente">Después ▶</button>
-      <button type="button" id="quitar">Quitar</button>
+      <button type="button" class="pequeno" id="cambiar">Cambiar</button>
+      <button type="button" class="pequeno" id="antes" aria-label="Mover la foto al hueco anterior">◀ Antes</button>
+      <button type="button" class="pequeno" id="despues" aria-label="Mover la foto al hueco siguiente">Después ▶</button>
+      <button type="button" class="pequeno" id="quitar">Quitar</button>
     </div>
     <label id="deZoom">Acercar la foto elegida
       <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
     </label>
-  </section>
 
-  <section>
-    <h2>Aspecto de todo el carrusel</h2>
-    <div class="fila" id="letra"><span>Tipo de letra del titular</span></div>
-    <div class="fila" id="color1"><span>Color del titular</span></div>
-    <div class="fila" id="color2"><span>Color de la segunda línea</span></div>
-    <div class="fila" id="formato"><span>Formato</span></div>
-    <label>Firma
-      <input type="text" id="firma" autocomplete="off">
-    </label>
+    <div class="fila">
+      <span>Esta página</span>
+      <button type="button" class="pequeno" id="pagAntes" aria-label="Mover la página hacia delante">◀ Mover</button>
+      <button type="button" class="pequeno" id="pagDespues" aria-label="Mover la página hacia atrás">Mover ▶</button>
+      <button type="button" class="pequeno" id="duplicar">Duplicar</button>
+      <button type="button" class="pequeno" id="borrar">Borrar</button>
+    </div>
   </section>
 
   <section>
@@ -128,8 +137,39 @@ button.principal { background: linear-gradient(#ffe24a, #ffb300); border-color: 
     <p id="ayudaGuardar" hidden>Si el botón de guardar no aparece o falla, mantén pulsada la imagen y elige guardarla en Fotos.</p>
   </section>
 
-  <input type="file" id="una" accept="image/*" hidden>
+  <details id="deFirma">
+    <summary>Firma</summary>
+    <div>
+      <div class="fila" id="firmaDonde"><span>Dónde sale</span></div>
+      <label>Texto de la firma
+        <input type="text" id="firma" autocomplete="off">
+      </label>
+      <div class="fila" id="firmaIcono"><span>Delante del texto</span></div>
+      <div class="fila">
+        <button type="button" class="pequeno" id="ponerAvatar">Elegir tu foto de perfil</button>
+        <button type="button" class="pequeno" id="quitarAvatar">Quitar foto</button>
+      </div>
+      <div class="fila" id="firmaEstilo"><span>Estilo</span></div>
+      <div class="fila" id="firmaColor"><span>Color</span></div>
+      <div class="fila" id="firmaTam"><span>Tamaño</span></div>
+    </div>
+  </details>
+
+  <details id="deAspecto">
+    <summary>Aspecto</summary>
+    <div>
+      <div class="fila" id="letra"><span>Tipo de letra del titular</span></div>
+      <div class="fila" id="tam"><span>Tamaño del titular</span></div>
+      <div class="fila" id="color1"><span>Color del titular</span></div>
+      <div class="fila" id="color2"><span>Color de la segunda línea</span></div>
+      <div class="fila" id="hueco"><span>Fotos de la portada</span></div>
+      <div class="fila" id="formato"><span>Formato</span></div>
+    </div>
+  </details>
+
+  <input type="file" id="una" accept="image/*" multiple hidden>
   <input type="file" id="muchas" accept="image/*" multiple hidden>
+  <input type="file" id="avatar" accept="image/*" hidden>
 </main>
 
 <script>
@@ -145,17 +185,33 @@ const RESERVA = ', Impact, "Arial Narrow", sans-serif';
 // Cada color es un degradado de arriba abajo, como en los titulares de referencia.
 const COLORES = { Dorado: ['#ffe94a', '#ffb300'], Naranja: ['#ffb03a', '#ff6a00'], Blanco: ['#ffffff', '#ffffff'] };
 const BANDAS = { centro: 'En el centro', abajo: 'Abajo', arriba: 'Arriba' };
+const TAMANOS = { Pequeño: .82, Normal: 1, Grande: 1.2 };
 const total = p => PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
 
+// Modelos para empezar rápido. Los textos son de ejemplo: se escriben encima.
+const MODELOS = {
+  Noticia: { nota: 'Portada de 4 fotos y 2 páginas de texto', paginas: [
+    { estilo: 'portada', plantilla: '2+2', banda: 'centro', t1: '¡Titular de la noticia!', t2: 'El detalle en una línea' },
+    { estilo: 'interior', plantilla: '1', cuerpo: 'Cuenta aquí la noticia en dos o tres frases.\n\nY aquí el dato que la hace importante.', pastilla: '¿Qué te parece?' },
+    { estilo: 'interior', plantilla: '2', cuerpo: 'Aquí va tu opinión, sin rodeos.', pastilla: 'Te leo en comentarios' } ] },
+  Pospartido: { nota: 'Resultado, la clave y tu opinión', paginas: [
+    { estilo: 'portada', plantilla: '2+1', banda: 'centro', t1: 'Deportivo 0-3 Real Madrid', t2: 'Doblete de Mbappé en Riazor' },
+    { estilo: 'interior', plantilla: '1', cuerpo: 'La clave del partido en dos frases.', pastilla: 'El mejor: Courtois' },
+    { estilo: 'interior', plantilla: '0', fondo: 'negro', cuerpo: 'Lo digo yo: aquí va tu opinión del partido.', pastilla: '¿Estás de acuerdo?' } ] },
+  Cita: { nota: 'Lo que ha dicho alguien, en 2 fotos', paginas: [
+    { estilo: 'portada', plantilla: '1+1', banda: 'centro', t1: 'Mourinho, sobre el partido', t2: '“Aquí va la frase entre comillas”' } ] },
+  'Solo portada': { nota: 'Una foto con el texto abajo', paginas: [
+    { estilo: 'portada', plantilla: '1', banda: 'abajo', t1: '¡Titular!', t2: 'Segunda línea' } ] },
+};
+
 /* ---------- Estado ---------- */
-// Aspecto: se recuerda entre visitas. Las fotos no se guardan en ningún sitio.
-const aspecto = { formato: '4:5', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', firma: '@alxchq' };
-const EJEMPLO = [
-  { estilo: 'portada', plantilla: '2+2', banda: 'centro', t1: '¡Victoria para cerrar el año!', t2: 'Doblete de Mbappé en Riazor' },
-  { estilo: 'interior', plantilla: '1', fondo: 'blanco', cuerpo: 'El Madrid ganó 0-3 en Riazor con dos goles de Mbappé y uno de Bellingham.\n\nCourtois sostuvo al equipo en la primera parte.', pastilla: '¿Quién fue el mejor?' },
-];
+// Aspecto y firma: se recuerdan entre visitas. Las fotos del carrusel no se guardan en ningún sitio.
+const aspecto = { formato: '4:5', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas',
+                  firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '' };
+const VALIDOS = { formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
+                  firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS };
 const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
-let paginas = [], actual = 0, elegida = 0, celdas = [];
+let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
 function leerGuardado() {
@@ -168,24 +224,23 @@ function leerGuardado() {
   } catch (e) { return {}; }
 }
 function sanear() {
-  if (!FORMATOS[aspecto.formato]) aspecto.formato = '4:5';
-  if (!COLORES[aspecto.color1]) aspecto.color1 = 'Dorado';
-  if (!COLORES[aspecto.color2]) aspecto.color2 = 'Blanco';
-  if (!LETRAS[aspecto.letra]) aspecto.letra = 'Oswald';
+  const base = { formato: '4:5', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal' };
+  for (const k of Object.keys(VALIDOS)) if (!VALIDOS[k][aspecto[k]]) aspecto[k] = base[k];
   for (const p of paginas) {
     if (!PLANTILLAS[p.plantilla]) p.plantilla = '1';
     if (!BANDAS[p.banda]) p.banda = 'centro';
     if (p.estilo !== 'portada') p.estilo = 'interior';
     if (p.fondo !== 'negro') p.fondo = 'blanco';
+    for (const c of ['t1', 't2', 'cuerpo', 'pastilla']) if (typeof p[c] !== 'string') p[c] = '';
   }
-  if (!paginas.length) paginas = EJEMPLO.map(nueva);
+  if (!paginas.length) paginas = MODELOS.Noticia.paginas.map(nueva);
   actual = Math.min(Math.max(0, actual | 0), paginas.length - 1);
 }
 const sinFotos = () => ({ paginas: paginas.map(({ fotos, ...resto }) => resto), actual });
 function recordar() { try { localStorage.setItem('editor-publicaciones', JSON.stringify({ ...aspecto, ...sinFotos() })); } catch (e) {} }
 
 /* ---------- Texto ---------- */
-const fuenteTitular = t => LETRAS[aspecto.letra].replace('SIZE', t) + RESERVA;
+const fuenteTitular = t => LETRAS[aspecto.letra].replace('SIZE', Math.round(t)) + RESERVA;
 function partir(texto, ancho) {
   const lineas = []; let linea = '';
   for (const palabra of texto.split(/\s+/).filter(Boolean)) {
@@ -200,6 +255,7 @@ function partir(texto, ancho) {
 function encajar(texto, max, min, maxLineas, ancho, fuente) {
   texto = texto.trim().toUpperCase();
   if (!texto) return null;
+  max = Math.round(max); min = Math.round(min);
   const cabe = t => { ctx.font = fuente(t); const l = partir(texto, ancho); return l.every(x => ctx.measureText(x).width <= ancho) ? l : null; };
   for (let n = 1; n <= maxLineas; n++)
     for (let t = max; t >= min; t -= 2) { const l = cabe(t); if (l && l.length <= n) return { t, lineas: l }; }
@@ -230,6 +286,46 @@ function redondeado(x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+/* ---------- Firma ---------- */
+const textoFirma = () => aspecto.firma.trim();
+const hayIcono = () => aspecto.firmaIcono === 'instagram' || (aspecto.firmaIcono === 'foto' && avatarImg);
+function medirFirma(t) {
+  ctx.font = fuenteTitular(t);
+  const an = ctx.measureText(textoFirma().toUpperCase()).width;
+  const icono = !hayIcono() ? 0 : aspecto.firmaIcono === 'foto' ? t * 1.3 : t * .95;
+  return { an, icono, todo: an + (icono ? icono + t * .3 : 0) };
+}
+function circuloAvatar(cx, cy, r) {
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
+  ctx.drawImage(avatarImg, cx - r, cy - r, 2 * r, 2 * r); ctx.restore();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, r * .12); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+}
+// Dibuja la firma de las portadas con su borde izquierdo en x0 y centrada en cy.
+function pintarFirma(x0, cy, t) {
+  const m = medirFirma(t), texto = textoFirma().toUpperCase(), colores = COLORES[aspecto.firmaColor];
+  ctx.save();
+  if (m.icono && aspecto.firmaIcono === 'foto') circuloAvatar(x0 + m.icono / 2, cy, m.icono / 2);
+  else if (m.icono) {
+    const s = m.icono, g = ctx.createLinearGradient(x0, cy + s / 2, x0 + s, cy - s / 2);
+    g.addColorStop(0, '#feda75'); g.addColorStop(.5, '#d62976'); g.addColorStop(1, '#4f5bd5');
+    ctx.strokeStyle = g; ctx.lineWidth = t * .1;
+    redondeado(x0 + 3, cy - s / 2 + 3, s - 6, s - 6, s * .26); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x0 + s / 2, cy, s * .2, 0, 7); ctx.stroke();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x0 + s * .72, cy - s * .22, t * .06, 0, 7); ctx.fill();
+  }
+  const xt = x0 + m.todo - m.an / 2;
+  ctx.font = fuenteTitular(t); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (aspecto.firmaEstilo === 'borde') {
+    ctx.translate(xt, cy); ctx.transform(1, 0, -.14, 1, 0, 0); ctx.lineJoin = 'round';
+    ctx.strokeStyle = aspecto.firmaColor === 'Blanco' ? '#111' : '#fff'; ctx.lineWidth = t * .12; ctx.strokeText(texto, 0, t * .03);
+    ctx.fillStyle = degradado(colores, -t * .5, t * .5); ctx.fillText(texto, 0, t * .03);
+  } else {
+    ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = degradado(colores, cy - t * .5, cy + t * .5); ctx.fillText(texto, xt, cy + t * .03);
+  }
+  ctx.restore();
 }
 
 /* ---------- Dibujo ---------- */
@@ -264,12 +360,13 @@ function pintarFotos(p, rects, paraGuardar, vacio) {
 }
 
 function portada(p, W, H, paraGuardar) {
-  const filas = PLANTILLAS[p.plantilla], ancho = W - 2 * MARGEN;
-  const b1 = encajar(p.t1, 104, 64, 2, ancho, fuenteTitular);
-  const b2 = encajar(p.t2, 60, 42, 3, ancho, fuenteTitular);
-  const bf = encajar(aspecto.firma, 42, 42, 1, ancho - 60, fuenteTitular);
-  const bloques = [[b1, COLORES[aspecto.color1], 1.16], [b2, COLORES[aspecto.color2], 1.22],
-                   [bf, aspecto.color1 === 'Naranja' ? COLORES.Dorado : COLORES.Dorado, 1.5, true]].filter(b => b[0]);
+  const filas = PLANTILLAS[p.plantilla], ancho = W - 2 * MARGEN, k = TAMANOS[aspecto.tam], kf = TAMANOS[aspecto.firmaTam];
+  const firma = textoFirma(), enFranja = firma && aspecto.firmaDonde === 'franja', enEsquina = firma && aspecto.firmaDonde === 'esquina';
+  const b1 = encajar(p.t1, 104 * k, 64 * k, 2, ancho, fuenteTitular);
+  const b2 = encajar(p.t2, 60 * k, 42 * k, 3, ancho, fuenteTitular);
+  const tFirma = Math.round(36 * kf);
+  const bloques = [[b1, COLORES[aspecto.color1], 1.16], [b2, COLORES[aspecto.color2], 1.22]].filter(b => b[0]);
+  if (enFranja) bloques.push([{ t: tFirma, lineas: [firma] }, null, 1.7, true]);
   let altoBanda = 0;
   for (const [b, , inter] of bloques) altoBanda += b.lineas.length * b.t * inter;
   if (altoBanda) altoBanda = Math.round(altoBanda + 40);
@@ -283,9 +380,9 @@ function portada(p, W, H, paraGuardar) {
     else { const m = Math.ceil(filas.length / 2); zonas = [[0, yBanda, filas.slice(0, m)], [yBanda + altoBanda, H, filas.slice(m)]]; }
   }
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  const rects = rejilla(zonas, W, 0);
+  const rects = rejilla(zonas, W, aspecto.hueco === 'Separadas' ? 8 : 0);
   pintarFotos(p, rects, paraGuardar, '#1b1d22');
-  if (!paraGuardar) { ctx.strokeStyle = '#000'; ctx.lineWidth = 2; rects.forEach(r => ctx.strokeRect(r.x, r.y, r.w, r.h)); }
+  if (!paraGuardar && aspecto.hueco !== 'Separadas') { ctx.strokeStyle = '#000'; ctx.lineWidth = 2; rects.forEach(r => ctx.strokeRect(r.x, r.y, r.w, r.h)); }
 
   if (altoBanda) {
     for (const [desde, hasta] of [[yBanda - DEGRADADO, yBanda], [yBanda + altoBanda + DEGRADADO, yBanda + altoBanda]]) {
@@ -300,11 +397,12 @@ function portada(p, W, H, paraGuardar) {
       ctx.font = fuenteTitular(b.t);
       for (const linea of b.lineas) {
         const alto = b.t * inter, yc = y + alto / 2 + b.t * .03;
-        if (esFirma) firmaPortada(linea, W / 2, yc, b.t, colores);
+        if (esFirma) pintarFirma(W / 2 - medirFirma(b.t).todo / 2, yc, b.t);
         else {
           ctx.save();
           ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
           ctx.fillStyle = degradado(colores, yc - b.t * .5, yc + b.t * .5);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(linea, W / 2, yc);
           ctx.restore();
         }
@@ -312,24 +410,14 @@ function portada(p, W, H, paraGuardar) {
       }
     }
   }
+  if (enEsquina) {
+    // Etiqueta pequeña en la esquina que queda lejos de la franja de texto.
+    const t = Math.round(30 * kf), m = medirFirma(t), w = m.todo + t * 1.2, h = t * 1.9;
+    const x = W - w - 28, y = p.banda === 'abajo' ? 28 : H - h - 28;
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; redondeado(x, y, w, h, h / 2); ctx.fill();
+    pintarFirma(x + t * .6, y + h / 2, t);
+  }
   return rects;
-}
-// Firma inclinada con borde blanco y un pequeño icono de cámara delante.
-function firmaPortada(texto, cx, cy, t, colores) {
-  ctx.save();
-  ctx.font = fuenteTitular(t);
-  const an = ctx.measureText(texto).width, icono = t * .95, todo = icono + 12 + an, x0 = cx - todo / 2;
-  const g = ctx.createLinearGradient(x0, cy + icono / 2, x0 + icono, cy - icono / 2);
-  g.addColorStop(0, '#feda75'); g.addColorStop(.5, '#d62976'); g.addColorStop(1, '#4f5bd5');
-  ctx.strokeStyle = g; ctx.lineWidth = t * .11;
-  redondeado(x0 + 3, cy - icono / 2 + 3, icono - 6, icono - 6, icono * .26); ctx.stroke();
-  ctx.beginPath(); ctx.arc(x0 + icono / 2, cy, icono * .2, 0, 7); ctx.stroke();
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x0 + icono * .72, cy - icono * .22, t * .06, 0, 7); ctx.fill();
-  ctx.translate(x0 + icono + 12 + an / 2, cy); ctx.transform(1, 0, -.16, 1, 0, 0);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = t * .16; ctx.strokeText(texto, 0, t * .03);
-  ctx.fillStyle = degradado(colores, -t * .5, t * .5); ctx.fillText(texto, 0, t * .03);
-  ctx.restore();
 }
 
 function interior(p, W, H, paraGuardar) {
@@ -368,31 +456,44 @@ function interior(p, W, H, paraGuardar) {
   const rects = hayFotos ? rejilla([[arribaFotos, H, filas]], W, 8) : [];
   pintarFotos(p, rects, paraGuardar, claro ? '#e4e6ea' : '#1b1d22');
 
-  const firma = aspecto.firma.trim();
-  if (firma) {
-    ctx.font = `700 34px ${TEXTO}`;
-    const an = ctx.measureText(firma).width;
+  const firma = textoFirma();
+  if (firma && aspecto.firmaDonde !== 'no') {
+    const t = Math.round(34 * TAMANOS[aspecto.firmaTam]);
+    ctx.font = `700 ${t}px ${TEXTO}`; ctx.textBaseline = 'middle';
+    const an = ctx.measureText(firma).width, conFoto = aspecto.firmaIcono === 'foto' && avatarImg, conPunto = aspecto.firmaIcono === 'instagram';
+    const icono = conFoto ? t * 1.5 : conPunto ? t * .8 : 0, sep = icono ? t * .4 : 0;
     if (hayFotos) {
-      const w = an + 96, h = 76, x = (W - w) / 2, yy = H - h - 44;
+      // Tarjeta blanca sobre la foto, centrada o en la esquina.
+      const w = an + icono + sep + t * 1.6, h = t * 2.3;
+      const x = aspecto.firmaDonde === 'esquina' ? W - w - 32 : (W - w) / 2, yy = H - h - (aspecto.firmaDonde === 'esquina' ? 32 : 44);
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-      ctx.fillStyle = '#ffffff'; redondeado(x, yy, w, h, 20); ctx.fill(); ctx.restore();
-      ctx.fillStyle = degradado(COLORES.Dorado, yy + 22, yy + 54);
-      ctx.beginPath(); ctx.arc(x + 40, yy + h / 2, 14, 0, 7); ctx.fill();
-      ctx.fillStyle = '#111111'; ctx.textAlign = 'left'; ctx.fillText(firma, x + 66, yy + h / 2 + 2);
-    } else { ctx.fillStyle = '#8a8f98'; ctx.fillText(firma, W / 2, H - 70); }
+      ctx.fillStyle = '#ffffff'; redondeado(x, yy, w, h, h * .28); ctx.fill(); ctx.restore();
+      const xi = x + t * .8, yc = yy + h / 2;
+      if (conFoto) circuloAvatar(xi + icono / 2, yc, icono / 2);
+      else if (conPunto) { ctx.fillStyle = degradado(COLORES.Dorado, yc - icono / 2, yc + icono / 2); ctx.beginPath(); ctx.arc(xi + icono / 2, yc, icono / 2, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#111111'; ctx.textAlign = 'left'; ctx.fillText(firma, xi + icono + sep, yc + 2);
+    } else {
+      const todo = an + icono + sep, x = aspecto.firmaDonde === 'esquina' ? W - todo - 56 : (W - todo) / 2, yc = H - 72;
+      if (conFoto) circuloAvatar(x + icono / 2, yc, icono / 2);
+      else if (conPunto) { ctx.fillStyle = degradado(COLORES.Dorado, yc - icono / 2, yc + icono / 2); ctx.beginPath(); ctx.arc(x + icono / 2, yc, icono / 2, 0, 7); ctx.fill(); }
+      ctx.fillStyle = claro ? '#6b7079' : '#a9aeb7'; ctx.textAlign = 'left'; ctx.fillText(firma, x + icono + sep, yc + 2);
+    }
   }
   return rects;
 }
 
-function dibujar(paraGuardar, p = pag()) {
+// modo: 'vista' (con huecos y marco de la foto elegida), 'mini' (con huecos, sin marco) o 'guardar' (limpia).
+function dibujar(modo = 'vista', p = pag()) {
   const [W, H] = FORMATOS[aspecto.formato];
   if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; }
   ctx.shadowColor = 'transparent';
-  const rects = (p.estilo === 'portada' ? portada : interior)(p, W, H, paraGuardar);
-  if (p === pag()) celdas = rects;
-  if (!paraGuardar && rects[elegida]) {
-    const r = rects[elegida];
-    ctx.strokeStyle = COLORES.Dorado[0]; ctx.lineWidth = 8; ctx.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
+  const rects = (p.estilo === 'portada' ? portada : interior)(p, W, H, modo === 'guardar');
+  if (modo === 'vista') {
+    celdas = rects;
+    if (rects[elegida]) {
+      const r = rects[elegida];
+      ctx.strokeStyle = COLORES.Dorado[0]; ctx.lineWidth = 8; ctx.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
+    }
   }
 }
 
@@ -431,47 +532,80 @@ const pintarPlantilla = (b, valor) => {
 const pintarLetra = (b, valor) => { b.textContent = valor; b.style.font = LETRAS[valor].replace('SIZE', 20) + RESERVA; b.style.textTransform = 'uppercase'; };
 const deAspecto = k => [() => aspecto[k], v => { aspecto[k] = v; }];
 const dePagina = k => [() => pag()[k], v => { pag()[k] = v; }];
+const iguales = lista => lista.map(x => [x, x]);
 opciones('estilo', ...dePagina('estilo'), [['portada', 'Portada con fotos'], ['interior', 'Interior con texto']]);
 opciones('banda', ...dePagina('banda'), Object.entries(BANDAS));
 opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro']]);
-opciones('plantilla', ...dePagina('plantilla'), Object.keys(PLANTILLAS).map(p => [p, p]), pintarPlantilla);
-opciones('letra', ...deAspecto('letra'), Object.keys(LETRAS).map(l => [l, l]), pintarLetra);
-opciones('color1', ...deAspecto('color1'), Object.keys(COLORES).map(c => [c, c]), pintarColor);
-opciones('color2', ...deAspecto('color2'), ['Blanco', 'Dorado', 'Naranja'].map(c => [c, c]), pintarColor);
+opciones('plantilla', ...dePagina('plantilla'), iguales(Object.keys(PLANTILLAS)), pintarPlantilla);
+opciones('letra', ...deAspecto('letra'), iguales(Object.keys(LETRAS)), pintarLetra);
+opciones('tam', ...deAspecto('tam'), iguales(Object.keys(TAMANOS)));
+opciones('color1', ...deAspecto('color1'), iguales(Object.keys(COLORES)), pintarColor);
+opciones('color2', ...deAspecto('color2'), iguales(['Blanco', 'Dorado', 'Naranja']), pintarColor);
+opciones('hueco', ...deAspecto('hueco'), iguales(['Pegadas', 'Separadas']));
 opciones('formato', ...deAspecto('formato'), [['4:5', 'Vertical 4:5'], ['3:4', 'Vertical 3:4'], ['1:1', 'Cuadrado']]);
+opciones('firmaDonde', ...deAspecto('firmaDonde'), [['franja', 'Con el texto'], ['esquina', 'En una esquina'], ['no', 'Sin firma']]);
+opciones('firmaIcono', ...deAspecto('firmaIcono'), [['instagram', 'Icono'], ['foto', 'Tu foto'], ['nada', 'Nada']]);
+opciones('firmaEstilo', ...deAspecto('firmaEstilo'), [['limpia', 'Limpia'], ['borde', 'Inclinada con borde']]);
+opciones('firmaColor', ...deAspecto('firmaColor'), iguales(['Blanco', 'Dorado', 'Naranja']), pintarColor);
+opciones('firmaTam', ...deAspecto('firmaTam'), iguales(Object.keys(TAMANOS)));
 
 const CAMPOS = ['t1', 't2', 'cuerpo', 'pastilla'];
+// Tira de miniaturas: se reconstruye solo si cambia el número de páginas; si no, se repintan.
+let relojMinis = 0;
 function tiraPaginas() {
-  const tira = $('paginas'); tira.textContent = '';
-  paginas.forEach((p, i) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = `${i + 1} · ${p.estilo === 'portada' ? 'Portada' : 'Interior'}`;
+  const tira = $('paginas');
+  if (tira.children.length !== paginas.length + 1) {
+    tira.textContent = '';
+    paginas.forEach((p, i) => {
+      const b = document.createElement('button'), c = document.createElement('canvas');
+      b.type = 'button'; b.append(c, String(i + 1));
+      b.addEventListener('click', () => { actual = i; elegida = 0; refrescar(true); });
+      tira.appendChild(b);
+    });
+    const mas = document.createElement('button');
+    mas.type = 'button'; mas.className = 'mas'; mas.textContent = '+'; mas.setAttribute('aria-label', 'Añadir una página');
+    mas.addEventListener('click', () => { paginas.push(nueva({ fondo: paginas[paginas.length - 1].fondo })); actual = paginas.length - 1; elegida = 0; refrescar(true); });
+    tira.appendChild(mas);
+  }
+  [...tira.children].forEach((b, i) => {
+    if (i >= paginas.length) return;
     b.setAttribute('aria-pressed', i === actual);
-    b.addEventListener('click', () => { actual = i; elegida = 0; refrescar(true); });
-    tira.appendChild(b);
+    b.setAttribute('aria-label', `Página ${i + 1}, ${paginas[i].estilo === 'portada' ? 'portada' : 'interior'}`);
   });
-  const mas = document.createElement('button');
-  mas.type = 'button'; mas.textContent = '+ Página';
-  mas.addEventListener('click', () => { paginas.push(nueva({ fondo: paginas[paginas.length - 1].fondo })); actual = paginas.length - 1; elegida = 0; refrescar(true); });
-  tira.appendChild(mas);
+  clearTimeout(relojMinis); relojMinis = setTimeout(pintarMinis, 180);
+}
+function pintarMinis() {
+  const tira = $('paginas'), [W, H] = FORMATOS[aspecto.formato];
+  paginas.forEach((p, i) => {
+    const c = tira.children[i] && tira.children[i].querySelector('canvas'); if (!c) return;
+    c.width = 80; c.height = Math.round(80 * H / W);
+    dibujar('mini', p); c.getContext('2d').drawImage(lienzo, 0, 0, c.width, c.height);
+  });
+  dibujar('vista');
 }
 function refrescar(cambioDePagina) {
   const p = pag(), n = total(p);
   if (elegida >= n) elegida = Math.max(0, n - 1);
   if (cambioDePagina) for (const c of CAMPOS) $(c).value = p[c];
-  dibujar(false);
+  dibujar('vista');
   tiraPaginas(); grupos.forEach(g => g());
+  $('tituloPagina').textContent = `Página ${actual + 1} de ${paginas.length}`;
   $('dePortada').hidden = p.estilo !== 'portada';
   $('deInterior').hidden = p.estilo !== 'interior';
   $('borrar').disabled = paginas.length < 2;
+  $('pagAntes').disabled = actual === 0;
+  $('pagDespues').disabled = actual >= paginas.length - 1;
   const f = p.fotos[elegida];
   $('deFoto').hidden = $('deZoom').hidden = $('varias').hidden = n === 0;
+  $('deZoom').hidden = n === 0 || !f;
   $('cualFoto').textContent = `Foto ${elegida + 1} de ${n}` + (f ? '' : ' (vacía)');
   $('cambiar').textContent = f ? 'Cambiar' : 'Poner foto';
   $('quitar').disabled = !f;
   $('antes').disabled = elegida === 0;
   $('despues').disabled = elegida >= n - 1;
-  $('zoom').disabled = !f; $('zoom').value = f ? f.zoom : 1;
+  $('zoom').value = f ? f.zoom : 1;
+  $('quitarAvatar').hidden = !aspecto.avatar;
+  $('ponerAvatar').textContent = aspecto.avatar ? 'Cambiar tu foto de perfil' : 'Elegir tu foto de perfil';
   $('resultado').hidden = $('ayudaGuardar').hidden = true;
   recordar();
 }
@@ -482,6 +616,34 @@ $('duplicar').addEventListener('click', () => {
   actual++; refrescar(true);
 });
 $('borrar').addEventListener('click', () => { if (paginas.length < 2) return; paginas.splice(actual, 1); actual = Math.max(0, actual - 1); elegida = 0; refrescar(true); });
+function moverPagina(paso) {
+  const otra = actual + paso; if (otra < 0 || otra >= paginas.length) return;
+  [paginas[actual], paginas[otra]] = [paginas[otra], paginas[actual]]; actual = otra; refrescar(true);
+}
+$('pagAntes').addEventListener('click', () => moverPagina(-1));
+$('pagDespues').addEventListener('click', () => moverPagina(1));
+
+/* ---------- Empezar con un modelo ---------- */
+let pendiente = null, relojModelo = 0;
+for (const [nombre, m] of Object.entries(MODELOS)) {
+  const b = document.createElement('button'), nota = document.createElement('small');
+  b.type = 'button'; b.className = 'modelo'; nota.textContent = m.nota; b.append(nombre, nota);
+  b.addEventListener('click', () => {
+    const hayTrabajo = paginas.some(p => p.fotos.some(Boolean));
+    if (hayTrabajo && pendiente !== nombre) {
+      // Con fotos puestas se pide un segundo toque, para no perderlas por error.
+      pendiente = nombre; $('avisoNuevo').textContent = `Vas a perder las fotos puestas. Pulsa otra vez «${nombre}» para confirmar.`;
+      clearTimeout(relojModelo); relojModelo = setTimeout(() => { pendiente = null; $('avisoNuevo').textContent = 'Se borra lo que hay ahora. El aspecto y la firma se mantienen.'; }, 5000);
+      return;
+    }
+    pendiente = null; paginas = m.paginas.map(nueva); actual = 0; elegida = 0;
+    $('modelos').hidden = true; $('nuevo').setAttribute('aria-expanded', 'false');
+    $('avisoNuevo').textContent = 'Se borra lo que hay ahora. El aspecto y la firma se mantienen.';
+    refrescar(true); window.scrollTo({ top: 0 });
+  });
+  $('listaModelos').appendChild(b);
+}
+$('nuevo').addEventListener('click', () => { const abrir = $('modelos').hidden; $('modelos').hidden = !abrir; $('nuevo').setAttribute('aria-expanded', abrir); });
 
 /* ---------- Fotos ---------- */
 function cargar(archivo) {
@@ -493,22 +655,27 @@ function cargar(archivo) {
   });
 }
 function avisar(texto) { $('mensaje').textContent = texto; $('mensaje').hidden = !texto; }
-$('una').addEventListener('change', async e => {
-  const archivo = e.target.files[0]; e.target.value = '';
-  if (!archivo) return;
-  try { pag().fotos[elegida] = await cargar(archivo); avisar(''); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
-  refrescar();
-});
-$('muchas').addEventListener('change', async e => {
-  const archivos = [...e.target.files], p = pag(); e.target.value = '';
-  const libres = [...Array(total(p)).keys()].filter(i => !p.fotos[i]);
-  let sobran = 0; avisar('');
+// Reparte los archivos: el primero en el hueco indicado (si se da) y el resto en los huecos vacíos.
+async function repartir(archivos, primero) {
+  const p = pag(); let sobran = 0; avisar('');
+  const libres = [...Array(total(p)).keys()].filter(i => !p.fotos[i] && i !== primero);
+  if (primero !== undefined) libres.unshift(primero);
   for (const archivo of archivos) {
     if (!libres.length) { sobran++; continue; }
     try { p.fotos[libres.shift()] = await cargar(archivo); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
   }
   if (sobran) avisar(`No quedaban huecos para ${sobran} foto${sobran > 1 ? 's' : ''}. Elige una plantilla con más huecos o quita alguna.`);
   refrescar();
+}
+$('una').addEventListener('change', e => { const a = [...e.target.files]; e.target.value = ''; if (a.length) repartir(a, elegida); });
+$('muchas').addEventListener('change', e => {
+  const a = [...e.target.files], p = pag(); e.target.value = ''; if (!a.length) return;
+  // Página sin fotos todavía: la plantilla se ajusta sola al número de fotos elegidas.
+  if (!p.fotos.some(Boolean) && a.length !== total(p)) {
+    const porNumero = p.estilo === 'portada' ? { 1: '1', 2: '1+1', 3: '2+1', 4: '2+2', 5: '3+3', 6: '3+3' } : { 1: '1', 2: '2', 3: '2+1', 4: '2+2' };
+    p.plantilla = porNumero[Math.min(a.length, 6)] || p.plantilla;
+  }
+  repartir(a);
 });
 $('varias').addEventListener('click', () => $('muchas').click());
 $('cambiar').addEventListener('click', () => $('una').click());
@@ -520,7 +687,27 @@ function mover(paso) {
 }
 $('antes').addEventListener('click', () => mover(-1));
 $('despues').addEventListener('click', () => mover(1));
-$('zoom').addEventListener('input', e => { const f = pag().fotos[elegida]; if (f) { f.zoom = +e.target.value; dibujar(false); } });
+$('zoom').addEventListener('input', e => { const f = pag().fotos[elegida]; if (f) { f.zoom = +e.target.value; dibujar('vista'); } });
+
+// Foto de perfil para la firma: se guarda pequeña (160 px) en este navegador.
+function ponerAvatar(url) {
+  if (!url) { avatarImg = null; refrescar(); return; }
+  const img = new Image();
+  img.onload = () => { avatarImg = img; refrescar(); };
+  img.onerror = () => { avatarImg = null; aspecto.avatar = ''; refrescar(); };
+  img.src = url;
+}
+$('ponerAvatar').addEventListener('click', () => $('avatar').click());
+$('quitarAvatar').addEventListener('click', () => { aspecto.avatar = ''; if (aspecto.firmaIcono === 'foto') aspecto.firmaIcono = 'instagram'; ponerAvatar(''); });
+$('avatar').addEventListener('change', async e => {
+  const archivo = e.target.files[0]; e.target.value = ''; if (!archivo) return;
+  try {
+    const { img } = await cargar(archivo), c = document.createElement('canvas'), lado = Math.min(img.naturalWidth, img.naturalHeight);
+    c.width = c.height = 160;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 160, 160);
+    aspecto.avatar = c.toDataURL('image/jpeg', .85); aspecto.firmaIcono = 'foto'; ponerAvatar(aspecto.avatar);
+  } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
+});
 
 /* ---------- Tocar, arrastrar y pellizcar en la vista previa ---------- */
 const dedos = new Map(); let movido = false, pellizco = null;
@@ -545,7 +732,7 @@ lienzo.addEventListener('pointermove', e => {
     dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const [a, b] = [...dedos.values()];
     f.zoom = Math.min(4, Math.max(1, pellizco.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pellizco.d));
-    $('zoom').value = f.zoom; movido = true; dibujar(false); return;
+    $('zoom').value = f.zoom; movido = true; dibujar('vista'); return;
   }
   const k = enLienzo(e).k, dx = (e.clientX - antes.x) * k, dy = (e.clientY - antes.y) * k;
   if (Math.abs(dx) + Math.abs(dy) < 2 && !movido) return;
@@ -556,9 +743,9 @@ lienzo.addEventListener('pointermove', e => {
   const sx = f.img.naturalWidth * esc - r.w, sy = f.img.naturalHeight * esc - r.h;
   if (sx > 1) f.px = Math.min(1, Math.max(0, f.px - dx / sx));
   if (sy > 1) f.py = Math.min(1, Math.max(0, f.py - dy / sy));
-  dibujar(false);
+  dibujar('vista');
 });
-const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; };
+const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; if (!dedos.size && movido) { clearTimeout(relojMinis); relojMinis = setTimeout(pintarMinis, 180); } };
 lienzo.addEventListener('pointerup', soltar);
 lienzo.addEventListener('pointercancel', soltar);
 lienzo.addEventListener('click', e => {
@@ -574,6 +761,7 @@ const aBlob = () => new Promise(r => lienzo.toBlob(r, 'image/jpeg', 0.93));
 
 $('crear').addEventListener('click', async () => {
   const caja = $('resultado');
+  clearTimeout(relojMinis);
   caja.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
   caja.textContent = '';
   let vacios = 0, fallo = false;
@@ -582,7 +770,7 @@ $('crear').addEventListener('click', async () => {
   for (let i = 0; i < paginas.length; i++) {
     const p = paginas[i];
     vacios += [...Array(total(p)).keys()].filter(j => !p.fotos[j]).length;
-    dibujar(true, p);
+    dibujar('guardar', p);
     const blob = await aBlob();
     if (!blob) { fallo = true; continue; }
     const figura = document.createElement('figure'), img = document.createElement('img'), boton = document.createElement('button');
@@ -592,7 +780,7 @@ $('crear').addEventListener('click', async () => {
     boton.addEventListener('click', () => guardar(blob, `alxchq-${marca}-${i + 1}.jpg`, boton));
     figura.append(img, boton); caja.appendChild(figura);
   }
-  dibujar(false);
+  dibujar('vista');
   caja.hidden = $('ayudaGuardar').hidden = false;
   avisar(fallo ? 'Alguna imagen no se ha podido crear. Prueba con fotos más pequeñas.'
        : vacios ? `Aviso: ${vacios} hueco${vacios > 1 ? 's' : ''} sin foto; en la imagen sale${vacios > 1 ? 'n' : ''} vacío${vacios > 1 ? 's' : ''}.` : '');
@@ -612,10 +800,11 @@ async function guardar(blob, nombre, boton) {
 function empezar(dato) {
   const guardado = leerGuardado();
   const origen = dato && Array.isArray(dato.paginas) ? dato : guardado;
-  if (Array.isArray(origen.paginas)) { paginas = origen.paginas.map(nueva); actual = origen.actual | 0; }
+  if (Array.isArray(origen.paginas)) { paginas = origen.paginas.filter(p => p && typeof p === 'object').map(nueva); actual = origen.actual | 0; }
   sanear();
   $('firma').value = aspecto.firma;
   refrescar(true);
+  if (aspecto.avatar) ponerAvatar(aspecto.avatar);
   const letras = [...Object.values(LETRAS).map(l => l.replace('SIZE', 60)), `600 40px "Archivo"`, `700 40px "Archivo"`];
   Promise.all(letras.map(l => document.fonts?.load(l))).then(() => refrescar()).catch(() => {});
 }
