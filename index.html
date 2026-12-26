@@ -22,7 +22,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--cuerpo); font-size: 16px; }
-main { max-width: 560px; margin: 0 auto; padding: 0 16px 56px; display: flex; flex-direction: column; gap: 14px; }
+main { max-width: 560px; margin: 0 auto; padding: 0 16px 104px; display: flex; flex-direction: column; gap: 14px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 h1 { font-family: var(--titular); font-weight: 700; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; margin: 0; }
 h1 em { font-style: normal; color: var(--marca); }
@@ -33,7 +33,7 @@ summary::after { content: "Abrir ▾"; color: var(--marca); letter-spacing: 0; t
 details[open] summary::after { content: "Cerrar ▴"; }
 p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.4; }
 .vista { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-#lienzo { display: block; width: auto; height: auto; max-width: 100%; max-height: 38vh; touch-action: none; border-radius: 8px; background: #000; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+#lienzo { display: block; width: auto; height: auto; max-width: 100%; max-height: 36vh; touch-action: none; border-radius: 8px; background: #000; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
 .paginas { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding: 2px; align-items: stretch; }
 .paginas button { flex: 0 0 auto; min-height: 0; padding: 3px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 1; color: var(--suave); }
 .paginas canvas { display: block; width: 40px; height: auto; border-radius: 4px; }
@@ -43,8 +43,22 @@ p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.4; }
 .acciones button { min-width: 44px; }
 .acciones .borrar { color: var(--aviso); }
 #deshacer { border-color: var(--marca); color: var(--marca); }
+/* Al escribir en el móvil el teclado tapa media pantalla: la vista previa se encoge y se esconde lo que no hace falta. */
+#listo { display: none; border-color: var(--marca); color: var(--marca); }
+body.escribiendo #lienzo { max-height: 24vh; }
+body.escribiendo .paginas, body.escribiendo .acciones, body.escribiendo #deshacer, body.escribiendo .barra { display: none; }
+body.escribiendo #listo { display: block; }
+.barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; padding: 18px 16px 12px; background: linear-gradient(rgba(11,12,15,0), var(--fondo) 38%); display: flex; justify-content: center; pointer-events: none; }
+.barra button { max-width: 528px; pointer-events: auto; box-shadow: 0 6px 20px rgba(0,0,0,.55); }
+#hoja { position: fixed; inset: 0; z-index: 5; background: var(--fondo); overflow-y: auto; padding: 0 16px 32px; }
+#hoja .dentro { max-width: 528px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+#hoja .cabecera { position: sticky; top: 0; z-index: 1; background: var(--fondo); padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#hoja .cabecera h2 { color: var(--texto); font-size: 15px; }
+#estilo button { flex: 1 1 0; padding: 10px 6px; font-size: 14px; }
 section, details { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-details > div { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+details > div { display: flex; flex-direction: column; gap: 12px; }
+details:not([open]) { gap: 0; }
+details:not([open]) > div { display: none; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
 input[type=text], textarea { font: inherit; font-weight: 400; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; width: 100%; min-width: 0; }
 textarea { min-height: 120px; resize: vertical; line-height: 1.35; }
@@ -66,7 +80,7 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 #resultado { display: flex; flex-direction: column; gap: 16px; }
 #resultado figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 #resultado img { max-width: 100%; border-radius: 8px; display: block; }
-#mensaje { color: var(--aviso); }
+#mensaje, #avisoHoja { color: var(--aviso); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -86,15 +100,16 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
   <div class="vista" id="vista">
     <canvas id="lienzo" width="1080" height="1350" aria-label="Vista previa de la página"></canvas>
     <div class="paginas" id="paginas" aria-label="Páginas del carrusel"></div>
-    <div class="acciones" aria-label="Acciones sobre la página elegida">
+    <div class="acciones" id="accionesPag" aria-label="Acciones sobre la página elegida">
       <button type="button" class="pequeno" id="pagAntes" aria-label="Mover esta página hacia delante">◀</button>
       <button type="button" class="pequeno" id="pagDespues" aria-label="Mover esta página hacia atrás">▶</button>
       <button type="button" class="pequeno" id="duplicar">Duplicar</button>
       <button type="button" class="pequeno borrar" id="borrar">Borrar página</button>
     </div>
     <button type="button" class="pequeno" id="deshacer" hidden>Recuperar la página borrada</button>
+    <button type="button" class="pequeno" id="listo">Listo</button>
   </div>
-  <p>Toca un hueco para poner fotos. Arrastra la foto para encuadrarla y pellizca para acercarla.</p>
+  <p>Toca un hueco para poner la foto. Arrástrala para encuadrarla y pellizca para acercarla.</p>
 
   <section>
     <h2 id="tituloPagina">Página 1</h2>
@@ -127,18 +142,13 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
       <button type="button" class="pequeno" id="cambiar">Cambiar</button>
       <button type="button" class="pequeno" id="antes" aria-label="Mover la foto al hueco anterior">◀ Antes</button>
       <button type="button" class="pequeno" id="despues" aria-label="Mover la foto al hueco siguiente">Después ▶</button>
+      <button type="button" class="pequeno" id="entera">Ver entera</button>
       <button type="button" class="pequeno" id="quitar">Quitar</button>
     </div>
     <label id="deZoom">Acercar la foto elegida
       <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
     </label>
-  </section>
-
-  <section>
-    <button type="button" class="principal" id="crear">Crear imágenes</button>
     <p id="mensaje" hidden></p>
-    <div id="resultado" hidden></div>
-    <p id="ayudaGuardar" hidden>Si el botón de guardar no aparece o falla, mantén pulsada la imagen y elige guardarla en Fotos.</p>
   </section>
 
   <details id="deFirma">
@@ -176,6 +186,21 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
   <input type="file" id="avatar" accept="image/*" hidden>
 </main>
 
+<div class="barra" id="barra"><button type="button" class="principal" id="crear">Crear imagen</button></div>
+
+<div id="hoja" role="dialog" aria-labelledby="tituloHoja" hidden>
+  <div class="dentro">
+    <div class="cabecera">
+      <h2 id="tituloHoja">Imagen creada</h2>
+      <button type="button" class="pequeno" id="volver">Volver al editor</button>
+    </div>
+    <p id="avisoHoja" hidden></p>
+    <button type="button" class="principal" id="todas" hidden>Guardar todas</button>
+    <div id="resultado"></div>
+    <p id="ayudaGuardar">Si el botón de guardar no aparece o falla, mantén pulsada la imagen y elige guardarla en Fotos.</p>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 const lienzo = $('lienzo'), ctx = lienzo.getContext('2d');
@@ -194,6 +219,8 @@ const total = p => PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
 
 // Modelos para empezar rápido. Los textos son de ejemplo: se escriben encima.
 const MODELOS = {
+  'Foto y texto': { nota: 'Lo más rápido: una foto con el titular abajo', paginas: [
+    { estilo: 'portada', plantilla: '1', banda: 'abajo', t1: '¡Titular!', t2: 'Segunda línea' } ] },
   Noticia: { nota: 'Portada de 4 fotos y 2 páginas de texto', paginas: [
     { estilo: 'portada', plantilla: '2+2', banda: 'centro', t1: '¡Titular de la noticia!', t2: 'El detalle en una línea' },
     { estilo: 'interior', plantilla: '1', cuerpo: 'Cuenta aquí la noticia en dos o tres frases.\n\nY aquí el dato que la hace importante.', pastilla: '¿Qué te parece?' },
@@ -204,9 +231,10 @@ const MODELOS = {
     { estilo: 'interior', plantilla: '0', fondo: 'negro', cuerpo: 'Lo digo yo: aquí va tu opinión del partido.', pastilla: '¿Estás de acuerdo?' } ] },
   Cita: { nota: 'Lo que ha dicho alguien, en 2 fotos', paginas: [
     { estilo: 'portada', plantilla: '1+1', banda: 'centro', t1: 'Mourinho, sobre el partido', t2: '“Aquí va la frase entre comillas”' } ] },
-  'Solo portada': { nota: 'Una foto con el texto abajo', paginas: [
-    { estilo: 'portada', plantilla: '1', banda: 'abajo', t1: '¡Titular!', t2: 'Segunda línea' } ] },
 };
+// Textos de ejemplo de los modelos: al tocar la casilla se seleccionan enteros para escribir encima, y se avisa si se quedan al crear.
+const CAMPOS = ['t1', 't2', 'cuerpo', 'pastilla'];
+const EJEMPLOS = new Set(Object.values(MODELOS).flatMap(m => m.paginas.flatMap(p => CAMPOS.map(c => p[c]).filter(Boolean))));
 
 /* ---------- Estado ---------- */
 // Aspecto y firma: se recuerdan entre visitas. Las fotos del carrusel no se guardan en ningún sitio.
@@ -237,7 +265,7 @@ function sanear() {
     if (p.fondo !== 'negro') p.fondo = 'blanco';
     for (const c of ['t1', 't2', 'cuerpo', 'pastilla']) if (typeof p[c] !== 'string') p[c] = '';
   }
-  if (!paginas.length) paginas = MODELOS.Noticia.paginas.map(nueva);
+  if (!paginas.length) paginas = MODELOS['Foto y texto'].paginas.map(nueva);
   actual = Math.min(Math.max(0, actual | 0), paginas.length - 1);
 }
 // «cambio» es la hora del último cambio: al abrir se usa la copia más reciente, para que no vuelvan páginas ya borradas.
@@ -347,14 +375,34 @@ function rejilla(zonas, W, hueco) {
   }
   return r;
 }
+// Dónde cae la foto en su hueco. Normal: lo rellena y se recorta lo que sobra. «Entera»: se ve completa y centrada.
+function encuadre(f, r) {
+  const iw = f.img.naturalWidth, ih = f.img.naturalHeight;
+  const e = (f.entera ? Math.min(r.w / iw, r.h / ih) : Math.max(r.w / iw, r.h / ih)) * f.zoom, w = iw * e, h = ih * e;
+  return { w, h, x: w > r.w ? r.x - (w - r.w) * f.px : r.x + (r.w - w) / 2, y: h > r.h ? r.y - (h - r.h) * f.py : r.y + (r.h - h) / 2 };
+}
+// Copia diminuta de la foto: al estirarla sale desenfocada y sirve de fondo en el modo «entera» (funciona en cualquier móvil).
+function borrosa(f) {
+  if (!f.mini) {
+    const c = document.createElement('canvas'), k = 28 / Math.max(f.img.naturalWidth, f.img.naturalHeight);
+    c.width = Math.max(1, Math.round(f.img.naturalWidth * k)); c.height = Math.max(1, Math.round(f.img.naturalHeight * k));
+    c.getContext('2d').drawImage(f.img, 0, 0, c.width, c.height); f.mini = c;
+  }
+  return f.mini;
+}
 function pintarFotos(p, rects, paraGuardar, vacio) {
   rects.forEach((r, i) => {
     const f = p.fotos[i];
     ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
     if (f) {
-      const e = Math.max(r.w / f.img.naturalWidth, r.h / f.img.naturalHeight) * f.zoom;
-      const w = f.img.naturalWidth * e, h = f.img.naturalHeight * e;
-      ctx.drawImage(f.img, r.x - (w - r.w) * f.px, r.y - (h - r.h) * f.py, w, h);
+      if (f.entera) {
+        const m = borrosa(f), e = Math.max(r.w / m.width, r.h / m.height) * 1.2, w = m.width * e, h = m.height * e;
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(m, r.x + (r.w - w) / 2, r.y + (r.h - h) / 2, w, h);
+        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(r.x, r.y, r.w, r.h);
+      }
+      const q = encuadre(f, r);
+      ctx.drawImage(f.img, q.x, q.y, q.w, q.h);
     } else if (!paraGuardar) {
       ctx.fillStyle = vacio; ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.fillStyle = '#7d838d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -555,7 +603,6 @@ opciones('firmaEstilo', ...deAspecto('firmaEstilo'), [['limpia', 'Limpia'], ['bo
 opciones('firmaColor', ...deAspecto('firmaColor'), iguales(['Blanco', 'Dorado', 'Naranja']), pintarColor);
 opciones('firmaTam', ...deAspecto('firmaTam'), iguales(Object.keys(TAMANOS)));
 
-const CAMPOS = ['t1', 't2', 'cuerpo', 'pastilla'];
 // Tira de miniaturas: se reconstruye solo si cambia el número de páginas; si no, se repintan.
 let relojMinis = 0;
 function tiraPaginas() {
@@ -608,13 +655,17 @@ function refrescar(cambioDePagina) {
   $('cualFoto').textContent = `Foto ${elegida + 1} de ${n}` + (f ? '' : ' (vacía)');
   $('cambiar').textContent = f ? 'Cambiar' : 'Poner foto';
   $('quitar').disabled = !f;
+  $('entera').hidden = !f;
+  $('entera').textContent = f && f.entera ? 'Rellenar el hueco' : 'Ver entera';
+  $('entera').setAttribute('aria-pressed', !!(f && f.entera));
+  $('accionesPag').hidden = paginas.length < 2;
+  $('crear').textContent = paginas.length > 1 ? `Crear las ${paginas.length} imágenes` : 'Crear imagen';
   $('antes').hidden = $('despues').hidden = n < 2;
   $('antes').disabled = elegida === 0;
   $('despues').disabled = elegida >= n - 1;
   $('zoom').value = f ? f.zoom : 1;
   $('quitarAvatar').hidden = !aspecto.avatar;
   $('ponerAvatar').textContent = aspecto.avatar ? 'Cambiar tu foto de perfil' : 'Elegir tu foto de perfil';
-  $('resultado').hidden = $('ayudaGuardar').hidden = true;
   if (cambioDePagina) {
     // Con muchas páginas, la miniatura elegida se trae a la vista dentro de la tira.
     const tira = $('paginas'), b = tira.children[actual];
@@ -629,6 +680,25 @@ function refrescar(cambioDePagina) {
   recordar();
 }
 for (const c of CAMPOS) $(c).addEventListener('input', e => { pag()[c] = e.target.value; refrescar(); });
+const tactil = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+const esTexto = el => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text'));
+let relojEscribir = 0;
+document.addEventListener('focusin', e => {
+  const el = e.target; if (!esTexto(el)) return;
+  if (EJEMPLOS.has(el.value)) setTimeout(() => { try { el.select(); } catch (err) {} }, 0);
+  if (!tactil) return;
+  clearTimeout(relojEscribir); document.body.classList.add('escribiendo'); ajustarMargen();
+  setTimeout(() => { ajustarMargen(); (el.closest('label') || el).scrollIntoView({ block: 'start' }); }, 80);
+});
+document.addEventListener('focusout', e => {
+  if (!esTexto(e.target)) return;
+  clearTimeout(relojEscribir); relojEscribir = setTimeout(() => { document.body.classList.remove('escribiendo'); ajustarMargen(); }, 150);
+});
+const soltarTeclado = () => { if (esTexto(document.activeElement)) document.activeElement.blur(); };
+$('listo').addEventListener('click', () => { soltarTeclado(); document.body.classList.remove('escribiendo'); ajustarMargen(); });
+// Intro pasa del titular a la segunda línea; en las demás casillas de una línea cierra el teclado.
+for (const [id, sigue] of [['t1', 't2'], ['t2'], ['pastilla'], ['firma']])
+  $(id).addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); sigue ? $(sigue).focus() : e.target.blur(); });
 $('firma').addEventListener('input', e => { aspecto.firma = e.target.value; refrescar(); });
 $('duplicar').addEventListener('click', () => {
   const p = pag(); paginas.splice(actual + 1, 0, { ...p, fotos: p.fotos.map(f => f && { ...f }) });
@@ -695,7 +765,7 @@ function cargar(archivo) {
     img.src = URL.createObjectURL(archivo);
   });
 }
-function avisar(texto) { $('mensaje').textContent = texto; $('mensaje').hidden = !texto; }
+function avisar(texto) { for (const id of ['mensaje', 'avisoHoja']) { $(id).textContent = texto; $(id).hidden = !texto; } }
 // Reparte los archivos: el primero en el hueco indicado (si se da) y el resto en los huecos vacíos.
 async function repartir(archivos, primero) {
   const p = pag(); let sobran = 0; avisar('');
@@ -721,6 +791,18 @@ $('muchas').addEventListener('change', e => {
 $('varias').addEventListener('click', () => $('muchas').click());
 $('cambiar').addEventListener('click', () => $('una').click());
 $('quitar').addEventListener('click', () => { pag().fotos[elegida] = undefined; refrescar(); });
+$('entera').addEventListener('click', () => { const f = pag().fotos[elegida]; if (f) { f.entera = !f.entera; f.zoom = 1; f.px = f.py = .5; refrescar(); } });
+// Imágenes pegadas (copiadas en otra aplicación) o soltadas encima: van al hueco elegido o al primero libre.
+const imagenesDe = dt => [...((dt && dt.files) || [])].filter(a => a.type.startsWith('image/'));
+function ponerSueltas(a) {
+  const p = pag();
+  if (!total(p)) p.plantilla = '1';
+  const hayLibre = [...Array(total(p)).keys()].some(i => !p.fotos[i]);
+  repartir(a, hayLibre && p.fotos[elegida] ? undefined : elegida);
+}
+document.addEventListener('paste', e => { const a = imagenesDe(e.clipboardData); if (!a.length || !$('hoja').hidden) return; e.preventDefault(); ponerSueltas(a); });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); const a = imagenesDe(e.dataTransfer); if (a.length && $('hoja').hidden) ponerSueltas(a); });
 function mover(paso) {
   const f = pag().fotos, otro = elegida + paso;
   [f[elegida], f[otro]] = [f[otro], f[elegida]];
@@ -755,6 +837,7 @@ const dedos = new Map(); let movido = false, pellizco = null;
 const enLienzo = e => { const r = lienzo.getBoundingClientRect(), k = lienzo.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, k }; };
 const hueco = q => celdas.findIndex(r => q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h);
 lienzo.addEventListener('pointerdown', e => {
+  soltarTeclado();
   try { lienzo.setPointerCapture(e.pointerId); } catch (err) {}
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (dedos.size === 1) {
@@ -780,8 +863,7 @@ lienzo.addEventListener('pointermove', e => {
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   movido = true;
   if (!f || !r) return;
-  const esc = Math.max(r.w / f.img.naturalWidth, r.h / f.img.naturalHeight) * f.zoom;
-  const sx = f.img.naturalWidth * esc - r.w, sy = f.img.naturalHeight * esc - r.h;
+  const q = encuadre(f, r), sx = q.w - r.w, sy = q.h - r.h;
   if (sx > 1) f.px = Math.min(1, Math.max(0, f.px - dx / sx));
   if (sy > 1) f.py = Math.min(1, Math.max(0, f.py - dy / sy));
   dibujar('vista');
@@ -796,15 +878,20 @@ lienzo.addEventListener('click', e => {
 });
 
 /* ---------- Crear y guardar ---------- */
-let descargas = null;
-window.claude?.use?.('downloads').then(d => { descargas = d; if (d) document.querySelectorAll('#resultado button').forEach(b => b.hidden = false); }).catch(() => {});
+let descargas = null, creadas = [];
+const verTodas = () => { $('todas').hidden = !descargas || creadas.length < 2; };
+window.claude?.use?.('downloads').then(d => { descargas = d; if (d) { document.querySelectorAll('#resultado button').forEach(b => b.hidden = false); verTodas(); } }).catch(() => {});
 const aBlob = () => new Promise(r => lienzo.toBlob(r, 'image/jpeg', 0.93));
 
+// Las imágenes terminadas salen en una hoja a pantalla completa: guardar y volver.
+function cerrarHoja() { $('hoja').hidden = true; document.body.style.overflow = ''; }
+$('volver').addEventListener('click', cerrarHoja);
 $('crear').addEventListener('click', async () => {
-  const caja = $('resultado');
+  const caja = $('resultado'), crear = $('crear');
+  crear.disabled = true; soltarTeclado();
   clearTimeout(relojMinis);
   caja.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
-  caja.textContent = '';
+  caja.textContent = ''; creadas = [];
   let vacios = 0, fallo = false;
   const d = new Date(), dos = n => String(n).padStart(2, '0');
   const marca = `${d.getFullYear()}${dos(d.getMonth() + 1)}${dos(d.getDate())}-${dos(d.getHours())}${dos(d.getMinutes())}`;
@@ -815,30 +902,42 @@ $('crear').addEventListener('click', async () => {
     const blob = await aBlob();
     if (!blob) { fallo = true; continue; }
     const figura = document.createElement('figure'), img = document.createElement('img'), boton = document.createElement('button');
+    const una = { blob, nombre: `alxchq-${marca}-${i + 1}.jpg`, boton };
     img.src = URL.createObjectURL(blob); img.alt = `Página ${i + 1} terminada`;
     boton.type = 'button'; boton.textContent = paginas.length > 1 ? `Guardar la página ${i + 1}` : 'Guardar en el móvil';
+    if (paginas.length === 1) boton.className = 'principal';
     boton.hidden = !descargas;
-    boton.addEventListener('click', () => guardar(blob, `alxchq-${marca}-${i + 1}.jpg`, boton));
-    figura.append(img, boton); caja.appendChild(figura);
+    boton.addEventListener('click', () => guardar(una));
+    figura.append(img, boton); caja.appendChild(figura); creadas.push(una);
   }
   dibujar('vista');
-  caja.hidden = $('ayudaGuardar').hidden = false;
-  avisar(fallo ? 'Alguna imagen no se ha podido crear. Prueba con fotos más pequeñas.'
-       : vacios ? `Aviso: ${vacios} hueco${vacios > 1 ? 's' : ''} sin foto; en la imagen sale${vacios > 1 ? 'n' : ''} vacío${vacios > 1 ? 's' : ''}.` : '');
-  // Se espera a que las imágenes tengan tamaño para saltar justo a la primera, debajo de la vista previa.
-  await Promise.all([...caja.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
-  ajustarMargen();
-  caja.scrollIntoView({ block: 'start' });
+  const deEjemplo = paginas.some(p => (p.estilo === 'portada' ? ['t1', 't2'] : ['cuerpo', 'pastilla']).some(c => EJEMPLOS.has(p[c])));
+  const avisos = [];
+  if (fallo) avisos.push('Alguna imagen no se ha podido crear. Prueba con fotos más pequeñas.');
+  if (vacios) avisos.push(`${vacios} hueco${vacios > 1 ? 's' : ''} sin foto: en la imagen sale${vacios > 1 ? 'n' : ''} vacío${vacios > 1 ? 's' : ''}.`);
+  if (deEjemplo) avisos.push('Queda texto de ejemplo sin cambiar.');
+  avisar(avisos.length ? 'Aviso: ' + avisos.join(' ') : '');
+  $('tituloHoja').textContent = creadas.length > 1 ? `${creadas.length} imágenes creadas` : 'Imagen creada';
+  $('todas').textContent = `Guardar las ${creadas.length}`; verTodas();
+  $('hoja').hidden = false; $('hoja').scrollTop = 0; document.body.style.overflow = 'hidden';
+  crear.disabled = false;
 });
-async function guardar(blob, nombre, boton) {
-  if (!descargas) return;
-  try { await descargas.save({ filename: nombre, data: blob }); boton.textContent = 'Guardada ✓'; avisar(''); }
+async function guardar({ blob, nombre, boton }) {
+  if (!descargas) return false;
+  try { await descargas.save({ filename: nombre, data: blob }); boton.textContent = 'Guardada ✓'; avisar(''); return true; }
   catch (err) {
-    if (err && err.code === 'declined') return;
+    if (err && err.code === 'declined') return false;
     if (err && err.code === 'rate_limited') avisar('Hay otro guardado abierto. Espera un momento y vuelve a pulsar.');
     else avisar('Aquí no se puede guardar con el botón. Mantén pulsada la imagen y elige guardarla.');
+    return false;
   }
 }
+// Guardar todas: una detrás de otra; si una se cancela o falla, se para ahí.
+$('todas').addEventListener('click', async () => {
+  $('todas').disabled = true;
+  for (const una of creadas) if (!await guardar(una)) break;
+  $('todas').disabled = false;
+});
 
 /* ---------- Arranque ---------- */
 function empezar(dato) {
