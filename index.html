@@ -98,7 +98,7 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
   </section>
 
   <div class="vista" id="vista">
-    <canvas id="lienzo" width="1080" height="1350" aria-label="Vista previa de la página"></canvas>
+    <canvas id="lienzo" width="1080" height="1440" aria-label="Vista previa de la página"></canvas>
     <div class="paginas" id="paginas" aria-label="Páginas del carrusel"></div>
     <div class="acciones" id="accionesPag" aria-label="Acciones sobre la página elegida">
       <button type="button" class="pequeno" id="pagAntes" aria-label="Mover esta página hacia delante">◀</button>
@@ -178,6 +178,7 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
       <div class="fila" id="color2"><span>Color de la segunda línea</span></div>
       <div class="fila" id="hueco"><span>Fotos de la portada</span></div>
       <div class="fila" id="formato"><span>Formato</span></div>
+      <p id="avisoFormato"></p>
     </div>
   </details>
 
@@ -238,7 +239,7 @@ const EJEMPLOS = new Set(Object.values(MODELOS).flatMap(m => m.paginas.flatMap(p
 
 /* ---------- Estado ---------- */
 // Aspecto y firma: se recuerdan entre visitas. Las fotos del carrusel no se guardan en ningún sitio.
-const aspecto = { formato: '4:5', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas',
+const aspecto = { formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas',
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '' };
 const VALIDOS = { formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS };
@@ -252,11 +253,13 @@ function leerGuardado() {
     if (g.color1 === 'Amarillo') g.color1 = 'Dorado';
     if (g.color2 === 'Amarillo') g.color2 = 'Dorado';
     for (const k of Object.keys(aspecto)) if (typeof g[k] === 'string') aspecto[k] = g[k];
+    // 26/12/2026: el arranque pasa a 3:4, que es lo que enseña la cuadrícula del perfil. Se aplica una sola vez a quien tenía 4:5 guardado.
+    if (!localStorage.getItem('editor-arranque-34')) { aspecto.formato = '3:4'; localStorage.setItem('editor-arranque-34', '1'); }
     return g;
   } catch (e) { return {}; }
 }
 function sanear() {
-  const base = { formato: '4:5', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal' };
+  const base = { formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal' };
   for (const k of Object.keys(VALIDOS)) if (!VALIDOS[k][aspecto[k]]) aspecto[k] = base[k];
   for (const p of paginas) {
     if (!PLANTILLAS[p.plantilla]) p.plantilla = '1';
@@ -540,6 +543,7 @@ function interior(p, W, H, paraGuardar) {
 function dibujar(modo = 'vista', p = pag()) {
   const [W, H] = FORMATOS[aspecto.formato];
   if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; }
+  if (modo === 'vista') avisoFormato();
   ctx.shadowColor = 'transparent';
   const rects = (p.estilo === 'portada' ? portada : interior)(p, W, H, modo === 'guardar');
   if (modo === 'vista') {
@@ -548,7 +552,27 @@ function dibujar(modo = 'vista', p = pag()) {
       const r = rects[elegida];
       ctx.strokeStyle = COLORES.Dorado[0]; ctx.lineWidth = 8; ctx.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
     }
+    guiaCuadricula(W, H);
   }
+}
+// La cuadrícula del perfil enseña 3:4 y corta los lados de lo que sea más ancho (medido el 26/12/2026).
+// Solo se pinta en la vista previa: ni en las miniaturas ni en la imagen guardada.
+const recorteLado = (W, H) => Math.max(0, (W - H * 3 / 4) / 2);
+function guiaCuadricula(W, H) {
+  const c = recorteLado(W, H);
+  if (c < 1) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,45,85,.28)';
+  ctx.fillRect(0, 0, c, H); ctx.fillRect(W - c, 0, c, H);
+  ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]);
+  ctx.beginPath(); ctx.moveTo(c, 0); ctx.lineTo(c, H); ctx.moveTo(W - c, 0); ctx.lineTo(W - c, H); ctx.stroke();
+  ctx.restore();
+}
+function avisoFormato() {
+  const [W, H] = FORMATOS[aspecto.formato], c = Math.round(recorteLado(W, H));
+  $('avisoFormato').textContent = c
+    ? `${W}×${H}. En la cuadrícula del perfil se cortan ${c} px por cada lado: es la zona roja de la vista previa. No sale en la imagen guardada.`
+    : `${W}×${H}. Encaja entera en la cuadrícula del perfil y al abrir la publicación.`;
 }
 
 /* ---------- Pantalla ---------- */
@@ -596,7 +620,7 @@ opciones('tam', ...deAspecto('tam'), iguales(Object.keys(TAMANOS)));
 opciones('color1', ...deAspecto('color1'), iguales(Object.keys(COLORES)), pintarColor);
 opciones('color2', ...deAspecto('color2'), iguales(['Blanco', 'Dorado', 'Naranja']), pintarColor);
 opciones('hueco', ...deAspecto('hueco'), iguales(['Pegadas', 'Separadas']));
-opciones('formato', ...deAspecto('formato'), [['4:5', 'Vertical 4:5'], ['3:4', 'Vertical 3:4'], ['1:1', 'Cuadrado']]);
+opciones('formato', ...deAspecto('formato'), [['3:4', 'Vertical 3:4'], ['4:5', 'Vertical 4:5'], ['1:1', 'Cuadrado']]);
 opciones('firmaDonde', ...deAspecto('firmaDonde'), [['franja', 'Con el texto'], ['esquina', 'En una esquina'], ['no', 'Sin firma']]);
 opciones('firmaIcono', ...deAspecto('firmaIcono'), [['instagram', 'Icono'], ['foto', 'Tu foto'], ['nada', 'Nada']]);
 opciones('firmaEstilo', ...deAspecto('firmaEstilo'), [['limpia', 'Limpia'], ['borde', 'Inclinada con borde']]);
