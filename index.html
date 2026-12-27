@@ -185,6 +185,12 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
       <div class="fila" id="filtro"></div>
       <p>El filtro cambia el color de las fotos de esta página. Usa siempre el mismo para que todo parezca de la misma cuenta.</p>
     </div>
+    <div class="grupo" id="gLineas" data-h="fotos" data-t="Líneas">
+      <div class="fila" id="lineas"></div>
+      <div class="fila"><div class="suelta" id="pincel"></div><button type="button" id="lVolver">Quitar mis retoques</button></div>
+      <div class="fila" id="grueso"></div>
+      <p id="lEstado" role="status"></p>
+    </div>
     <div class="grupo" data-h="fotos" data-t="Separación" data-solo="portada"><div class="fila" id="hueco"></div></div>
 
     <div class="grupo" data-h="texto" data-t="Escribir" data-solo="portada">
@@ -461,11 +467,15 @@ const V_MODELOS = {
   'calma, london': { vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'no' }, 'THE MASIA MADMAN': { vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'si' },
   'our childhood': { vLetra: 'helv', vLetra2: 'helv', vTam: 'm', vMay: 'no' }, 'BRUNO! BRUNO! BRUNO!': { vLetra: 'helv', vLetra2: 'helv', vTam: 'g', vMay: 'si' },
   '5 MINS / 2 GOALS': { vLetra: 'bodoni', vLetra2: 'helv', vTam: 'x', vMay: 'si' }, 'golden touch': { vLetra: 'bodoniF', vLetra2: 'helv', vTam: 'p', vMay: 'no' } };
+// Líneas circulares del filtro de viniivisuals: cuánto oscurece la parte más oscura de cada línea (en sus páginas, .73).
+const LINEAS = { cuenta: 'Como la cuenta', suaves: 'Suaves', no: 'Sin líneas' }, LINEAS_FUERZA = { cuenta: .73, suaves: .4, no: 0 };
+const GRUESO = { fino: 18, medio: 42, gordo: 90 };
 // Filtros de foto. Se hacen mezclando capas de color, sin tocar píxel a píxel, para que el móvil no se frene al arrastrar.
 const FILTROS = {
   ninguno: { nombre: 'Sin filtro', pasos: [] },
   oscuro: { nombre: 'Oscuro', pasos: [['sat', .2], ['mult', '#b9b9b9'], ['vin', .38], ['grano', .05]] },
-  noche: { nombre: 'Azul noche', pasos: [['contraste', .55], ['sat', .25], ['mult', '#8fa6b8'], ['screen', '#030f16'], ['suave', '#0a6a80', .25], ['vin', .6], ['lineas', .05], ['grano', .04]] },
+  // Medido en las páginas de viniivisuals: negro (10, 16, 20), sombras frías, piel natural, blanco (224, 234, 232), grano, y las líneas solo en el fondo.
+  noche: { nombre: 'Noche con líneas', pasos: [['contraste', .65], ['sat', .18], ['mult', '#dedcd3'], ['screen', '#0a1015'], ['vin', .4], ['lineas'], ['grano', .09]] },
   cine: { nombre: 'Cine', pasos: [['contraste', .3], ['sat', .35], ['mult', '#a09a94'], ['screen', '#141210'], ['vin', .55], ['grano', .06]] },
   // Medido en 60 fotos de sportsillustratedfc: el negro nunca baja de (35, 32, 33) ni el blanco pasa de (228, 226, 222), con el color apagado y grano.
   pelicula: { nombre: 'Película', pasos: [['sat', .3], ['mult', '#e0ded9'], ['screen', '#232021'], ['grano', .06]] },
@@ -551,7 +561,7 @@ const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1
 let sombraW = null; // lienzo auxiliar para la sombra de winthletic
 let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
 F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
-const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'no', letraSI: 'normal', fnLetra: 'gruesa', fnLuz: 'si', fnMay: 'no', siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', lineas: 'cuenta', sitio: 'auto', vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'no', letraSI: 'normal', fnLetra: 'gruesa', fnLuz: 'si', fnMay: 'no', siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
@@ -600,6 +610,7 @@ function sanear() {
     if (!Array.isArray(p.w) || p.w.length !== 3 || !p.w.every(o => o && W_TONOS[o.tono] && W_TAMS[o.tam] && W_ALIN[o.alin])) p.w = W_DEF;
     if (!W_SEP[p.sep]) p.sep = 'amplia';
     if (!FILTROS[p.filtro]) p.filtro = 'ninguno';
+    if (!LINEAS[p.lineas]) p.lineas = 'cuenta';
     if (!SITIOS[p.sitio]) p.sitio = 'auto';
     for (const [k, v, d] of [['vLetra', V_LETRA, 'helv'], ['vLetra2', V_LETRA2, 'helv'], ['vTam', V_TAM, 'p'], ['vMay', V_MAY, 'no']]) if (!v[p[k]]) p[k] = d;
     if (!LETRAS_SI[p.letraSI]) p.letraSI = 'normal';
@@ -740,9 +751,132 @@ function borrosa(f) {
   }
   return f.mini;
 }
+/* ---------- Líneas circulares (viniivisuals) ---------- */
+// Medido en sus páginas (27/12/2026): círculos con centro a media altura, uno cada 5,5 px de 1080, que solo pasan por el fondo.
+const capa = document.createElement('canvas'), lapiz = capa.getContext('2d');
+let anillos = null, anillosDe = '', pincel = '';
+function hacerAnillos(w, h) {
+  const clave = w + 'x' + h; if (clave === anillosDe) return anillos;
+  const perfil = [.42, .45, .6, .97, 1.35, 1.53, 1.59, 1.56, 1.4, 1, .65, .45], c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), d = x.createImageData(w, h), cx = w / 2, cy = h * .53, tabla = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) { const v = i / 256 * 12, a = v | 0, m = perfil[a] + (perfil[(a + 1) % 12] - perfil[a]) * (v - a); tabla[i] = 255 * (1.59 - m) / 1.17; }
+  for (let y = 0, k = 3; y < h; y++) for (let i = 0; i < w; i++, k += 4) d.data[k] = tabla[Math.sqrt((i - cx) * (i - cx) + (y - cy) * (y - cy)) * 256 / 5.5 & 255];
+  x.putImageData(d, 0, 0); anillosDe = clave; return anillos = c;
+}
+function prepararCapa(r) { const w = Math.round(r.w), h = Math.round(r.h); if (capa.width !== w || capa.height !== h) { capa.width = w; capa.height = h; } else { lapiz.globalCompositeOperation = 'copy'; lapiz.fillStyle = 'rgba(0,0,0,0)'; lapiz.fillRect(0, 0, w, h); } lapiz.globalCompositeOperation = 'source-over'; }
+function pintarLineas(p, f, r, q) {
+  const fuerza = LINEAS_FUERZA[p.lineas], m = jugador(f);
+  if (!fuerza || (!m && buscando(f))) return;
+  prepararCapa(r);
+  lapiz.globalAlpha = fuerza; lapiz.drawImage(hacerAnillos(capa.width, capa.height), 0, 0);
+  // En sus páginas el fondo queda además más oscuro que el jugador.
+  if (m) { lapiz.globalAlpha = .38; lapiz.fillStyle = '#04080c'; lapiz.fillRect(0, 0, capa.width, capa.height); }
+  lapiz.globalAlpha = 1;
+  if (m) { lapiz.globalCompositeOperation = 'destination-out'; lapiz.drawImage(m, q.x - r.x, q.y - r.y, q.w, q.h); }
+  ctx.globalAlpha = 1; ctx.drawImage(capa, r.x, r.y, r.w, r.h);
+}
+// Con el pincel en la mano se ve en verde lo que cuenta como jugador. No sale en la imagen guardada.
+function verJugador(f, r, q) {
+  const m = jugador(f); if (!m) return;
+  prepararCapa(r);
+  lapiz.drawImage(m, q.x - r.x, q.y - r.y, q.w, q.h);
+  lapiz.globalCompositeOperation = 'source-in'; lapiz.fillStyle = '#19d38a'; lapiz.fillRect(0, 0, capa.width, capa.height);
+  ctx.save(); ctx.globalAlpha = .42; ctx.drawImage(capa, r.x, r.y, r.w, r.h); ctx.restore();
+}
+// El recorte automático se guarda por foto; f.mascara es el retocado a mano y manda sobre él.
+const recortes = new WeakMap(), estadoDe = f => (recortes.get(f.img) || {}).estado, buscando = f => estadoDe(f) === 'buscando';
+const jugador = f => f.mascara || (recortes.get(f.img) || {}).m;
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+const MODELO = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite';
+let separador = null;
+// La foto no sale del móvil: lo que se descarga (una vez) es el programa que reconoce a las personas.
+function traerSeparador() {
+  return separador = separador || (async () => {
+    const { FilesetResolver, ImageSegmenter } = await import(MP + '/vision_bundle.mjs');
+    let resp = null, caja = null;
+    try { caja = await caches.open('editor-recorte'); resp = await caja.match(MODELO); } catch (e) {}
+    if (!resp) { resp = await fetch(MODELO); if (!resp.ok) throw new Error('modelo'); if (caja) try { await caja.put(MODELO, resp.clone()); } catch (e) {} }
+    const datos = new Uint8Array(await resp.arrayBuffer());
+    return ImageSegmenter.createFromOptions(await FilesetResolver.forVisionTasks(MP + '/wasm'), { baseOptions: { modelAssetBuffer: datos, delegate: 'CPU' }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false });
+  })().catch(e => { separador = null; throw e; });
+}
+async function separar(f, otraVez) {
+  if (recortes.has(f.img) && !otraVez) return;
+  recortes.set(f.img, { estado: 'buscando' });
+  let fin;
+  try { const s = await traerSeparador(); const m = recortar(s, f.img); fin = { estado: m ? 'hecho' : 'nadie', m }; }
+  catch (e) { console.warn('Recorte:', e); fin = { estado: 'fallo' }; }
+  recortes.set(f.img, fin); refrescar();
+}
+function recortar(s, img) {
+  const k = 640 / Math.max(img.naturalWidth, img.naturalHeight), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k)), n = w * h;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h);
+  const res = s.segment(c), fondo = res.confidenceMasks[0], mw = fondo.width, mh = fondo.height, v = fondo.getAsFloat32Array(), p = new Float32Array(n);
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const t = Math.min(1, Math.max(0, (1 - v[(y * mh / h | 0) * mw + (i * mw / w | 0)] - .3) / .4)); p[y * w + i] = t * t * (3 - 2 * t); }
+  res.close();
+  if (!soloGrandes(p, w, h)) return null;
+  const d = x.getImageData(0, 0, w, h), g = new Float32Array(n);
+  for (let i = 0; i < n; i++) g[i] = (d.data[i * 4] * .3 + d.data[i * 4 + 1] * .59 + d.data[i * 4 + 2] * .11) / 255;
+  const q = ajustarBorde(g, p, w, h, 5, 4e-4);
+  for (let i = 0; i < n; i++) { d.data[i * 4 + 3] = 255 * Math.min(1, Math.max(0, (q[i] - .4) / .45)); }
+  x.putImageData(d, 0, 0); return c;
+}
+// Quita del recorte a la gente pequeña del fondo (grada, otros jugadores lejos): se queda lo que mida al menos un 20 % del más grande.
+function soloGrandes(p, w, h) {
+  const n = w * h, de = new Int32Array(n), pila = new Int32Array(n), tam = [0];
+  for (let i = 0; i < n; i++) {
+    if (de[i] || p[i] < .5) continue;
+    const id = tam.length; let alto = 1, cuantos = 0; pila[0] = i; de[i] = id;
+    while (alto) {
+      const j = pila[--alto], x = j % w; cuantos++;
+      for (const m of [x ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w]) if (m >= 0 && m < n && !de[m] && p[m] >= .5) { de[m] = id; pila[alto++] = m; }
+    }
+    tam.push(cuantos);
+  }
+  const mayor = Math.max(...tam); if (mayor < n * .005) return false;
+  const vale = tam.map(t => t >= mayor * .2);
+  // Los bordes suaves (menos de .5) se conservan solo junto a algo que se queda.
+  const cerca = new Uint8Array(n);
+  for (let i = 0; i < n; i++) if (de[i] && vale[de[i]]) { cerca[i] = 1; const x = i % w; for (let a = -4; a <= 4; a++) { if (x + a >= 0 && x + a < w) cerca[i + a] = 1; const m = i + a * w; if (m >= 0 && m < n) cerca[m] = 1; } }
+  for (let i = 0; i < n; i++) if (!cerca[i] || (de[i] && !vale[de[i]])) p[i] = 0;
+  return true;
+}
+// Filtro guiado: lleva el borde del recorte (que sale a 256 px) hasta el borde de verdad de la foto.
+function ajustarBorde(g, p, w, h, rad, eps) {
+  const n = w * h, por = (a, b) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = a[i] * b[i]; return o; };
+  const media = a => {
+    const t = new Float32Array(n), o = new Float32Array(n);
+    for (let y = 0; y < h; y++) { let s = 0, c = 0; for (let x = -rad; x < w; x++) { if (x + rad < w) { s += a[y * w + x + rad]; c++; } if (x - rad - 1 >= 0) { s -= a[y * w + x - rad - 1]; c--; } if (x >= 0) t[y * w + x] = s / c; } }
+    for (let x = 0; x < w; x++) { let s = 0, c = 0; for (let y = -rad; y < h; y++) { if (y + rad < h) { s += t[(y + rad) * w + x]; c++; } if (y - rad - 1 >= 0) { s -= t[(y - rad - 1) * w + x]; c--; } if (y >= 0) o[y * w + x] = s / c; } }
+    return o;
+  };
+  const mg = media(g), mp = media(p), gg = media(por(g, g)), gp = media(por(g, p)), a = new Float32Array(n), b = new Float32Array(n);
+  for (let i = 0; i < n; i++) { a[i] = (gp[i] - mg[i] * mp[i]) / (gg[i] - mg[i] * mg[i] + eps); b[i] = mp[i] - a[i] * mg[i]; }
+  const ma = media(a), mb = media(b), q = new Float32Array(n);
+  for (let i = 0; i < n; i++) q[i] = ma[i] * g[i] + mb[i];
+  return q;
+}
+// Retoque a dedo: cada trazo se hace sobre una copia del recorte, para que «Deshacer» pueda volver al anterior.
+let trazo = null;
+function empezarTrazo(f, r, q) {
+  const antes = jugador(f), c = document.createElement('canvas'), k = 640 / Math.max(f.img.naturalWidth, f.img.naturalHeight);
+  c.width = antes ? antes.width : Math.max(1, Math.round(f.img.naturalWidth * k)); c.height = antes ? antes.height : Math.max(1, Math.round(f.img.naturalHeight * k));
+  const x = c.getContext('2d'); if (antes) x.drawImage(antes, 0, 0);
+  trazo = { f, x, previa: f.mascara, mv: f.mv }; f.mascara = c; f.mv = ++serie; seguirTrazo(r, q, q);
+}
+function seguirTrazo(r, a, b) {
+  const { f, x } = trazo, e = encuadre(f, r), k = x.canvas.width / e.w;
+  x.globalCompositeOperation = pincel === 'quitar' ? 'destination-out' : 'source-over';
+  x.lineCap = x.lineJoin = 'round'; x.lineWidth = 2 * GRUESO[grueso] * k; x.beginPath();
+  x.moveTo((a.x - e.x) * k, (a.y - e.y) * k); x.lineTo((b.x - e.x) * k + .01, (b.y - e.y) * k); x.stroke();
+  dibujar('vista');
+}
+function anularTrazo() { if (trazo) { trazo.f.mascara = trazo.previa; trazo.f.mv = trazo.mv; trazo = null; } }
+let grueso = 'medio';
 // Aplica un filtro al hueco r (ya recortado). «repintar» vuelve a dibujar la foto encima, para subir el contraste.
 let ruido = null;
-function aplicarFiltro(nombre, r, repintar) {
+function aplicarFiltro(nombre, r, repintar, conLineas) {
   const pasos = (FILTROS[nombre] || FILTROS.ninguno).pasos;
   if (!pasos.length) return;
   ctx.save();
@@ -757,11 +891,7 @@ function aplicarFiltro(nombre, r, repintar) {
       const cx = r.x + r.w / 2, cy = r.y + r.h / 2, g = ctx.createRadialGradient(cx, cy, Math.min(r.w, r.h) * .35, cx, cy, Math.hypot(r.w, r.h) * .62);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
     } else if (op === 'lineas') {
-      // Líneas finas concéntricas, como en las fotos de referencia: casi no se ven, pero dan textura a las zonas oscuras.
-      const cx = r.x + r.w / 2, cy = r.y + r.h * .42, hasta = Math.hypot(r.w, r.h) * .75;
-      ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 1.3; ctx.beginPath();
-      for (let rad = 10; rad < hasta; rad += 9) { ctx.moveTo(cx + rad, cy); ctx.arc(cx, cy, rad, 0, 6.2832); }
-      ctx.stroke();
+      if (conLineas) conLineas();
     } else if (op === 'grano') {
       if (!ruido) {
         ruido = document.createElement('canvas'); ruido.width = ruido.height = 256;
@@ -787,7 +917,8 @@ function pintarFotos(p, rects, paraGuardar, vacio) {
       }
       const q = encuadre(f, r);
       ctx.drawImage(f.img, q.x, q.y, q.w, q.h);
-      aplicarFiltro(p.filtro, r, () => ctx.drawImage(f.img, q.x, q.y, q.w, q.h));
+      aplicarFiltro(p.filtro, r, () => ctx.drawImage(f.img, q.x, q.y, q.w, q.h), () => pintarLineas(p, f, r, q));
+      if (pincel && !paraGuardar && p === pag()) verJugador(f, r, q);
     } else if (!paraGuardar) {
       ctx.fillStyle = vacio; ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.fillStyle = '#7d838d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1658,6 +1789,20 @@ opciones('wAlin', ...deW('alin'), Object.entries(W_ALIN));
 opciones('wSep', () => pag().sep || 'amplia', v => { pag().sep = v; }, Object.entries(W_SEP));
 opciones('wModelo', () => '', v => { const p = pag(); p.w = W_MODELOS[v].w.map(o => ({ ...o })); p.sep = W_MODELOS[v].sep; }, iguales(Object.keys(W_MODELOS)));
 opciones('filtro', ...dePagina('filtro'), Object.entries(FILTROS).map(([c, f]) => [c, f.nombre]));
+opciones('lineas', ...dePagina('lineas'), Object.entries(LINEAS));
+opciones('pincel', () => pincel, v => { pincel = pincel === v ? '' : v; }, [['anadir', 'Marcar jugador'], ['quitar', 'Quitar del jugador']]);
+opciones('grueso', () => grueso, v => { grueso = v; }, [['fino', 'Pincel fino'], ['medio', 'Medio'], ['gordo', 'Gordo']]);
+$('lVolver').addEventListener('click', () => { for (const f of pag().fotos) if (f) { delete f.mascara; delete f.mv; } refrescar(); });
+grupos.push(() => {
+  const fotos = pag().fotos.filter(Boolean), hay = e => fotos.some(f => !f.mascara && estadoDe(f) === e);
+  $('grueso').hidden = !pincel; $('lVolver').hidden = !fotos.some(f => f.mascara); $('pincel').querySelectorAll('button').forEach(b => { b.disabled = !fotos.length; });
+  $('lEstado').textContent = !fotos.length ? 'Pon una foto: las líneas se dibujan solo en el fondo, no sobre el jugador.'
+    : pincel ? 'Pasa el dedo por la foto. En verde se ve lo que cuenta como jugador: por ahí no pasan las líneas. Con dos dedos acercas.'
+    : hay('buscando') ? 'Separando al jugador del fondo. La primera vez descarga unos 25 MB y tarda más.'
+    : hay('fallo') ? 'Aquí no se ha podido separar solo al jugador (dentro de Claude no se puede; en la copia web, sí). Márcalo con el dedo.'
+    : hay('nadie') ? 'No he encontrado a ninguna persona. Márcala con el dedo si la hay.'
+    : 'El jugador se separa solo. Si falla en algún borde, corrígelo con el dedo.';
+});
 opciones('banda', ...dePagina('banda'), Object.entries(BANDAS));
 opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro']]);
 opciones('interior', ...deAspecto('interior'), [['bloque', 'Bloque negro'], ['clasico', 'Clásico amarillo']]);
@@ -1717,7 +1862,7 @@ function pintarMinis() {
 // Vale para todo: textos, fotos, encuadres, páginas borradas, modelo nuevo y aspecto. Los cambios muy seguidos (escribir, arrastrar) cuentan como uno.
 let historial = [], rehechos = [], ultima = null, ultimoApunte = 0;
 const copia = () => ({ aspecto: { ...aspecto }, paginas: paginas.map(p => ({ ...p, fotos: p.fotos.map(f => f && { ...f }) })), actual });
-const huella = c => JSON.stringify([c.aspecto, c.paginas], (k, v) => k === 'img' || k === 'mini' ? undefined : v);
+const huella = c => JSON.stringify([c.aspecto, c.paginas], (k, v) => k === 'img' || k === 'mini' || k === 'mascara' ? undefined : v);
 function apuntar() {
   const c = copia(), h = huella(c);
   if (ultima && h !== ultima.h) {
@@ -1756,7 +1901,7 @@ $('verZoom').addEventListener('click', () => abrir('zoom'));
 // De la herramienta abierta se enseña un grupo de opciones cada vez; si tiene varios, salen pestañas para pasar de uno a otro.
 function verPanel() {
   const estilo = pag().estilo, todos = [...document.querySelectorAll('#panel .grupo')];
-  const vis = todos.filter(g => g.dataset.h === herramienta && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro'));
+  const vis = todos.filter(g => g.dataset.h === herramienta && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gLineas' && pag().filtro !== 'noche'));
   if (!vis.some(g => g.dataset.t === ficha)) ficha = vis[0] ? vis[0].dataset.t : '';
   todos.forEach(g => { g.hidden = !(vis.includes(g) && g.dataset.t === ficha); });
   const caja = $('fichas'), donde = caja.scrollLeft;
@@ -1779,6 +1924,8 @@ function refrescar(cambioDePagina) {
   const f = p.fotos[elegida];
   if (contexto === 'foto' && !f) contexto = 'pagina';
   if (contexto !== 'foto' && herramienta === 'zoom') herramienta = '';
+  if (contexto !== 'pagina' || herramienta !== 'fotos' || ficha !== 'Líneas' || p.filtro !== 'noche') pincel = '';
+  if (p.filtro === 'noche' && p.lineas !== 'no') for (const o of p.fotos) if (o) separar(o);
   for (const c of CAMPOS) if (document.activeElement !== $(c)) $(c).value = p[c];
   if (document.activeElement !== $('firma')) $('firma').value = aspecto.firma;
   dibujar('vista');
@@ -1982,6 +2129,11 @@ lienzo.addEventListener('pointerdown', e => {
   soltarTeclado();
   try { lienzo.setPointerCapture(e.pointerId); } catch (err) {}
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pincel) {
+    // Con el segundo dedo se acerca la foto: lo que hubiera pintado el primero se anula.
+    if (dedos.size > 1) anularTrazo();
+    else { const q = enLienzo(e), i = hueco(q), f = pag().fotos[i]; movido = true; arrastre = null; if (f) { elegida = i; empezarTrazo(f, celdas[i], q); } return; }
+  }
   if (dedos.size === 1) {
     movido = false;
     const q = enLienzo(e), zona = textoEn(q), i = zona ? -1 : hueco(q);
@@ -2001,6 +2153,10 @@ lienzo.addEventListener('pointerdown', e => {
 lienzo.addEventListener('pointermove', e => {
   const antes = dedos.get(e.pointerId); if (!antes) return;
   const f = pag().fotos[elegida], r = celdas[elegida];
+  if (pincel && dedos.size === 1) {
+    if (trazo && r) seguirTrazo(r, enLienzo({ clientX: antes.x, clientY: antes.y }), enLienzo(e));
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); return;
+  }
   if (dedos.size === 2 && pellizco && f) {
     dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const [a, b] = [...dedos.values()];
@@ -2035,7 +2191,7 @@ lienzo.addEventListener('pointermove', e => {
   dibujar('vista');
 });
 // Al soltar después de mover o pellizcar se apunta el cambio (para deshacer) y se repintan las miniaturas.
-const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; if (!dedos.size) arrastre = null; if (!dedos.size && movido) refrescar(); };
+const soltar = e => { dedos.delete(e.pointerId); trazo = null; if (dedos.size < 2) pellizco = null; if (!dedos.size) arrastre = null; if (!dedos.size && movido) refrescar(); };
 lienzo.addEventListener('pointerup', soltar);
 lienzo.addEventListener('pointercancel', soltar);
 lienzo.addEventListener('click', e => {
@@ -2149,7 +2305,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 17';
+const VERSION = '27/12/2026 · 18';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
