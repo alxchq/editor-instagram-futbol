@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- Para la copia en web propia: acceso directo en la pantalla de inicio, a pantalla completa. Dentro de Claude no hace nada. -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b0c0f">
+<meta name="theme-color" content="#0a0a0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -25,117 +25,201 @@
 @font-face { font-family: "URW Gothic"; font-weight: 400; font-style: normal; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/urw-core35-fonts@1.1.0/fonts/URWGothic-Book.woff2) format("woff2"); }
 @font-face { font-family: "URW Gothic"; font-weight: 600; font-style: normal; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/urw-core35-fonts@1.1.0/fonts/URWGothic-Demi.woff2) format("woff2"); }
 @font-face { font-family: "URW Gothic"; font-weight: 600; font-style: italic; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/urw-core35-fonts@1.1.0/fonts/URWGothic-DemiOblique.woff2) format("woff2"); }
-/* Esqueleto de aplicación de móvil: una sola pantalla que no se desplaza. Arriba, lo general (nuevo, deshacer, crear); en el centro, la imagen
-   lo más grande que quepa; debajo, las páginas; abajo, la barra de herramientas, que cambia según lo que esté elegido. Cada herramienta abre
-   una franja de opciones justo encima de la barra. Al escribir, la casilla sube arriba del todo para que el teclado no la tape. Siempre oscuro. */
+/* Aplicación de móvil en una sola pantalla que no se desplaza. Arriba, lo general (nuevo, preferencias, deshacer, crear); en el centro, la imagen
+   lo más grande que quepa; debajo, las páginas; abajo, la barra de herramientas. Cada herramienta abre una franja de opciones justo encima.
+   Lo que necesita sitio (modelos, preferencias, imágenes creadas) sale en una hoja a pantalla completa. Al escribir, la casilla sube arriba
+   para que el teclado no la tape. Los colores, el tamaño y las ayudas se cambian en Preferencias: todo cuelga de estas variables. */
 :root {
   color-scheme: dark;
-  --fondo: #0b0c0f;
-  --panel: #15171c;
-  --borde: #2a2e37;
-  --texto: #f4f3ee;
-  --suave: #9aa0aa;
-  --marca: #ffd21f;
-  --aviso: #ff7a59;
+  --fondo: #0a0a0d; --panel: #141519; --alza: #1e2026; --borde: #2b2e37; --texto: #f5f4f0; --suave: #9ba0ab; --aviso: #ff7a59;
+  --acento: #ffd21f; --acento2: #ffb300; --tinta: #161003; --acentoT: var(--acento);
+  --tenue: color-mix(in srgb, var(--acento) 14%, var(--panel));
+  --alto: 44px; --letra: 15px; --radio: 12px; --sombra: 0 10px 30px rgba(0,0,0,.55);
+  --marca: var(--acento);
   --titular: "Oswald", "Anton", Impact, "Arial Narrow", sans-serif;
-  --cuerpo: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cuerpo: "Inter", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+html[data-tema=negro] { --fondo: #000; --panel: #0b0b0d; --alza: #17181c; --borde: #24262d; }
+html[data-tema=claro] { color-scheme: light; --fondo: #f2f1ed; --panel: #fff; --alza: #ebeae5; --borde: #d8d6ce; --texto: #17181b; --suave: #60646d; --aviso: #c2401c; --sombra: 0 10px 30px rgba(0,0,0,.16);
+  --acentoT: color-mix(in srgb, var(--acento) 50%, #000); --tenue: color-mix(in srgb, var(--acento) 22%, var(--panel)); }
+html[data-acento=blanco] { --acento: var(--texto); --acento2: var(--texto); --tinta: var(--fondo); }
+html[data-acento=azul] { --acento: #5aa2ff; --acento2: #2f7df0; --tinta: #fff; }
+html[data-acento=verde] { --acento: #3fdc8a; --acento2: #17b868; --tinta: #05230f; }
+html[data-acento=rosa] { --acento: #ff6b9d; --acento2: #f03a7c; --tinta: #fff; }
+html[data-acento=naranja] { --acento: #ff9440; --acento2: #ff6a00; --tinta: #1a0d00; }
+html[data-acento=morado] { --acento: #ab90ff; --acento2: #8667f2; --tinta: #fff; }
+html[data-tam=compacta] { --alto: 40px; --letra: 14px; }
+html[data-tam=grande] { --alto: 50px; --letra: 16.5px; }
+html[data-anim=no] *, html[data-anim=no] *::before { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--fondo); color: var(--texto); font-family: var(--cuerpo); font-size: 15px; -webkit-tap-highlight-color: transparent; }
-#app { position: fixed; inset: 0; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; }
-button { font: inherit; font-weight: 600; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 8px 12px; min-height: 44px; cursor: pointer; }
-button[aria-pressed=true] { border-color: var(--marca); color: var(--marca); background: #1d1a08; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--fondo); color: var(--texto); font-family: var(--cuerpo); font-size: var(--letra); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+#app { position: fixed; inset: 0; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+button { font: inherit; font-weight: 600; color: var(--texto); background: var(--alza); border: 1px solid transparent; border-radius: var(--radio); padding: 0 14px; min-height: var(--alto); cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; white-space: nowrap; transition: background-color .15s, color .15s, border-color .15s, transform .1s; }
+button:active:not(:disabled) { transform: scale(.96); }
+button[aria-pressed=true] { border-color: var(--acento); color: var(--acentoT); background: var(--tenue); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 button:disabled { opacity: .35; cursor: default; }
 button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
-button[data-i] { display: flex; align-items: center; justify-content: center; gap: 6px; }
+button[data-i] { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 button[data-i] span:empty { display: none; }
 [hidden] { display: none !important; }
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
 
 /* Arriba: lo que vale para todo el carrusel */
-.barra { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 6px 10px; }
+.barra { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 8px 12px 6px; }
 .barra .hueco { flex: 1 1 0; }
-.barra .icono { min-width: 44px; padding: 8px; border-color: transparent; background: none; }
-#crear { background: linear-gradient(#ffe24a, #ffb300); border-color: #ffb300; color: #111; font-weight: 700; padding: 8px 18px; }
-#hayNueva { flex: 0 0 auto; margin: 6px 10px 0; border-color: var(--marca); color: var(--marca); }
+button.icono { width: var(--alto); min-width: var(--alto); padding: 0; background: none; border-radius: 50%; }
+#nuevo { border-radius: 999px; padding: 0 15px 0 11px; }
+#crear { flex: 0 0 auto; }
+/* En pantallas estrechas «Nuevo» se queda en su icono, para que quepa «Crear 10». */
+@media (max-width: 400px) { #nuevo { width: var(--alto); padding: 0; } #nuevo span { display: none; } }
+#crear { background: linear-gradient(var(--acento), var(--acento2)); color: var(--tinta); font-weight: 700; border-radius: 999px; padding: 0 20px; }
+#hayNueva { flex: 0 0 auto; margin: 8px 12px 0; white-space: normal; padding: 10px 14px; line-height: 1.3; border-color: var(--acento); color: var(--acentoT); background: var(--tenue); }
 
-/* Centro: la imagen ocupa todo el sitio libre, entera y centrada */
-.escena { flex: 1 1 0; min-height: 0; position: relative; margin: 2px 12px 8px; }
-#lienzo { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; touch-action: none; border-radius: 6px; background: #000; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
-#mensaje { flex: 0 0 auto; margin: 0 12px 6px; color: var(--aviso); font-size: 13px; line-height: 1.3; }
+/* Centro: la imagen ocupa todo el sitio libre, entera y centrada. Los avisos flotan sobre ella y se quitan solos. */
+.escena { flex: 1 1 0; min-height: 0; position: relative; margin: 4px 14px 10px; }
+#lienzo { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; touch-action: none; border-radius: 10px; background: #000; box-shadow: var(--sombra); }
+#mensaje { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 2; width: max-content; max-width: calc(100% - 20px); margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); box-shadow: var(--sombra); color: var(--texto); font-size: 13.5px; line-height: 1.35; animation: sube .2s ease-out; cursor: pointer; }
+#mensaje::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--aviso); margin-right: 8px; }
 
 /* Páginas del carrusel */
-.tira { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 12px 8px; }
-#cuenta { font-size: 12px; font-weight: 700; color: var(--suave); min-width: 24px; }
-.paginas { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
-.paginas::-webkit-scrollbar, .fila::-webkit-scrollbar, .fichas::-webkit-scrollbar, .herramientas::-webkit-scrollbar { display: none; }
-.paginas button { position: relative; flex: 0 0 auto; min-height: 0; padding: 2px; border-radius: 7px; line-height: 0; }
-.paginas canvas { display: block; height: 44px; width: auto; border-radius: 4px; }
-.paginas button b { position: absolute; left: 4px; top: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: rgba(0,0,0,.78); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
-.paginas button[aria-pressed=true] b { background: var(--marca); color: #111; }
-.paginas .mas { height: 50px; aspect-ratio: var(--prop, .75); border-style: dashed; color: var(--marca); font-size: 22px; font-weight: 400; display: flex; align-items: center; justify-content: center; }
+.tira { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 14px 10px; }
+#cuenta { font-size: 12px; font-weight: 700; color: var(--suave); min-width: 26px; font-variant-numeric: tabular-nums; }
+.paginas { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 3px; }
+.paginas button { position: relative; flex: 0 0 auto; min-height: 0; padding: 0; border: 0; border-radius: 7px; line-height: 0; background: none; outline: 2px solid transparent; outline-offset: 1px; opacity: .6; }
+.paginas button[aria-pressed=true] { outline-color: var(--acento); opacity: 1; background: none; }
+.paginas canvas { display: block; height: 46px; width: auto; border-radius: 6px; }
+.paginas button b { position: absolute; left: 3px; top: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: rgba(0,0,0,.72); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.paginas button[aria-pressed=true] b { background: var(--acento); color: var(--tinta); }
+.paginas .mas { height: 46px; aspect-ratio: var(--prop, .75); opacity: 1; background: var(--alza); color: var(--suave); font-size: 22px; font-weight: 400; display: flex; align-items: center; justify-content: center; }
 
 /* Franja de opciones de la herramienta abierta */
-#panel { flex: 0 0 auto; background: var(--panel); border-top: 1px solid var(--borde); }
-.fichas { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 6px 10px 0; }
-.fichas button { flex: 0 0 auto; min-height: 32px; padding: 4px 11px; font-size: 13px; border-color: transparent; background: none; color: var(--suave); border-radius: 16px; }
-.fichas button[aria-pressed=true] { color: var(--marca); background: #1d1a08; border-color: transparent; }
-.fila { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 8px 10px; }
+#panel { flex: 0 0 auto; max-height: 46%; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border-top: 1px solid var(--borde); border-radius: 18px 18px 0 0; animation: sube .18s ease-out; }
+@keyframes sube { from { transform: translateY(14px); opacity: 0; } }
+.fichas { display: flex; gap: 4px; overflow-x: auto; padding: 8px 10px 0; position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.fichas button { flex: 0 0 auto; min-height: 32px; padding: 0 12px; font-size: 13px; background: none; color: var(--suave); border-radius: 16px; }
+.fichas button[aria-pressed=true] { color: var(--acentoT); background: var(--tenue); border-color: transparent; }
+.fichas .info { margin-left: auto; width: 32px; padding: 0; position: sticky; right: 0; background: var(--panel); }
+.fichas .info svg { width: 19px; height: 19px; }
+/* Con una sola pestaña no hay fila de pestañas: la «i» de la ayuda queda en la esquina de la franja. */
+#panel { position: relative; }
+.fichas.sola { position: absolute; right: 8px; top: 6px; padding: 0; background: none; z-index: 2; }
+.fichas.sola .info { background: var(--alza); border-radius: 50%; }
+.fichas.sola ~ .grupo > .fila:first-child { padding-right: 48px; }
+.fila { display: flex; align-items: stretch; gap: 7px; overflow-x: auto; padding: 8px 12px; }
 .fila > * { flex: 0 0 auto; }
+.fila > button { font-size: 14px; }
 .fila > input[type=range] { flex: 1 1 auto; }
 .fila + .fila { padding-top: 0; }
-.grupo p.rotulo { padding: 8px 12px 0; font-weight: 600; color: var(--texto); }
+.fila:empty { display: none; }
+.fila.reparto > button { flex: 1 1 0; min-width: 0; padding: 0 6px; }
+.grupo p.rotulo { padding: 8px 14px 0; font-weight: 600; color: var(--texto); font-size: 13px; }
 .fila.apretada { gap: 6px; padding-top: 6px; }
-.fila .suelta { display: contents; } .fila .suelta > * { flex: 0 0 auto; }
-.fila .otro { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--borde); border-radius: 10px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.fila .otro[data-puesto=true] { border-color: var(--marca); color: var(--marca); }
+.fila .suelta { display: contents; } .fila .suelta > * { flex: 0 0 auto; font-size: 14px; }
+.fila .otro { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: var(--alto); padding: 0 14px; background: var(--alza); border: 1px solid transparent; border-radius: var(--radio); font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.fila .otro[data-puesto=true] { border-color: var(--acento); color: var(--acentoT); }
 .fila .otro input { width: 26px; height: 26px; padding: 0; border: 0; background: none; }
-.grupo p { margin: 0; padding: 0 12px 8px; color: var(--suave); font-size: 12.5px; line-height: 1.35; }
+.fila .eti, .fila output { align-self: center; color: var(--suave); font-size: 13px; } .fila output { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.grupo p { margin: 0; padding: 0 14px 10px; color: var(--suave); font-size: 12.5px; line-height: 1.4; }
+html[data-ayudas=no] .grupo > p:not(.rotulo):not([role=status]):not(.fijo) { display: none; }
 .color i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--borde); }
 .mini { display: grid; gap: 2px; width: 26px; height: 32px; margin: 0 auto 4px; }
 .mini b { background: currentColor; border-radius: 1px; opacity: .8; }
-.plantilla { padding: 8px 10px; font-size: 12.5px; min-width: 62px; }
-.modelo { width: 164px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
-.modelo small { color: var(--suave); font-weight: 400; font-size: 12.5px; line-height: 1.25; }
+.plantilla { padding: 8px 10px; font-size: 12px !important; min-width: 62px; }
 .borrar { color: var(--aviso); }
-input[type=range] { width: 100%; accent-color: var(--marca); height: 40px; }
+input[type=range] { width: 100%; accent-color: var(--acento); height: 40px; }
+
+/* Casillas de texto de la herramienta Texto: enseñan lo que hay escrito y se abren al tocarlas */
+.fila.campos { flex-direction: column; overflow: visible; gap: 6px; }
+.campos button { justify-content: flex-start; gap: 10px; text-align: left; padding: 6px 12px; min-height: calc(var(--alto) + 6px); }
+.campos button svg { order: 3; margin-left: auto; width: 18px; height: 18px; color: var(--suave); }
+.campos button span { flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--acentoT); min-width: 74px; }
+.campos button small { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14.5px; font-weight: 500; }
+.campos button small.vacio { color: var(--suave); font-weight: 400; }
+
+/* Galería de estilos: cada tarjeta es la página de ahora dibujada con ese estilo */
+.galeria { display: flex; gap: 10px; overflow-x: auto; padding: 12px 14px 8px; }
+.tarjeta { flex: 0 0 auto; min-height: 0; height: auto; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; white-space: normal; min-width: 70px; }
+.tarjeta canvas { display: block; height: 104px; width: calc(104px * var(--prop, .75)); border-radius: 9px; background: #000; outline: 2px solid transparent; outline-offset: 2px; margin-bottom: 5px; object-fit: cover; }
+.tarjeta[aria-pressed=true] { background: none; }
+.tarjeta[aria-pressed=true] canvas { outline-color: var(--acento); }
+.tarjeta b, .tarjeta small { display: block; max-width: 84px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarjeta b { font-size: 12.5px; font-weight: 650; }
+.tarjeta small { font-size: 10.5px; font-weight: 400; color: var(--suave); }
+.tarjeta[aria-pressed=true] b { color: var(--acentoT); }
 
 /* Abajo: la barra de herramientas. Una para la página y otra para la foto elegida */
-.herramientas { flex: 0 0 auto; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; background: var(--panel); border-top: 1px solid var(--borde); padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); }
-.herramientas button { flex: 1 0 auto; min-width: 48px; min-height: 52px; padding: 4px 3px; border-color: transparent; background: none; border-radius: 10px; flex-direction: column; gap: 3px; font-size: 11.5px; }
-.herramientas button[aria-pressed=true] { color: var(--marca); background: #1d1a08; border-color: transparent; }
+.herramientas { flex: 0 0 auto; display: flex; gap: 2px; overflow-x: auto; background: var(--panel); border-top: 1px solid var(--borde); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); }
+#panel:not([hidden]) ~ .herramientas { border-top-color: transparent; }
+.herramientas button { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px 1px; background: none; border-radius: 12px; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 600; color: var(--suave); }
+.herramientas button[aria-pressed=true] { color: var(--acentoT); background: var(--tenue); border-color: transparent; }
 .herramientas .borrar { color: var(--aviso); }
-.herramientas .atras { flex: 0 0 auto; min-width: 42px; background: var(--fondo); border-color: var(--borde); margin-right: 4px; }
+.herramientas .atras { flex: 0 0 auto; min-width: 44px; background: var(--alza); color: var(--texto); margin-right: 4px; }
+#barraFoto button { color: var(--texto); flex: 1 0 auto; min-width: 46px; padding: 4px 3px; }
+html[data-rotulos=no] .herramientas button { min-height: 46px; }
+html[data-rotulos=no] .herramientas button span { display: none; }
 
 /* Escribir: la casilla va arriba, donde el teclado no llega, y la imagen se encoge debajo */
-#escribir { flex: 0 0 auto; padding: 2px 12px 10px; display: flex; flex-direction: column; gap: 5px; }
-#escribir label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--marca); }
+#escribir { flex: 0 0 auto; padding: 2px 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+#escribir label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--acentoT); }
+.saltos { display: flex; gap: 6px; overflow-x: auto; }
+.saltos button { flex: 0 0 auto; min-height: 32px; padding: 0 12px; font-size: 13px; border-radius: 16px; color: var(--suave); }
+.saltos button[aria-pressed=true] { color: var(--acentoT); }
 #escribir .caja { display: flex; gap: 8px; align-items: flex-start; }
-input[type=text], textarea { font: inherit; font-size: 16px; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; flex: 1 1 0; min-width: 0; min-height: 44px; }
+input[type=text], textarea { font: inherit; font-size: 16px; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 10px 12px; flex: 1 1 0; min-width: 0; min-height: 44px; }
+input[type=text]:focus, textarea:focus { border-color: var(--acento); outline: none; }
 textarea { min-height: 96px; resize: none; line-height: 1.35; }
-#listo { border-color: var(--marca); color: var(--marca); }
+#listo { background: var(--acento); color: var(--tinta); border-radius: 999px; min-height: 44px; }
 body.escribiendo .tira, body.escribiendo #panel, body.escribiendo .herramientas { display: none; }
 body.escribiendo #lienzo { inset: 0 0 auto 0; margin: 0 auto; max-height: min(100%, 36vh); }
 
-/* Hoja de imágenes creadas (igual que antes) */
-#hoja { position: fixed; inset: 0; z-index: 5; background: var(--fondo); overflow-y: auto; padding: 0 16px 32px; }
-#hoja .dentro { max-width: 528px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-#hoja .cabecera { position: sticky; top: 0; z-index: 1; background: var(--fondo); padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-#hoja h2 { color: var(--texto); font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
-#hoja p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.4; }
-button.principal { background: linear-gradient(#ffe24a, #ffb300); border-color: #ffb300; color: #111; font-weight: 700; width: 100%; font-size: 17px; min-height: 52px; }
-button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
+/* Hojas a pantalla completa: carrusel nuevo, preferencias e imágenes creadas */
+.hoja { position: fixed; inset: 0; z-index: 5; background: var(--fondo); overflow-y: auto; overscroll-behavior: contain; padding: env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom)); animation: sube .2s ease-out; }
+.hoja .dentro { max-width: 528px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.hoja .cabecera { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: 12px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hoja h2 { font-size: 21px; font-weight: 750; letter-spacing: -.01em; margin: 0; }
+.hoja h3 { font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--suave); margin: 10px 2px -4px; }
+.hoja p { margin: 0; color: var(--suave); font-size: 13.5px; line-height: 1.4; }
+.hoja .cerrar { background: var(--alza); }
+button.principal { background: linear-gradient(var(--acento), var(--acento2)); color: var(--tinta); font-weight: 700; width: 100%; font-size: 16.5px; min-height: 52px; border-radius: 999px; }
+button.ancho, a.boton { width: 100%; min-height: 48px; border-radius: 999px; }
+button.pequeno { min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 999px; }
+a.boton { font-weight: 600; color: var(--texto); background: var(--alza); padding: 0 14px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.hoja #avisoHoja { color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-left: 3px solid var(--aviso); border-radius: 12px; padding: 10px 12px; }
 #resultado { display: flex; flex-direction: column; gap: 16px; }
-#resultado figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-#resultado img { max-width: 100%; border-radius: 8px; display: block; }
-#hoja #avisoHoja { color: var(--aviso); }
-a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; min-height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+#resultado.varias { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -16px; padding: 0 16px; }
+#resultado figure { margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+#resultado.varias figure { flex: 0 0 76%; scroll-snap-align: center; }
+#resultado img { max-width: 100%; max-height: 62vh; border-radius: 10px; display: block; box-shadow: var(--sombra); }
+#resultado figure button { width: 100%; border-radius: 999px; }
+
+.modelos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.modelo { height: auto; padding: 8px 8px 12px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: left; white-space: normal; background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; }
+.modelo canvas { width: 100%; height: auto; aspect-ratio: var(--prop, .75); border-radius: 10px; background: #000; display: block; margin-bottom: 6px; }
+.modelo b { font-size: 14.5px; padding: 0 4px; }
+.modelo small { color: var(--suave); font-weight: 400; font-size: 12.5px; line-height: 1.3; padding: 0 4px; }
+.modelo i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--acentoT); padding: 0 4px; }
+
+.bloque { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; }
+.ajuste { padding: 12px 0 4px; border-top: 1px solid var(--borde); }
+.ajuste:first-child { border-top: 0; }
+.ajuste h4 { margin: 0; padding: 0 14px; font-size: 14.5px; font-weight: 600; }
+.ajuste .fila { padding: 8px 14px; flex-wrap: wrap; overflow: visible; }
+.ajuste .fila > button { min-height: 38px; border-radius: 999px; font-size: 13.5px; }
+.ajuste p { padding: 0 14px 10px; font-size: 12.5px; }
+.ajuste input[type=text] { flex: 1 1 0; }
+.punto { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--borde); }
+.pie { text-align: center; padding: 6px 0 0; }
 </style>
 </head>
 <body>
 <div id="app">
   <div class="barra">
-    <button type="button" id="nuevo" data-i="nuevo" data-h="nuevo">Nuevo</button>
+    <button type="button" id="nuevo" data-i="nuevo" aria-label="Empezar un carrusel nuevo">Nuevo</button>
+    <button type="button" class="icono" id="ajustes" data-i="ajustes" aria-label="Preferencias"></button>
     <span class="hueco"></span>
     <button type="button" class="icono" id="atrasHist" data-i="deshacer" aria-label="Deshacer el último cambio"></button>
     <button type="button" class="icono" id="adelanteHist" data-i="rehacer" aria-label="Rehacer el cambio deshecho"></button>
@@ -144,11 +228,12 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
   </div>
 
   <div id="escribir" hidden>
+    <div class="saltos" id="saltos" hidden></div>
     <label id="queEscribo" for="t1">Titular</label>
     <div class="caja">
       <input type="text" id="t1" autocomplete="off" enterkeyhint="next">
       <input type="text" id="t2" autocomplete="off" enterkeyhint="done">
-      <textarea id="cuerpo" autocomplete="off"></textarea>
+      <textarea id="cuerpo" autocomplete="off" placeholder="Deja una línea en blanco entre párrafos"></textarea>
       <input type="text" id="pastilla" autocomplete="off" enterkeyhint="done">
       <input type="text" id="rotulo" autocomplete="off" enterkeyhint="done">
       <input type="text" id="firma" autocomplete="off" enterkeyhint="done">
@@ -158,8 +243,8 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
 
   <div class="escena" id="vista">
     <canvas id="lienzo" width="1080" height="1440" aria-label="Vista previa de la página. Toca una foto o un texto para cambiarlo."></canvas>
+    <p id="mensaje" role="status" hidden></p>
   </div>
-  <p id="mensaje" hidden></p>
 
   <div class="tira">
     <span id="cuenta" aria-hidden="true">1/1</span>
@@ -169,16 +254,16 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
   <div id="panel" hidden>
     <div class="fichas" id="fichas"></div>
 
-    <div class="grupo" data-h="nuevo" data-t="Modelos">
-      <div class="fila" id="listaModelos"></div>
-      <p>Empieza un carrusel nuevo. Si te equivocas, se recupera con deshacer. <span id="version"></span></p>
+    <div class="grupo" data-h="estilo" data-t="Estilo">
+      <div class="galeria" id="galeria"></div>
+      <p id="ayudaLook2" class="fijo"></p>
     </div>
 
     <div class="grupo" data-h="fotos" data-t="Distribución" data-no="cartel">
-      <div class="fila" id="plantilla"><button type="button" id="varias" data-i="mas">Añadir fotos</button></div>
+      <div class="fila" id="plantilla"><button type="button" id="varias" data-i="mas">Añadir fotos</button><button type="button" class="pegar" data-i="pegar">Pegar</button></div>
     </div>
     <div class="grupo" data-h="fotos" data-t="Foto" data-solo="cartel">
-      <div class="fila"><button type="button" id="fotoCartel" data-i="cambiar">Elegir o cambiar la foto</button></div>
+      <div class="fila"><button type="button" id="fotoCartel" data-i="cambiar">Elegir o cambiar la foto</button><button type="button" class="pegar" data-i="pegar">Pegar</button></div>
       <p>La foto ocupa toda la imagen. Arrástrala para encuadrar y pellizca para acercar.</p>
     </div>
     <div class="grupo" data-h="fotos" data-t="Filtro">
@@ -213,7 +298,6 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
       </div>
       <p id="ayudaLook"></p>
     </div>
-    <div class="grupo" data-h="texto" data-t="Estilo" data-solo="cartel"><div class="fila" id="cuentaB"></div><div class="fila" id="look2"></div></div>
     <div class="grupo" data-h="texto" data-t="Líneas" data-solo="cartel" data-look="dostonos">
       <div class="fila" id="wLinea"></div>
       <div class="fila" id="wTono"></div>
@@ -303,13 +387,6 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     <div class="grupo" data-h="texto" data-t="Fondo" data-solo="interior"><div class="fila" id="fondo"></div></div>
     <div class="grupo" data-h="texto" data-t="Estilo" data-solo="interior"><div class="fila" id="interior"></div></div>
 
-    <div class="grupo" data-h="tipo" data-t="Tipo"><div class="fila" id="estilo"></div></div>
-    <div class="grupo" data-h="tipo" data-t="Estilo" data-solo="cartel">
-      <div class="fila" id="cuentaA"></div>
-      <div class="fila" id="look"></div>
-      <p id="ayudaLook2"></p>
-      <p>Arriba eliges la cuenta y debajo su estilo, con el mismo número que en la lista de referencias. Cada estilo trae su filtro de foto; se cambia en Fotos.</p>
-    </div>
 
     <div class="grupo" data-h="formato" data-t="Formato">
       <div class="fila" id="formato"></div>
@@ -318,7 +395,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
 
     <div class="grupo" data-h="firma" data-t="Dónde"><div class="fila" id="firmaDonde"></div><p id="ayudaFirma"></p></div>
     <div class="grupo" data-h="firma" data-t="Texto">
-      <div class="fila"><button type="button" data-campo="firma" data-i="escribir">Cambiar el texto de la firma</button></div>
+      <div class="fila"><button type="button" data-campo="firma" data-i="escribir">Firma</button></div>
     </div>
     <div class="grupo" data-h="firma" data-t="Delante">
       <div class="fila" id="firmaIcono"></div>
@@ -333,9 +410,9 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     <div class="grupo" data-h="firma" data-t="Tamaño"><div class="fila" id="firmaTam"></div></div>
 
     <div class="grupo" data-h="pagina" data-t="Página">
-      <div class="fila">
-        <button type="button" id="pagAntes" data-i="izq">Mover antes</button>
-        <button type="button" id="pagDespues" data-i="der">Mover después</button>
+      <div class="fila reparto">
+        <button type="button" id="pagAntes" data-i="izq">Antes</button>
+        <button type="button" id="pagDespues" data-i="der">Después</button>
         <button type="button" id="duplicar" data-i="pagina">Duplicar</button>
         <button type="button" id="borrar" class="borrar" data-i="quitar">Borrar</button>
       </div>
@@ -352,6 +429,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     <button type="button" id="cambiar" data-i="cambiar">Cambiar</button>
     <button type="button" id="entera" data-i="entera">Entera</button>
     <button type="button" id="verZoom" data-i="zoom" data-h="zoom">Acercar</button>
+    <button type="button" id="fotoFiltro" data-i="filtro">Filtros</button>
     <button type="button" id="antes" data-i="izq">Antes</button>
     <button type="button" id="despues" data-i="der">Después</button>
     <button type="button" id="quitar" class="borrar" data-i="quitar">Quitar</button>
@@ -362,18 +440,74 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
   <input type="file" id="avatar" accept="image/*" hidden>
 </div>
 
-<div id="hoja" role="dialog" aria-labelledby="tituloHoja" hidden>
+<div class="hoja" id="hojaNuevo" role="dialog" aria-labelledby="tituloNuevo" hidden>
+  <div class="dentro">
+    <div class="cabecera">
+      <h2 id="tituloNuevo">Nuevo carrusel</h2>
+      <button type="button" class="icono cerrar" data-cerrar data-i="cerrar" aria-label="Cerrar"></button>
+    </div>
+    <p>Elige con qué empezar. Los textos son de ejemplo: se escribe encima. Lo que tenías se recupera con deshacer.</p>
+    <div class="modelos" id="listaModelos"></div>
+  </div>
+</div>
+
+<div class="hoja" id="hojaAjustes" role="dialog" aria-labelledby="tituloAjustes" hidden>
+  <div class="dentro">
+    <div class="cabecera">
+      <h2 id="tituloAjustes">Preferencias</h2>
+      <button type="button" class="icono cerrar" data-cerrar data-i="cerrar" aria-label="Cerrar"></button>
+    </div>
+
+    <h3>Aspecto de la aplicación</h3>
+    <div class="bloque">
+      <div class="ajuste"><h4>Tema</h4><div class="fila" id="pTema"></div></div>
+      <div class="ajuste"><h4>Color de los botones</h4><div class="fila" id="pAcento"></div></div>
+      <div class="ajuste"><h4>Tamaño de los botones y la letra</h4><div class="fila" id="pTamano"></div></div>
+      <div class="ajuste"><h4>Barra de herramientas</h4><div class="fila" id="pRotulos"></div></div>
+      <div class="ajuste"><h4>Textos de ayuda</h4><div class="fila" id="pAyudas"></div><p>Son las explicaciones que salen debajo de las opciones. Ocultas, se ven tocando la «i» que aparece junto a las pestañas.</p></div>
+      <div class="ajuste"><h4>Animaciones</h4><div class="fila" id="pAnim"></div></div>
+      <div class="ajuste" id="aVibrar"><h4>Vibración al tocar</h4><div class="fila" id="pVibrar"></div></div>
+    </div>
+
+    <h3>Funcionamiento</h3>
+    <div class="bloque">
+      <div class="ajuste"><h4>Al abrir el editor</h4><div class="fila" id="pAlAbrir"></div><p>«Empezar de cero» pone el modelo de partida si hace más de media hora del último cambio. Las fotos no se guardan nunca: al volver a abrir quedan los textos y los estilos, con los huecos de foto vacíos.</p></div>
+      <div class="ajuste"><h4>Modelo de partida</h4><div class="fila" id="pModelo"></div><p>El que se pone si eliges empezar siempre de cero, y el primero de la lista de «Nuevo».</p></div>
+      <div class="ajuste"><h4>Al añadir una página</h4><div class="fila" id="pPagina"></div><p>«Como la anterior» copia el estilo, el filtro y los ajustes de la última página, sin su texto ni su foto. Después de una portada siempre va una página de texto.</p></div>
+      <div class="ajuste"><h4>Filtro de las fotos</h4><div class="fila" id="pFiltro"></div><p>«El de cada estilo» pone el de su cuenta de referencia. Con uno fijo, todas las páginas nuevas y todos los cambios de estilo llevan ese, para que toda la cuenta tenga el mismo tono. En cada página se sigue pudiendo cambiar.</p></div>
+      <div class="ajuste"><h4>Guías de Instagram sobre la imagen</h4><div class="fila" id="pGuias"></div><p>Las zonas roja y azul que marcan lo que corta la cuadrícula del perfil y lo que tapa un reel. Nunca salen en la imagen guardada.</p></div>
+      <div class="ajuste"><h4>Calidad de la imagen</h4><div class="fila" id="pCalidad"></div><p>Instagram vuelve a comprimir lo que se sube. «Máxima» pesa casi el doble y apenas se nota.</p></div>
+      <div class="ajuste"><h4>Nombre de los archivos</h4><div class="fila"><input type="text" id="pNombre" autocomplete="off" maxlength="30" enterkeyhint="done" aria-label="Con qué empieza el nombre de cada imagen guardada"></div><p id="pNombreVer"></p></div>
+    </div>
+
+    <h3>Carrusel</h3>
+    <div class="bloque">
+      <div class="ajuste"><h4>Formato</h4><div class="fila" id="pFormato"></div></div>
+      <div class="ajuste"><h4>Firma</h4><div class="fila" id="pFirmaDonde"></div><div class="fila"><button type="button" id="pFirmaTexto" data-i="escribir">Cambiar el texto</button></div><p>Lo mismo que hay en las herramientas Formato y Firma. Vale para todas las páginas.</p></div>
+    </div>
+
+    <h3>Estilos que se enseñan</h3>
+    <div class="bloque">
+      <div class="ajuste"><div class="fila" id="pEstilos"></div><p>Toca un estilo para quitarlo de la galería o devolverlo. Las páginas que ya lo usan no cambian.</p></div>
+    </div>
+
+    <button type="button" class="ancho" id="pReset">Volver a las preferencias de fábrica</button>
+    <p class="pie"><span id="version"></span></p>
+  </div>
+</div>
+
+<div class="hoja" id="hoja" role="dialog" aria-labelledby="tituloHoja" hidden>
   <div class="dentro">
     <div class="cabecera">
       <h2 id="tituloHoja">Imagen creada</h2>
-      <button type="button" class="pequeno" id="volver">Volver al editor</button>
+      <button type="button" class="pequeno" id="volver" data-i="atras">Volver</button>
     </div>
     <p id="avisoHoja" hidden></p>
+    <div id="resultado"></div>
+    <button type="button" id="compartir" class="ancho" data-i="compartir" hidden>Compartir en Instagram</button>
     <button type="button" class="principal" id="todas" hidden>Guardar todas</button>
-    <button type="button" id="compartir" hidden>Compartir en Instagram</button>
     <a class="boton" id="abrirIg" href="instagram://camera" target="_blank" rel="noopener">Abrir Instagram</a>
     <p id="ayudaIg">Para publicarlas: guárdalas, abre Instagram, pulsa + y elige «Seleccionar varias». Son las últimas fotos de tu galería.</p>
-    <div id="resultado"></div>
     <p id="ayudaGuardar">Si el botón de guardar no aparece o falla, mantén pulsada la imagen y elige guardarla en Fotos.</p>
   </div>
 </div>
@@ -563,6 +697,52 @@ const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 
 const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS,
                   firmaIconoC: { instagram: 1, foto: 1, nada: 1 }, firmaColorC: { estilo: 1, ...COLORES } };
+/* ---------- Preferencias ---------- */
+// Cómo se ve y cómo se comporta el editor. Se guardan en este aparato, aparte del carrusel, y no entran en deshacer.
+const PREFS = {
+  tema: { oscuro: 'Oscuro', negro: 'Negro puro', claro: 'Claro', auto: 'Como el móvil' },
+  acento: { dorado: 'Dorado', blanco: 'Blanco', azul: 'Azul', verde: 'Verde', naranja: 'Naranja', rosa: 'Rosa', morado: 'Morado' },
+  tamano: { compacta: 'Compacto', normal: 'Normal', grande: 'Grande' },
+  rotulos: { si: 'Iconos con nombre', no: 'Solo iconos' },
+  ayudas: { si: 'A la vista', no: 'Ocultos' },
+  animaciones: { si: 'Con animaciones', no: 'Sin animaciones' },
+  vibrar: { no: 'No', si: 'Sí' },
+  alAbrir: { seguir: 'Seguir donde lo dejé', nuevo: 'Empezar de cero' },
+  paginaNueva: { igual: 'Como la anterior', interior: 'Página de texto' },
+  guias: { si: 'A la vista', no: 'Ocultas' },
+  calidad: { ligera: 'Ligera', alta: 'Alta', maxima: 'Máxima' },
+};
+const CALIDAD = { ligera: .86, alta: .93, maxima: .98 };
+const ACENTOS = { dorado: '#ffd21f', blanco: '#f5f4f0', azul: '#5aa2ff', verde: '#3fdc8a', naranja: '#ff9440', rosa: '#ff6b9d', morado: '#ab90ff' };
+// modelo: con cuál se empieza de cero. filtro: 'estilo' (el de cada estilo) o uno fijo para todas las páginas. ocultos: estilos que no salen en la galería.
+const PREF_BASE = { tema: 'oscuro', acento: 'dorado', tamano: 'normal', rotulos: 'si', ayudas: 'no', animaciones: 'si', vibrar: 'no', alAbrir: 'seguir', paginaNueva: 'igual', guias: 'si', calidad: 'alta', modelo: 'Foto y texto', filtro: 'estilo', nombre: 'alxchq', ocultos: '' };
+const prefs = { ...PREF_BASE };
+const nombreLimpio = v => String(v).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30);
+function ponerPrefs(g) {
+  if (!g || typeof g !== 'object') return;
+  for (const k of Object.keys(PREF_BASE)) if (typeof g[k] === 'string') prefs[k] = g[k];
+  for (const k of Object.keys(PREFS)) if (!PREFS[k][prefs[k]]) prefs[k] = PREF_BASE[k];
+  if (!MODELOS[prefs.modelo]) prefs.modelo = PREF_BASE.modelo;
+  if (prefs.filtro !== 'estilo' && !FILTROS[prefs.filtro]) prefs.filtro = 'estilo';
+  prefs.nombre = nombreLimpio(prefs.nombre) || PREF_BASE.nombre;
+}
+let hayPrefs = false, verAyuda = false;
+try { const g = JSON.parse(localStorage.getItem('editor-preferencias') || 'null'); hayPrefs = !!g; ponerPrefs(g); } catch (e) {}
+const movilClaro = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+function aplicarPrefs() {
+  const d = document.documentElement.dataset;
+  d.tema = prefs.tema === 'auto' ? (movilClaro && movilClaro.matches ? 'claro' : 'oscuro') : prefs.tema;
+  d.acento = prefs.acento; d.tam = prefs.tamano; d.rotulos = prefs.rotulos; d.anim = prefs.animaciones; d.ayudas = prefs.ayudas === 'si' || verAyuda ? 'si' : 'no';
+  const fondo = getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta && fondo) meta.setAttribute('content', fondo);
+  try { localStorage.setItem('editor-preferencias', JSON.stringify(prefs)); } catch (e) {}
+}
+if (movilClaro && movilClaro.addEventListener) movilClaro.addEventListener('change', aplicarPrefs);
+aplicarPrefs();
+// Filtro fijo elegido en Preferencias ('' si cada estilo lleva el suyo).
+const filtroFijo = () => prefs.filtro !== 'estilo' && FILTROS[prefs.filtro] ? prefs.filtro : '';
+const filtroDe = look => filtroFijo() || LOOKS[look].filtro;
+
 let sombraW = null; // lienzo auxiliar para la sombra de winthletic
 let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
 F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
@@ -617,6 +797,7 @@ function sanear() {
     if (!FILTROS[p.filtro]) p.filtro = 'ninguno';
     if (!LINEAS[p.lineas]) p.lineas = 'cuenta';
     if (!SITIOS[p.sitio]) p.sitio = 'auto';
+    if (p.tam && !TAMANOS[p.tam]) delete p.tam;
     for (const [k, v, d] of [['vLetra', V_LETRA, 'helv'], ['vLetra2', V_LETRA2, 'helv'], ['vTam', V_TAM, 'p'], ['vMay', V_MAY, 'no']]) if (!v[p[k]]) p[k] = d;
     if (!LETRAS_SI[p.letraSI]) p.letraSI = 'normal';
     if (!SI_GROSOR[p.siGrosor]) p.siGrosor = 'cuenta';
@@ -631,7 +812,7 @@ function sanear() {
     if (p.fondo !== 'negro') p.fondo = 'blanco';
     for (const c of CAMPOS) if (typeof p[c] !== 'string') p[c] = '';
   }
-  if (!paginas.length) paginas = MODELOS['Foto y texto'].paginas.map(nueva);
+  if (!paginas.length) empezarCon(prefs.modelo);
   actual = Math.min(Math.max(0, actual | 0), paginas.length - 1);
 }
 // «cambio» es la hora del último cambio: al abrir se usa la copia más reciente, para que no vuelvan páginas ya borradas.
@@ -964,7 +1145,7 @@ function pintarFotos(p, rects, paraGuardar, vacio) {
 }
 
 function portada(p, W, H, paraGuardar) {
-  const filas = PLANTILLAS[p.plantilla], ancho = W - 2 * MARGEN, k = TAMANOS[aspecto.tam], kf = TAMANOS[aspecto.firmaTam];
+  const filas = PLANTILLAS[p.plantilla], ancho = W - 2 * MARGEN, k = TAMANOS[p.tam] || TAMANOS[aspecto.tam], kf = TAMANOS[aspecto.firmaTam];
   const firma = textoFirma(), enFranja = firma && aspecto.firmaDonde === 'franja', enEsquina = firma && aspecto.firmaDonde === 'esquina';
   const b1 = encajar(p.t1, 104 * k, 64 * k, 2, ancho, fuenteTitular);
   const b2 = encajar(p.t2, 60 * k, 42 * k, 3, ancho, fuenteTitular);
@@ -1249,7 +1430,7 @@ function encajarPegadas(filas, fuente, W, centro) {
   }
 }
 function cartel(p, W, H, paraGuardar) {
-  const look = LOOKS[p.look] ? p.look : 'dostonos', k = TAMANOS[aspecto.tam], u = W / 1080, r = { x: 0, y: 0, w: W, h: H };
+  const look = LOOKS[p.look] ? p.look : 'dostonos', k = TAMANOS[p.tam] || TAMANOS[aspecto.tam], u = W / 1080, r = { x: 0, y: 0, w: W, h: H };
   const paginaTexto = look === 'reportaje' && !!p.cuerpo.trim();
   if (look === 'economica') return economica(p, W, H, paraGuardar, k, u);
   ctx.fillStyle = '#0d0d0e'; ctx.fillRect(0, 0, W, H);
@@ -1601,17 +1782,30 @@ function economica(p, W, H, paraGuardar, k, u) {
 function dibujar(modo = 'vista', p = pag()) {
   const [W, H] = FORMATOS[aspecto.formato];
   if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; }
-  if (modo === 'vista') { avisoFormato(); $('app').style.setProperty('--prop', (W / H).toFixed(4)); }
+  if (modo === 'vista') { avisoFormato(); document.documentElement.style.setProperty('--prop', (W / H).toFixed(4)); }
   ctx.shadowColor = 'transparent'; zt = [];
   const rects = (p.estilo === 'portada' ? portada : p.estilo === 'cartel' ? cartel : interior)(p, W, H, modo === 'guardar');
   if (modo === 'vista') {
     celdas = rects; zonasTexto = zt;
+    // Sale mientras la página no tiene foto, o con la herramienta Texto abierta: una página solo de foto no la lleva encima.
+    if (!CAMPOS.some(c => (p[c] || '').trim()) && (!p.fotos.some(Boolean) || herramienta === 'texto')) pistaTexto(p, W, H);
     if (contexto === 'foto' && rects[elegida]) {
       const r = rects[elegida];
       ctx.strokeStyle = COLORES.Dorado[0]; ctx.lineWidth = 8; ctx.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
     }
-    guiaCuadricula(W, H);
+    if (prefs.guias === 'si') guiaCuadricula(W, H);
   }
+}
+// Página sin nada escrito: una pista sobre la imagen que abre la casilla al tocarla. Solo en la vista previa.
+function pistaTexto(p, W, H) {
+  const t = 'Toca aquí para escribir', y = H * (p.estilo === 'interior' ? .72 : .3), al = 96;
+  ctx.save(); ctx.font = `600 40px ${TEXTO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const an = ctx.measureText(t).width + 90, x = (W - an) / 2;
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; redondeado(x, y - al / 2, an, al, al / 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillText(t, W / 2, y + 2);
+  ctx.restore();
+  zonasTexto.push({ x, y: y - al / 2, w: an, h: al, campo: p.estilo === 'interior' ? 'cuerpo' : 't1' });
 }
 // La cuadrícula del perfil enseña 3:4 y corta los lados de lo que sea más ancho (medido el 26/12/2026).
 // Solo se pinta en la vista previa: ni en las miniaturas ni en la imagen guardada.
@@ -1650,7 +1844,7 @@ function guiaReel(W, H) {
 }
 function avisoFormato() {
   const [W, H] = FORMATOS[aspecto.formato], c = Math.round(recorteLado(W, H)), a = Math.round(recorteAlto(W, H));
-  $('avisoFormato').textContent = a
+  $('avisoFormato').textContent = prefs.guias === 'no' && (a || c) ? `${W}×${H}. Las guías de lo que Instagram corta o tapa están ocultas: se enseñan en Preferencias.` : a
     ? `${W}×${H}, para subirla como reel. Rojo: lo que no se ve en la cuadrícula del perfil (${a} px arriba y abajo). Azul: lo que Instagram tapa o corta al abrir el reel en el móvil (cabecera, nombre, pie, botones y bordes; medido en el móvil de Alex). Nada de esto sale en la imagen guardada.`
     : c
     ? `${W}×${H}. En la cuadrícula del perfil se cortan ${c} px por cada lado: es la zona roja de la vista previa. No sale en la imagen guardada.`
@@ -1666,7 +1860,14 @@ const ICONOS = {
   mas: '<path d="M12 5v14M5 12h14"/>',
   deshacer: '<path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/>',
   rehacer: '<path d="M16 5l5 5-5 5M21 10H10a6 6 0 0 0 0 12h3"/>',
-  fotos: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h8"/>',
+  fotos: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.5-4 3.5 3 3-2.5 4 3.5"/>',
+  estilo: '<path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
+  filtro: '<circle cx="12" cy="8.5" r="5"/><circle cx="8" cy="15" r="5"/><circle cx="16" cy="15" r="5"/>',
+  ajustes: '<path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="17" cy="17" r="2.4"/>',
+  cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/>',
+  compartir: '<path d="M12 15V4M8 7.5l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  pegar: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1M9.5 11h5M9.5 15h5"/>',
   texto: '<path d="M5 6h14M12 6v13M9 19h6"/>',
   tipo: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9h14M9 13h6M9 17h6"/>',
   formato: '<rect x="8" y="6" width="8" height="12" rx="1"/><path d="M4 8V5a1 1 0 0 1 1-1h3M20 16v3a1 1 0 0 1-1 1h-3"/>',
@@ -1728,20 +1929,23 @@ function pasarTexto(p, de, a) {
     if (p[desde].trim() && !EJEMPLOS.has(p[desde])) p[hacia] = p[desde];
   if (a === 'cartel') p.cuerpo = '';
 }
-opciones('estilo', () => pag().estilo, v => {
-  const p = pag(), de = p.estilo; if (de === v) return;
-  p.estilo = v; pasarTexto(p, de, v);
-  // El cartel lleva una sola foto: se queda la primera que hubiera. Al entrar se pone el filtro de su estilo y se enseñan los estilos.
-  if (v === 'cartel') { p.plantilla = '1'; p.fotos = [p.fotos.find(Boolean)].filter(Boolean); p.filtro = LOOKS[p.look].filtro; elegida = 0; ficha = 'Estilo'; }
-}, [['portada', 'Portada con fotos'], ['interior', 'Interior con texto (madr7dismo)'], ['cartel', 'Foto con texto encima (6 cuentas)']]);
-const ponerLook = v => {
-  const p = pag();
+const ponerLook = (v, p = pag()) => {
   // Al salir de sportsillustratedfc, la segunda línea vuelve a su casilla si no se ha tocado.
   if (p.t2Antes && LOOKS[v].t2) for (const cola of [' / ' + p.t2Antes, ' / *' + p.t2Antes + '*']) if (p.t1.endsWith(cola)) { p.t2 = p.t2Antes; p.t1 = p.t1.slice(0, -cola.length); break; }
   if (!conPalabras(v)) p.t2Antes = '';
   if (p.look !== v) p.siMov = [];
-  p.look = v; p.filtro = LOOKS[v].filtro;
+  p.look = v; p.filtro = filtroDe(v);
 };
+// Pone un estilo de la galería en una página: 'portada', 'interior' o uno de los de «foto con texto encima».
+// El cartel lleva una sola foto: se queda la primera que hubiera, y entra con el filtro de su estilo.
+function ponerEstilo(p, clave) {
+  const de = p.estilo, a = LOOKS[clave] ? 'cartel' : clave;
+  if (de !== a) {
+    p.estilo = a; pasarTexto(p, de, a);
+    if (a === 'cartel') { p.plantilla = '1'; p.fotos = [p.fotos.find(Boolean)].filter(Boolean); p.filtro = filtroDe(p.look); }
+  }
+  if (a === 'cartel' && p.look !== clave) ponerLook(clave, p);
+}
 // En sportsillustratedfc hay una sola frase y las líneas se eligen en «Palabras»: lo que hubiera en la segunda casilla se une con un corte.
 function unirLineas(p) {
   if (p.estilo !== 'cartel' || !conPalabras(p.look) || !p.t2.trim()) return;
@@ -1750,12 +1954,54 @@ function unirLineas(p) {
   if (p.cuerpo.trim()) return;
   p.t2Antes = p.t1.trim() ? p.t2.trim() : ''; p.t1 = [p.t1.trim(), p.t2.trim()].filter(Boolean).join(' / '); p.t2 = '';
 }
-for (const sufijo of ['', '2']) {
-  opciones(sufijo ? 'cuentaB' : 'cuentaA', () => LOOKS[pag().look].cuenta, v => { if (LOOKS[pag().look].cuenta !== v) ponerLook(Object.keys(LOOKS).find(c => LOOKS[c].cuenta === v)); }, iguales(CUENTAS));
-  opciones('look' + sufijo, () => pag().look, ponerLook, Object.entries(LOOKS).map(([c, l]) => [c, l.n + ' · ' + l.que]));
-  // De los estilos solo se enseñan los de la cuenta elegida.
-  grupos.push(() => $('look' + sufijo).querySelectorAll('button').forEach(b => { b.hidden = LOOKS[b.dataset.valor].cuenta !== LOOKS[pag().look].cuenta; }));
+// Nombres propios de cada estilo (propuesta del 27/12/2026). Debajo sigue saliendo la cuenta de la que viene, con su número.
+const NOMBRE_LOOK = { dostonos: 'Tonos', fn3: 'Fina redonda', fn4: 'Geométrica', fn2: 'Ancha', fn5: 'Remates finos', minimo: 'Mínimo', si4: 'Rótulo', si2: 'Fina y gruesa', reportaje: 'Reportaje', revista: 'Revista', economica: 'Dos colores' };
+const ESTILOS = [
+  { clave: 'portada', nombre: 'Portada', de: 'fotos y titular', ayuda: 'Una o varias fotos con una franja negra y el titular en color. Cuántas fotos y cómo se reparten se elige en Foto.' },
+  { clave: 'interior', nombre: 'Texto', de: 'madr7dismo', ayuda: 'Página blanca o negra con texto, una frase resaltada y, si quieres, fotos arriba.' },
+  ...Object.entries(LOOKS).map(([clave, l]) => ({ clave, nombre: NOMBRE_LOOK[clave] || l.que, de: l.nombre, ayuda: l.ayuda })) ];
+const claveEstilo = p => p.estilo === 'cartel' ? p.look : p.estilo;
+const ocultos = () => prefs.ocultos.split(',').filter(Boolean);
+// La galería: una tarjeta por estilo, con la página de ahora dibujada en ese estilo. Las miniaturas se pintan de una en una
+// para no frenar el móvil, y solo se repiten cuando cambian el texto, la foto o los ajustes.
+let galeriaDe = '', galeriaHuella = '', relojGaleria = 0;
+function verGaleria() {
+  const p = pag(), yo = claveEstilo(p), fuera = ocultos(), lista = ESTILOS.filter(e => e.clave === yo || !fuera.includes(e.clave)), caja = $('galeria');
+  const clave = lista.map(e => e.clave).join();
+  if (clave !== galeriaDe) {
+    galeriaDe = clave; galeriaHuella = ''; caja.textContent = '';
+    for (const e of lista) {
+      const b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'), d = document.createElement('small');
+      b.type = 'button'; b.className = 'tarjeta'; b.dataset.valor = e.clave; n.textContent = e.nombre; d.textContent = e.de; c.width = c.height = 4; b.append(c, n, d);
+      b.setAttribute('aria-label', `Estilo ${e.nombre}, ${e.de}`);
+      b.addEventListener('click', () => { ponerEstilo(pag(), e.clave); elegida = 0; refrescar(); });
+      caja.appendChild(b);
+    }
+  }
+  caja.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.valor === yo));
+  const e = ESTILOS.find(x => x.clave === yo);
+  // Aquí, solo la primera frase de la explicación; entera sale en Texto, junto a las casillas.
+  $('ayudaLook2').textContent = `${e.nombre} (${e.de}). ${(e.ayuda.match(/^.*?[.!?»](?=\s|$)/) || [e.ayuda])[0]}` + (p.estilo === 'cartel' ? ' Cada estilo trae su filtro de foto; se cambia en Filtros.' : '');
+  if (herramienta !== 'estilo' || contexto !== 'pagina') return;
+  const h = JSON.stringify([aspecto.formato, aspecto.firma, aspecto.firmaDonde, { ...p, estilo: 0, look: 0, filtro: 0, t2Antes: 0, fotos: p.fotos.map(f => f && [f.id, f.zoom, f.px, f.py, !!f.entera]) }]);
+  if (h === galeriaHuella) return;
+  galeriaHuella = h; clearTimeout(relojGaleria); relojGaleria = setTimeout(() => pintarGaleria(h, 0), 150);
 }
+function pintarGaleria(h, i) {
+  const b = $('galeria').children[i];
+  if (!b || h !== galeriaHuella) return;
+  if (herramienta !== 'estilo') { galeriaHuella = ''; return; }
+  // Mientras hay un dedo en la imagen (arrastrando o pellizcando) no se pinta nada más.
+  if (dedos.size) { relojGaleria = setTimeout(() => pintarGaleria(h, i), 300); return; }
+  const p = pag(), copia = { ...p, fotos: [...p.fotos] }, [W, H] = FORMATOS[aspecto.formato], c = b.querySelector('canvas');
+  // Sin nada escrito, la miniatura lleva un texto de muestra para que se vea la letra.
+  if (!CAMPOS.some(k => copia[k].trim())) Object.assign(copia, copia.estilo === 'interior' ? { cuerpo: 'Aquí va tu texto.', pastilla: 'Frase resaltada' } : { t1: 'Tu titular', t2: 'Segunda línea' });
+  ponerEstilo(copia, b.dataset.valor); unirLineas(copia);
+  c.width = 168; c.height = Math.round(168 * H / W);
+  dibujar('mini', copia); c.getContext('2d').drawImage(lienzo, 0, 0, c.width, c.height); dibujar('vista');
+  relojGaleria = setTimeout(() => pintarGaleria(h, i + 1), 20);
+}
+grupos.push(verGaleria);
 opciones('sitio', ...dePagina('sitio'), Object.entries(SITIOS));
 opciones('jSitio', () => pag().jSitio, v => { const p = pag(); if (p.jSitio !== v) { p.jSitio = v; p.jTam = v === 'abajo' ? 'mediano' : 'grande'; } }, Object.entries(J_SITIO));
 opciones('jTam', ...dePagina('jTam'), Object.entries(J_TAM));
@@ -1794,6 +2040,8 @@ grupos.push(() => {
   $('siGruesaT').textContent = p.look === 'economica' ? 'En color: toca las palabras' : 'Gruesas: toca las palabras';
   $('ePalabras').hidden = p.look !== 'economica' || !lista.length;
   $('siVacia').hidden = lista.length > 0; $('siVolver').disabled = !(p.siMov || []).some(Boolean);
+  // La escalera solo se nota con dos líneas o más.
+  $('siEsc').querySelectorAll('button').forEach(b => { b.disabled = lineas.length < 2; });
 });
 // footballasabusiness
 opciones('eColor', ...dePagina('eColor'), Object.entries(E_COLORES).map(([c, v]) => [c, v[0]]), (b, valor, nombre) => {
@@ -1844,7 +2092,7 @@ opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro'
 opciones('interior', ...deAspecto('interior'), [['bloque', 'Bloque negro'], ['clasico', 'Clásico amarillo']]);
 opciones('plantilla', ...dePagina('plantilla'), iguales(Object.keys(PLANTILLAS)), pintarPlantilla);
 opciones('letra', ...deAspecto('letra'), iguales(Object.keys(LETRAS)), pintarLetra);
-opciones('tam', ...deAspecto('tam'), iguales(Object.keys(TAMANOS)));
+opciones('tam', () => pag().tam || aspecto.tam, v => { for (const q of paginas) if (!q.tam) q.tam = aspecto.tam; pag().tam = v; }, iguales(Object.keys(TAMANOS)));
 opciones('color1', ...deAspecto('color1'), iguales(Object.keys(COLORES)), pintarColor);
 opciones('color2', ...deAspecto('color2'), iguales(['Blanco', 'Dorado', 'Naranja']), pintarColor);
 opciones('hueco', ...deAspecto('hueco'), iguales(['Pegadas', 'Separadas']));
@@ -1871,6 +2119,40 @@ grupos.push(() => {
 });
 opciones('firmaTam', ...deAspecto('firmaTam'), iguales(Object.keys(TAMANOS)));
 
+// Casillas de la herramienta Texto: cada una enseña lo que hay escrito.
+document.querySelectorAll('#panel button[data-campo]').forEach(b => { b.parentElement.classList.add('campos'); b.appendChild(document.createElement('small')); });
+grupos.push(() => document.querySelectorAll('#panel button[data-campo]').forEach(b => {
+  const v = (b.dataset.campo === 'firma' ? aspecto.firma : pag()[b.dataset.campo] || '').trim(), s = b.lastChild;
+  s.textContent = v ? v.replace(/\s*\n\s*/g, ' · ') : 'Toca para escribir'; s.classList.toggle('vacio', !v);
+}));
+
+// Preferencias
+const dePref = k => [() => prefs[k], v => { prefs[k] = v; if (k === 'ayudas') verAyuda = false; aplicarPrefs(); }];
+for (const [id, k] of [['pTema', 'tema'], ['pTamano', 'tamano'], ['pRotulos', 'rotulos'], ['pAyudas', 'ayudas'], ['pAnim', 'animaciones'], ['pVibrar', 'vibrar'], ['pAlAbrir', 'alAbrir'], ['pPagina', 'paginaNueva'], ['pGuias', 'guias'], ['pCalidad', 'calidad']])
+  opciones(id, ...dePref(k), Object.entries(PREFS[k]));
+opciones('pAcento', ...dePref('acento'), Object.entries(PREFS.acento), (b, valor, nombre) => { const i = document.createElement('i'); i.className = 'punto'; i.style.background = ACENTOS[valor]; b.append(i, nombre); });
+opciones('pModelo', ...dePref('modelo'), iguales(Object.keys(MODELOS)));
+opciones('pFiltro', ...dePref('filtro'), [['estilo', 'El de cada estilo'], ...Object.entries(FILTROS).map(([c, f]) => [c, f.nombre])]);
+opciones('pFormato', ...deAspecto('formato'), [['3:4', 'Vertical 3:4'], ['4:5', 'Vertical 4:5'], ['1:1', 'Cuadrado'], ['9:16', 'Reel 9:16']]);
+opciones('pFirmaDonde', ...deAspecto('firmaDonde'), [['franja', 'En su sitio'], ['esquina', 'En una esquina'], ['no', 'Sin firma']]);
+for (const e of ESTILOS) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.valor = e.clave; b.textContent = e.nombre + ' · ' + e.de;
+  b.addEventListener('click', () => { const o = ocultos(); prefs.ocultos = (o.includes(e.clave) ? o.filter(x => x !== e.clave) : [...o, e.clave]).join(); aplicarPrefs(); refrescar(); });
+  $('pEstilos').appendChild(b);
+}
+grupos.push(() => { const o = ocultos(); $('pEstilos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !o.includes(b.dataset.valor))); });
+const verNombre = () => { $('pNombreVer').textContent = `Cada imagen se guarda como ${prefs.nombre}-fecha-hora-página.jpg. Solo letras sin tilde, números y guiones.`; };
+$('pNombre').addEventListener('input', e => { prefs.nombre = nombreLimpio(e.target.value) || PREF_BASE.nombre; aplicarPrefs(); verNombre(); });
+$('pNombre').addEventListener('blur', e => { e.target.value = prefs.nombre; });
+$('pNombre').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+grupos.push(() => { if (document.activeElement !== $('pNombre')) $('pNombre').value = prefs.nombre; verNombre(); });
+$('aVibrar').hidden = !navigator.vibrate;
+$('pReset').addEventListener('click', () => { Object.assign(prefs, PREF_BASE); verAyuda = false; aplicarPrefs(); refrescar(); });
+$('pFirmaTexto').addEventListener('click', () => { cerrarHoja(); setTimeout(() => editar('firma'), 80); });
+$('ajustes').addEventListener('click', () => abrirHoja('hojaAjustes'));
+// Vibración corta al tocar un botón, si se ha pedido y el móvil la tiene (los iPhone no).
+document.addEventListener('click', e => { if (prefs.vibrar === 'si' && navigator.vibrate && e.target.closest && e.target.closest('button')) try { navigator.vibrate(8); } catch (err) {} }, true);
+
 // Tira de miniaturas, en horizontal bajo la imagen: se reconstruye solo si cambia el número de páginas; si no, se repintan.
 let relojMinis = 0;
 function tiraPaginas() {
@@ -1890,7 +2172,13 @@ function tiraPaginas() {
     });
     const mas = document.createElement('button');
     mas.type = 'button'; mas.className = 'mas'; mas.textContent = '+'; mas.setAttribute('aria-label', 'Añadir una página');
-    mas.addEventListener('click', () => { paginas.push(nueva({ fondo: paginas[paginas.length - 1].fondo })); actual = paginas.length - 1; elegida = 0; contexto = 'pagina'; refrescar(true); });
+    // Página nueva: como la última (su estilo y sus ajustes, sin texto ni foto) o una página de texto, según Preferencias. Tras una portada va siempre una de texto.
+    mas.addEventListener('click', () => {
+      const u = paginas[paginas.length - 1], { fotos, siMov, t2Antes, ...resto } = u;
+      for (const c of CAMPOS) resto[c] = '';
+      paginas.push(prefs.paginaNueva === 'igual' && u.estilo !== 'portada' ? nueva(resto) : nueva({ fondo: u.fondo, filtro: filtroFijo() || 'ninguno' }));
+      actual = paginas.length - 1; elegida = 0; contexto = 'pagina'; refrescar(true);
+    });
     tira.appendChild(mas);
   }
   [...tira.children].forEach((b, i) => {
@@ -1938,7 +2226,10 @@ $('atrasHist').addEventListener('click', () => volverA(historial.pop(), rehechos
 $('adelanteHist').addEventListener('click', () => volverA(rehechos.pop(), historial));
 
 /* ---------- Herramientas ---------- */
-const HERRAMIENTAS = [['fotos', 'Fotos'], ['texto', 'Texto'], ['tipo', 'Tipo'], ['formato', 'Formato'], ['firma', 'Firma'], ['pagina', 'Página']];
+const HERRAMIENTAS = [['estilo', 'Estilo'], ['fotos', 'Foto'], ['texto', 'Texto'], ['filtro', 'Filtros'], ['firma', 'Firma'], ['formato', 'Formato'], ['pagina', 'Página']];
+// Los grupos de opciones de las fotos se reparten en dos herramientas: en Foto, las fotos y su reparto; en Filtros, todo lo que cambia cómo se ven.
+const DE_FOTO = ['Distribución', 'Foto', 'Separación'];
+const herramientaDe = g => g.dataset.h !== 'fotos' ? g.dataset.h : DE_FOTO.includes(g.dataset.t) ? 'fotos' : 'filtro';
 for (const [h, nombre] of HERRAMIENTAS) {
   const b = document.createElement('button');
   b.type = 'button'; b.dataset.h = h; b.dataset.i = h; b.innerHTML = icono(h) + '<span></span>'; b.lastChild.textContent = nombre;
@@ -1947,23 +2238,31 @@ for (const [h, nombre] of HERRAMIENTAS) {
 }
 // Abre una herramienta; si ya estaba abierta, la cierra (salvo que se pida dejarla abierta).
 function abrir(h, fija) { herramienta = herramienta === h && !fija ? '' : h; refrescar(); }
-$('nuevo').addEventListener('click', () => { contexto = 'pagina'; abrir('nuevo'); });
 $('atras').addEventListener('click', () => { contexto = 'pagina'; herramienta = ''; refrescar(); });
 $('verZoom').addEventListener('click', () => abrir('zoom'));
+$('fotoFiltro').addEventListener('click', () => { contexto = 'pagina'; abrir('filtro', true); });
 // De la herramienta abierta se enseña un grupo de opciones cada vez; si tiene varios, salen pestañas para pasar de uno a otro.
 function verPanel() {
   const estilo = pag().estilo, todos = [...document.querySelectorAll('#panel .grupo')];
   // Con párrafo, la página 3 de sportsillustratedfc es una página de texto: la frase pasa a ser el pie y no se coloca ni se engorda.
   const deTexto = estilo === 'cartel' && pag().look === 'reportaje' && !!pag().cuerpo.trim();
-  const vis = todos.filter(g => g.dataset.h === herramienta && !(deTexto && g.dataset.h === 'texto' && ['Líneas', 'Grosor', 'Altura'].includes(g.dataset.t)) && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gLineas' && pag().filtro !== 'noche'));
+  const vis = todos.filter(g => herramientaDe(g) === herramienta && !(deTexto && g.dataset.h === 'texto' && ['Líneas', 'Grosor', 'Altura'].includes(g.dataset.t)) && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gLineas' && pag().filtro !== 'noche'));
   if (!vis.some(g => g.dataset.t === ficha)) ficha = vis[0] ? vis[0].dataset.t : '';
   todos.forEach(g => { g.hidden = !(vis.includes(g) && g.dataset.t === ficha); });
   const caja = $('fichas'), donde = caja.scrollLeft;
-  caja.textContent = ''; caja.hidden = vis.length < 2;
+  // Con las ayudas ocultas, una «i» junto a las pestañas enseña la explicación de lo que hay abierto.
+  const conAyuda = prefs.ayudas === 'no' && vis.some(g => g.dataset.t === ficha && [...g.children].some(x => x.tagName === 'P' && !x.classList.contains('rotulo') && !x.classList.contains('fijo') && x.getAttribute('role') !== 'status' && x.textContent.trim()));
+  caja.textContent = ''; caja.hidden = vis.length < 2 && !conAyuda; caja.classList.toggle('sola', vis.length < 2);
   if (vis.length > 1) for (const g of vis) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = g.dataset.t; b.setAttribute('aria-pressed', g.dataset.t === ficha);
     b.addEventListener('click', () => { ficha = g.dataset.t; refrescar(); });
+    caja.appendChild(b);
+  }
+  if (conAyuda) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'info'; b.innerHTML = icono('info'); b.setAttribute('aria-label', 'Ver u ocultar la explicación'); b.setAttribute('aria-pressed', verAyuda);
+    b.addEventListener('click', () => { verAyuda = !verAyuda; aplicarPrefs(); refrescar(); });
     caja.appendChild(b);
   }
   caja.scrollLeft = donde;
@@ -1978,7 +2277,7 @@ function refrescar(cambioDePagina) {
   const f = p.fotos[elegida];
   if (contexto === 'foto' && !f) contexto = 'pagina';
   if (contexto !== 'foto' && herramienta === 'zoom') herramienta = '';
-  if (contexto !== 'pagina' || herramienta !== 'fotos' || ficha !== 'Líneas' || p.filtro !== 'noche') pincel = '';
+  if (contexto !== 'pagina' || herramienta !== 'filtro' || ficha !== 'Líneas' || p.filtro !== 'noche') pincel = '';
   if (p.filtro === 'noche' && p.lineas !== 'no') for (const o of p.fotos) if (o) separar(o);
   for (const c of CAMPOS) if (document.activeElement !== $(c)) $(c).value = p[c];
   if (document.activeElement !== $('firma')) $('firma').value = aspecto.firma;
@@ -2000,7 +2299,7 @@ function refrescar(cambioDePagina) {
   if (p.estilo === 'cartel') {
     const l = LOOKS[p.look];
     etiqueta('botonT1', l.c1); etiqueta('botonT2', l.c2); $('botonCuerpo').hidden = !l.cuerpo; if (l.cuerpo) etiqueta('botonCuerpo', l.c3 || 'Párrafo');
-    $('ayudaLook').textContent = l.nombre + ': ' + l.ayuda; $('ayudaLook2').textContent = l.nombre + ': ' + l.ayuda; $('botonT2').hidden = !l.t2;
+    $('ayudaLook').textContent = `${NOMBRE_LOOK[p.look]} (${l.nombre}). ${l.ayuda}`; $('botonT2').hidden = !l.t2;
   }
   $('quitarAvatar').hidden = !aspecto.avatar;
   $('ponerAvatar').textContent = aspecto.avatar ? 'Cambiar tu foto de perfil' : 'Elegir tu foto de perfil';
@@ -2015,12 +2314,28 @@ const ESCRIBIBLES = [...CAMPOS, 'firma'];
 const NOMBRES = { t1: 'Titular', t2: 'Segunda línea', cuerpo: 'Texto (deja una línea en blanco entre párrafos)', pastilla: 'Frase resaltada', rotulo: 'Rótulo de abajo a la derecha', firma: 'Firma' };
 const esTexto = el => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text'));
 let relojEscribir = 0;
+// Las casillas que tiene la página, según su estilo, con el nombre que llevan en él.
+function camposDe(p) {
+  if (p.estilo === 'portada') return [['t1', 'Titular'], ['t2', 'Segunda línea']];
+  if (p.estilo === 'interior') return [['cuerpo', 'Texto'], ['pastilla', 'Frase resaltada']];
+  const l = LOOKS[p.look];
+  return [['t1', l.c1], ...(l.t2 ? [['t2', l.c2]] : []), ...(l.cuerpo ? [['cuerpo', l.c3 || 'Párrafo']] : [])];
+}
 function editar(campo) {
   campoActivo = campo; clearTimeout(relojEscribir);
   if (['t1', 't2', 'cuerpo'].includes(campo)) lineaW = ['t1', 't2', 'cuerpo'].indexOf(campo);
   for (const c of ESCRIBIBLES) $(c).hidden = c !== campo;
   const delLook = pag().estilo === 'cartel' && LOOKS[pag().look][campo];
   $('queEscribo').textContent = delLook || NOMBRES[campo]; $('queEscribo').htmlFor = campo;
+  // Con varias casillas en la página, unas pestañas encima dejan pasar de una a otra sin cerrar el teclado.
+  const saltos = $('saltos'), lista = camposDe(pag());
+  saltos.textContent = ''; saltos.hidden = lista.length < 2 || !lista.some(([c]) => c === campo); $('queEscribo').hidden = !saltos.hidden;
+  if (!saltos.hidden) for (const [c, nombre] of lista) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = nombre; b.setAttribute('aria-pressed', c === campo);
+    b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { if (c !== campoActivo) editar(c); });
+    saltos.appendChild(b);
+  }
   $('escribir').hidden = false; document.body.classList.add('escribiendo');
   const el = $(campo);
   el.focus({ preventScroll: true });
@@ -2065,12 +2380,32 @@ $('pagAntes').addEventListener('click', () => moverPagina(-1));
 $('pagDespues').addEventListener('click', () => moverPagina(1));
 
 /* ---------- Empezar con un modelo ---------- */
+function empezarCon(nombre) {
+  paginas = MODELOS[nombre].paginas.map(nueva);
+  if (filtroFijo()) for (const p of paginas) p.filtro = filtroFijo();
+  actual = 0; elegida = 0; contexto = 'pagina'; herramienta = '';
+}
 for (const [nombre, m] of Object.entries(MODELOS)) {
-  const b = document.createElement('button'), nota = document.createElement('small');
-  b.type = 'button'; b.className = 'modelo'; nota.textContent = m.nota; b.append(nombre, nota);
-  b.addEventListener('click', () => { paginas = m.paginas.map(nueva); actual = 0; elegida = 0; contexto = 'pagina'; herramienta = ''; refrescar(true); });
+  const b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'), nota = document.createElement('small'), cuantas = document.createElement('i');
+  b.type = 'button'; b.className = 'modelo'; b.dataset.valor = nombre; c.width = c.height = 4;
+  n.textContent = nombre; nota.textContent = m.nota; cuantas.textContent = m.paginas.length > 1 ? m.paginas.length + ' páginas' : '1 página';
+  b.append(c, n, nota, cuantas);
+  b.addEventListener('click', () => { empezarCon(nombre); cerrarHoja(); refrescar(true); });
   $('listaModelos').appendChild(b);
 }
+// Al abrir la hoja, el modelo de partida va el primero y se pinta la primera página de cada uno, de una en una.
+function pintarModelos(i) {
+  const b = $('listaModelos').children[i]; if (!b || $('hojaNuevo').hidden) return;
+  const [W, H] = FORMATOS[aspecto.formato], c = b.querySelector('canvas');
+  c.width = 320; c.height = Math.round(320 * H / W);
+  dibujar('mini', nueva(MODELOS[b.dataset.valor].paginas[0])); c.getContext('2d').drawImage(lienzo, 0, 0, c.width, c.height); dibujar('vista');
+  setTimeout(() => pintarModelos(i + 1), 20);
+}
+$('nuevo').addEventListener('click', () => {
+  const caja = $('listaModelos'), primero = [...caja.children].find(b => b.dataset.valor === prefs.modelo);
+  if (primero) caja.prepend(primero);
+  abrirHoja('hojaNuevo'); setTimeout(() => pintarModelos(0), 60);
+});
 
 /* ---------- Fotos ---------- */
 function cargar(archivo) {
@@ -2081,7 +2416,27 @@ function cargar(archivo) {
     img.src = URL.createObjectURL(archivo);
   });
 }
-function avisar(texto) { for (const id of ['mensaje', 'avisoHoja']) { $(id).textContent = texto; $(id).hidden = !texto; } }
+// Los avisos salen flotando sobre la imagen y se quitan solos; con la hoja de imágenes creadas abierta, salen en ella.
+let relojAviso = 0;
+function avisar(texto) {
+  const enHoja = !$('hoja').hidden, m = $('mensaje');
+  $('avisoHoja').textContent = enHoja ? texto : ''; $('avisoHoja').hidden = !enHoja || !texto;
+  m.textContent = enHoja ? '' : texto; m.hidden = enHoja || !texto;
+  clearTimeout(relojAviso); if (!m.hidden) relojAviso = setTimeout(() => { m.hidden = true; }, 8000);
+}
+$('mensaje').addEventListener('click', () => { $('mensaje').hidden = true; });
+// Pegar una imagen copiada en otra aplicación. Solo en la copia web: dentro de Claude el navegador no deja leer lo copiado.
+const puedePegar = !window.claude && !!(navigator.clipboard && navigator.clipboard.read);
+document.querySelectorAll('button.pegar').forEach(b => {
+  b.hidden = !puedePegar;
+  b.addEventListener('click', async () => {
+    try {
+      const a = [];
+      for (const it of await navigator.clipboard.read()) { const tipo = it.types.find(x => x.startsWith('image/')); if (tipo) a.push(new File([await it.getType(tipo)], 'imagen copiada', { type: tipo })); }
+      if (a.length) ponerSueltas(a); else avisar('No hay ninguna imagen copiada. Copia antes la imagen y vuelve a pulsar «Pegar».');
+    } catch (err) { avisar('El navegador no ha dejado leer lo copiado. Elige la foto de la galería.'); }
+  });
+});
 // Reparte los archivos: el primero en el hueco indicado (si se da) y el resto en los huecos vacíos.
 async function repartir(archivos, primero) {
   const p = pag(); let sobran = 0; avisar('');
@@ -2125,9 +2480,9 @@ function ponerSueltas(a) {
   const hayLibre = [...Array(total(p)).keys()].some(i => !p.fotos[i]);
   repartir(a, hayLibre && p.fotos[elegida] ? undefined : elegida);
 }
-document.addEventListener('paste', e => { const a = imagenesDe(e.clipboardData); if (!a.length || !$('hoja').hidden) return; e.preventDefault(); ponerSueltas(a); });
+document.addEventListener('paste', e => { const a = imagenesDe(e.clipboardData); if (!a.length || hojaAbierta()) return; e.preventDefault(); ponerSueltas(a); });
 document.addEventListener('dragover', e => e.preventDefault());
-document.addEventListener('drop', e => { e.preventDefault(); const a = imagenesDe(e.dataTransfer); if (a.length && $('hoja').hidden) ponerSueltas(a); });
+document.addEventListener('drop', e => { e.preventDefault(); const a = imagenesDe(e.dataTransfer); if (a.length && !hojaAbierta()) ponerSueltas(a); });
 function mover(paso) {
   const f = pag().fotos, otro = elegida + paso;
   [f[elegida], f[otro]] = [f[otro], f[elegida]];
@@ -2268,11 +2623,35 @@ if (!window.claude) descargas = { save: async ({ filename, data }) => {
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 20000);
 } };
-const aBlob = () => new Promise(r => lienzo.toBlob(r, 'image/jpeg', 0.93));
+const aBlob = () => new Promise(r => lienzo.toBlob(r, 'image/jpeg', CALIDAD[prefs.calidad] || .93));
 
 // Las imágenes terminadas salen en una hoja a pantalla completa: guardar y volver.
-function cerrarHoja() { $('hoja').hidden = true; document.body.style.overflow = ''; }
-$('volver').addEventListener('click', cerrarHoja);
+// Hojas a pantalla completa (carrusel nuevo, preferencias, imágenes creadas): solo una abierta cada vez.
+// En la copia web, el gesto o el botón de «atrás» del móvil cierra la hoja en vez de salir del editor. Dentro de Claude no se toca el historial.
+const HOJAS = ['hojaNuevo', 'hojaAjustes', 'hoja'], conHistoria = !window.claude;
+const hojaAbierta = () => HOJAS.find(id => !$(id).hidden) || '';
+function abrirHoja(id) {
+  soltarTeclado(); $('mensaje').hidden = true;
+  for (const h of HOJAS) $(h).hidden = h !== id;
+  $(id).scrollTop = 0;
+  if (conHistoria && !saliendo && !(history.state && history.state.hoja)) try { history.pushState({ hoja: 1 }, ''); } catch (e) {}
+}
+function cerrarHoja(desdeAtras) {
+  if (!hojaAbierta()) return;
+  for (const h of HOJAS) $(h).hidden = true;
+  // Si la cierra un botón, se quita también su paso del historial; ese «atrás» propio no debe cerrar una hoja abierta justo después.
+  if (conHistoria && desdeAtras !== true && !saliendo && history.state && history.state.hoja) try { saliendo = true; history.back(); } catch (e) { saliendo = false; }
+  refrescar();
+}
+let saliendo = false;
+window.addEventListener('popstate', () => {
+  if (!saliendo) { cerrarHoja(true); return; }
+  saliendo = false;
+  if (hojaAbierta()) try { history.pushState({ hoja: 1 }, ''); } catch (e) {}
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && hojaAbierta()) cerrarHoja(); });
+document.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => cerrarHoja()));
+$('volver').addEventListener('click', () => cerrarHoja());
 $('crear').addEventListener('click', async () => {
   const caja = $('resultado'), crear = $('crear');
   crear.disabled = true; soltarTeclado();
@@ -2289,7 +2668,7 @@ $('crear').addEventListener('click', async () => {
     const blob = await aBlob();
     if (!blob) { fallo = true; continue; }
     const figura = document.createElement('figure'), img = document.createElement('img'), boton = document.createElement('button');
-    const una = { blob, nombre: `alxchq-${marca}-${i + 1}.jpg`, boton };
+    const una = { blob, nombre: `${prefs.nombre}-${marca}-${i + 1}.jpg`, boton };
     img.src = URL.createObjectURL(blob); img.alt = `Página ${i + 1} terminada`;
     boton.type = 'button'; boton.textContent = paginas.length > 1 ? `Guardar la página ${i + 1}` : 'Guardar en el móvil';
     if (paginas.length === 1) boton.className = 'principal';
@@ -2303,10 +2682,11 @@ $('crear').addEventListener('click', async () => {
   if (fallo) avisos.push('Alguna imagen no se ha podido crear. Prueba con fotos más pequeñas.');
   if (vacios) avisos.push(`${vacios} hueco${vacios > 1 ? 's' : ''} sin foto: en la imagen sale${vacios > 1 ? 'n' : ''} vacío${vacios > 1 ? 's' : ''}.`);
   if (deEjemplo) avisos.push('Queda texto de ejemplo sin cambiar.');
+  caja.classList.toggle('varias', creadas.length > 1);
+  abrirHoja('hoja');
   avisar(avisos.length ? 'Aviso: ' + avisos.join(' ') : '');
   $('tituloHoja').textContent = creadas.length > 1 ? `${creadas.length} imágenes creadas` : 'Imagen creada';
   $('todas').textContent = `Guardar las ${creadas.length}`; verTodas(); verCompartir();
-  $('hoja').hidden = false; $('hoja').scrollTop = 0; document.body.style.overflow = 'hidden';
   crear.disabled = false;
 });
 async function guardar({ blob, nombre, boton }) {
@@ -2335,7 +2715,7 @@ function verCompartir() {
   $('compartir').hidden = !puede;
   // Donde se puede compartir, ese es el botón principal y el de guardar pasa a segundo plano.
   $('ayudaIg').hidden = puede; // la ayuda de «guardar y abrir Instagram» solo hace falta donde no se puede compartir
-  $('compartir').classList.toggle('principal', puede); $('todas').classList.toggle('principal', !puede);
+  $('compartir').classList.toggle('principal', puede); $('todas').classList.toggle('principal', !puede); $('todas').classList.toggle('ancho', puede);
 }
 $('compartir').addEventListener('click', async () => {
   try { await navigator.share({ files: archivos() }); avisar(''); }
@@ -2360,7 +2740,7 @@ $('abrirIg').addEventListener('click', () => {
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
 const VERSION = '27/12/2026 · 19';
-$('version').textContent = 'Versión ' + VERSION;
+$('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
 if (!window.claude && location.protocol.startsWith('http')) {
@@ -2387,15 +2767,19 @@ function empezar(dato) {
   const guardado = leerGuardado();
   const hayDato = dato && Array.isArray(dato.paginas), hayGuardado = Array.isArray(guardado.paginas);
   const origen = hayDato && (!hayGuardado || (dato.cambio || 0) > (guardado.cambio || 0)) ? dato : guardado;
-  if (Array.isArray(origen.paginas)) { paginas = origen.paginas.filter(p => p && typeof p === 'object').map(nueva); actual = origen.actual | 0; }
+  if (!hayPrefs && dato && dato.prefs) { ponerPrefs(dato.prefs); aplicarPrefs(); }
+  // «Empezar de cero»: si hace más de media hora del último cambio, no se recupera el carrusel anterior. Antes de eso sí,
+  // porque el móvil a veces recarga la página al volver de otra aplicación y se perdería lo que se estaba haciendo.
+  const deCero = prefs.alAbrir === 'nuevo' && Date.now() - (origen.cambio || 0) > 30 * 60000;
+  if (Array.isArray(origen.paginas) && !deCero) { paginas = origen.paginas.filter(p => p && typeof p === 'object').map(nueva); actual = origen.actual | 0; }
   sanear();
   $('firma').value = aspecto.firma;
   refrescar(true);
   if (aspecto.avatar) ponerAvatar(aspecto.avatar);
   const letras = [...Object.values(LETRAS).map(l => l.replace('SIZE', 60)), `600 40px "Archivo"`, `700 40px "Archivo"`, ...Object.values(F).map(f => f(40))];
-  Promise.all(letras.map(l => document.fonts?.load(l))).then(() => refrescar()).catch(() => {});
+  Promise.all(letras.map(l => document.fonts?.load(l))).then(() => { galeriaHuella = ''; refrescar(); }).catch(() => {});
 }
-window.claude?.hot?.snapshot?.(() => sinFotos());
+window.claude?.hot?.snapshot?.(() => ({ ...sinFotos(), prefs: { ...prefs } }));
 window.claude?.hot?.ready ? window.claude.hot.ready(empezar) : empezar(window.claude?.hot?.data ?? {});
 </script>
 </body>
