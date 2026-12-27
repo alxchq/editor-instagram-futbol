@@ -716,7 +716,13 @@ const pintarLetra = (b, valor) => { b.textContent = valor; b.style.font = LETRAS
 const deAspecto = k => [() => aspecto[k], v => { aspecto[k] = v; }];
 const dePagina = k => [() => pag()[k], v => { pag()[k] = v; }];
 const iguales = lista => lista.map(x => [x, x]);
-opciones('estilo', ...dePagina('estilo'), [['portada', 'Portada con fotos'], ['interior', 'Interior con texto']]);
+// Al cambiar el tipo de una página, lo escrito pasa al tipo nuevo: titular <-> texto y segunda línea <-> frase resaltada.
+// Manda lo que se estaba viendo: sustituye a lo que hubiera en el otro tipo, salvo que esté vacío o sea texto de ejemplo. Se recupera con deshacer.
+function pasarTexto(p, a) {
+  for (const [de, hacia] of a === 'interior' ? [['t1', 'cuerpo'], ['t2', 'pastilla']] : [['cuerpo', 't1'], ['pastilla', 't2']])
+    if (p[de].trim() && !EJEMPLOS.has(p[de])) p[hacia] = p[de];
+}
+opciones('estilo', () => pag().estilo, v => { const p = pag(); if (p.estilo !== v) { p.estilo = v; pasarTexto(p, v); } }, [['portada', 'Portada con fotos'], ['interior', 'Interior con texto']]);
 opciones('banda', ...dePagina('banda'), Object.entries(BANDAS));
 opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro']]);
 opciones('plantilla', ...dePagina('plantilla'), iguales(Object.keys(PLANTILLAS)), pintarPlantilla);
@@ -1012,6 +1018,7 @@ const enLienzo = e => { const r = lienzo.getBoundingClientRect(), k = lienzo.wid
 const dentro = (q, r) => q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h;
 const hueco = q => celdas.findIndex(r => dentro(q, r));
 const textoEn = q => zonasTexto.find(r => dentro(q, r));
+const centroDedos = (a, b) => enLienzo({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
 lienzo.addEventListener('pointerdown', e => {
   soltarTeclado();
   try { lienzo.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1026,7 +1033,9 @@ lienzo.addEventListener('pointerdown', e => {
     }
   } else if (dedos.size === 2 && pag().fotos[elegida]) {
     const [a, b] = [...dedos.values()];
-    pellizco = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: pag().fotos[elegida].zoom };
+    // Se apunta qué punto de la foto queda entre los dos dedos, para que al acercar ese punto no se mueva de su sitio.
+    const f = pag().fotos[elegida], r = celdas[elegida], q = encuadre(f, r), m = centroDedos(a, b);
+    pellizco = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: f.zoom, u: (m.x - q.x) / q.w, v: (m.y - q.y) / q.h };
   }
 });
 lienzo.addEventListener('pointermove', e => {
@@ -1036,6 +1045,11 @@ lienzo.addEventListener('pointermove', e => {
     dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const [a, b] = [...dedos.values()];
     f.zoom = Math.min(4, Math.max(1, pellizco.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pellizco.d));
+    if (r) {
+      const q = encuadre(f, r), m = centroDedos(a, b), limite = n => Math.min(1, Math.max(0, n));
+      if (q.w > r.w + 1) f.px = limite((r.x - (m.x - pellizco.u * q.w)) / (q.w - r.w));
+      if (q.h > r.h + 1) f.py = limite((r.y - (m.y - pellizco.v * q.h)) / (q.h - r.h));
+    }
     $('zoom').value = f.zoom; movido = true; dibujar('vista'); return;
   }
   const k = enLienzo(e).k, dx = (e.clientX - antes.x) * k, dy = (e.clientY - antes.y) * k;
@@ -1164,7 +1178,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 2';
+const VERSION = '27/12/2026 · 3';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
