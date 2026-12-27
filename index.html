@@ -428,8 +428,10 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
       </div>
     </div>
 
-    <div class="grupo" data-h="zoom" data-t="Acercar">
-      <div class="fila"><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Acercar la foto elegida"></div>
+    <div class="grupo" data-h="zoom" data-t="Encuadre">
+      <div class="fila"><span class="eti">Acercar</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Acercar la foto elegida"></div>
+      <div class="fila" id="aireFila"><span class="eti">Bajar</span><input type="range" id="aire" min="0" max="0.4" step="0.01" value="0" aria-label="Bajar la foto para dejar sitio arriba"><output id="aireVer"></output></div>
+      <p id="notaFoto"></p>
     </div>
   </div>
 
@@ -438,7 +440,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     <button type="button" class="atras" id="atras" data-i="atras" aria-label="Volver a las herramientas de la página"></button>
     <button type="button" id="cambiar" data-i="cambiar">Cambiar</button>
     <button type="button" id="entera" data-i="entera">Entera</button>
-    <button type="button" id="verZoom" data-i="zoom" data-h="zoom">Acercar</button>
+    <button type="button" id="verZoom" data-i="zoom" data-h="zoom">Encuadre</button>
     <button type="button" id="fotoFiltro" data-i="filtro">Filtros</button>
     <button type="button" id="antes" data-i="izq">Antes</button>
     <button type="button" id="despues" data-i="der">Después</button>
@@ -571,8 +573,9 @@ for (const l of Object.values(LOOKS)) l.nombre = l.cuenta + ' ' + l.n;
 // Tonos medidos sobre 51 palabras de sus páginas (27/12/2026, tabla en referencias-estilo/winthletic/ficha.md):
 // blanco = 255 puro; suave = blanco al 80 %; solido = gris 177 a blanco, tapa la foto; degradado = suma luz a la foto, de +43 a +120;
 // transp = suma +80 igual en toda la línea; cristal = la foto se ve a través de la letra con el doble de luz; reves = suma luz de +165 a +45.
+// gris = gris 165 liso, que no es de la cuenta: se lee sobre cualquier fondo, también donde lo transparente se pierde (27/12/2026).
 // Los degradados van siempre de izquierda a derecha, cada línea el suyo, y los de 2026 acaban en lo más claro.
-const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', solido: 'De gris a blanco', degradado: 'Transparente a claro', transp: 'Transparente', cristal: 'Cristal', reves: 'De claro a transparente' };
+const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', solido: 'De gris a blanco', gris: 'Gris liso', degradado: 'Transparente a claro', transp: 'Transparente', cristal: 'Cristal', reves: 'De claro a transparente' };
 const W_VIEJOS = { fondo: 'cristal', degradadoH: 'reves' }; // nombres de versiones anteriores
 const W_RAMPAS = { solido: [[0, 177], [.3, 177], [.42, 207], [.6, 234], [.78, 254], [1, 254]], degradado: [[0, 43], [.3, 43], [.45, 79], [.62, 101], [.78, 120], [1, 120]], reves: [[0, 166], [.5, 102], [1, 45]] };
 const W_TAMS = { p: 'Pequeña', m: 'Mediana', n: 'Mediana +', g: 'Grande', x: 'Gigante' };
@@ -581,6 +584,7 @@ const W_SEP = { pegadas: 'Pegadas', normal: 'Normal', amplia: 'Amplia' };
 const wl = (tono, tam, alin) => ({ tono, tam, alin });
 const W_MODELOS = {
   'Dos líneas': { sep: 'amplia', w: [wl('transp', 'n', 'centro'), wl('blanco', 'n', 'centro'), wl('blanco', 'n', 'centro')] },
+  'Dos líneas, gris liso': { sep: 'amplia', w: [wl('gris', 'n', 'centro'), wl('blanco', 'n', 'centro'), wl('blanco', 'n', 'centro')] },
   'Gigante transparente': { sep: 'pegadas', w: [wl('blanco', 'p', 'izq'), wl('degradado', 'x', 'centro'), wl('solido', 'p', 'der')] },
   'Gigante de gris a blanco': { sep: 'pegadas', w: [wl('solido', 'p', 'izq'), wl('solido', 'x', 'centro'), wl('solido', 'p', 'der')] },
   'Gigante blanca': { sep: 'pegadas', w: [wl('degradado', 'p', 'izq'), wl('blanco', 'x', 'centro'), wl('degradado', 'p', 'der')] },
@@ -851,11 +855,21 @@ function recordar() { cambio = Date.now(); try { localStorage.setItem('editor-pu
 
 /* ---------- Texto ---------- */
 const fuenteTitular = t => LETRAS[aspecto.letra].replace('SIZE', Math.round(t)) + RESERVA;
-function partir(texto, ancho) {
+// «cuidar» (en los párrafos): un renglón no acaba en la primera palabra de una frase («… junio. El»): esa palabra baja al renglón siguiente.
+// Se probó a bajar también las de una o dos letras («su», «de») y descolocaba renglones que estaban bien.
+const finFrase = /[.!?…:][»”"')\]]*$/;
+function partir(texto, ancho, cuidar) {
   const lineas = []; let linea = '';
   for (const palabra of texto.split(/\s+/).filter(Boolean)) {
     const prueba = linea ? linea + ' ' + palabra : palabra;
-    if (linea && ctx.measureText(prueba).width > ancho) { lineas.push(linea); linea = palabra; }
+    if (linea && ctx.measureText(prueba).width > ancho) {
+      let sig = palabra;
+      if (cuidar) {
+        const t = linea.split(' '), ult = t[t.length - 1];
+        if (t.length > 2 && finFrase.test(t[t.length - 2]) && !finFrase.test(ult) && ctx.measureText(ult + ' ' + sig).width <= ancho) { t.pop(); linea = t.join(' '); sig = ult + ' ' + sig; }
+      }
+      lineas.push(linea); linea = sig;
+    }
     else linea = prueba;
   }
   if (linea) lineas.push(linea);
@@ -880,7 +894,7 @@ function encajarParrafos(texto, max, min, ancho, alto, fuente = t => `600 ${t}px
   for (let t = max; t >= min; t -= 2) {
     ctx.font = fuente(t);
     const lineas = [];
-    parrafos.forEach((p, i) => { if (i) lineas.push(''); lineas.push(...partir(p, ancho)); });
+    parrafos.forEach((p, i) => { if (i) lineas.push(''); lineas.push(...partir(p, ancho, true)); });
     const h = lineas.reduce((a, l) => a + (l ? t * inter : t * .55), 0);
     ultimo = { t, lineas, h };
     if (h <= alto) break;
@@ -981,7 +995,24 @@ function rejilla(zonas, W, hueco) {
   return r;
 }
 // Dónde cae la foto en su hueco. Normal: lo rellena y se recorta lo que sobra. «Entera»: se ve completa y centrada.
+// «Aire» (f.aire, de 0 a .4 del alto del hueco): la foto baja y arriba queda una franja que se rellena con el color del borde de arriba de la foto,
+// desenfocado y estirado hacia arriba. Sirve cuando la foto no trae sitio sobre la cabeza y el texto de arriba caería en la cara.
+const huecoDe = (f, r) => f.aire > 0 && !f.entera ? { x: r.x, y: r.y + r.h * f.aire, w: r.w, h: r.h * (1 - f.aire) } : r;
+const conAire = document.createElement('canvas');
+function pintarAire(f, r, q) {
+  const yT = huecoDe(f, r).y, alto = yT - r.y; if (alto < 1) return;
+  // El relleno entra un poco en la foto y se deshace, para que no se note dónde acaba (se probó a reflejar la foto: el pelo salía dos veces).
+  const m = borrosa(f), funde = Math.min(alto, r.h * .07), fila = Math.min(m.height - 1, Math.max(0, Math.floor((yT - q.y) / q.h * m.height)));
+  prepararCapa({ w: r.w, h: alto + funde });
+  lapiz.imageSmoothingEnabled = true; lapiz.imageSmoothingQuality = 'high';
+  lapiz.drawImage(m, 0, fila, m.width, 1, q.x - r.x, 0, q.w, capa.height);
+  const s = lapiz.createLinearGradient(0, 0, 0, alto); s.addColorStop(0, 'rgba(0,0,0,.35)'); s.addColorStop(1, 'rgba(0,0,0,0)'); lapiz.fillStyle = s; lapiz.fillRect(0, 0, capa.width, alto);
+  const g = lapiz.createLinearGradient(0, alto, 0, alto + funde); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  lapiz.globalCompositeOperation = 'destination-in'; lapiz.fillStyle = g; lapiz.fillRect(0, 0, capa.width, capa.height); lapiz.globalCompositeOperation = 'source-over';
+  ctx.drawImage(capa, r.x, r.y);
+}
 function encuadre(f, r) {
+  r = huecoDe(f, r);
   const iw = f.img.naturalWidth, ih = f.img.naturalHeight;
   const e = (f.entera ? Math.min(r.w / iw, r.h / ih) : Math.max(r.w / iw, r.h / ih)) * f.zoom, w = iw * e, h = ih * e;
   return { w, h, x: w > r.w ? r.x - (w - r.w) * f.px : r.x + (r.w - w) / 2, y: h > r.h ? r.y - (h - r.h) * f.py : r.y + (r.h - h) / 2 };
@@ -1265,12 +1296,18 @@ function pintarFotos(p, rects, paraGuardar, vacio) {
       const q = encuadre(f, r), x0 = Math.floor(r.x), y0 = Math.floor(r.y), w0 = Math.ceil(r.x + r.w) - x0, h0 = Math.ceil(r.y + r.h) - y0;
       // La foto ya filtrada se guarda: mientras no cambien la foto, su encuadre ni sus efectos, se vuelve a poner tal cual
       // (mover un texto o tocar otra opción no repite el filtro). Solo se guarda lo que se pinta dos veces igual, no cada paso de un arrastre.
-      const clave = pincel ? '' : [f.id, f.mv || 0, estadoDe(f) || '', f.entera ? 1 : 0, q.x.toFixed(2), q.y.toFixed(2), q.w.toFixed(2), q.h.toFixed(2), x0, y0, w0, h0, p.filtro, p.fInt, p.dibujo, p.dFuerza, p.tras, p.estilo, p.fondo, p.plantilla, aspecto.interior, lienzo.width, lienzo.height].join('|');
+      const clave = pincel ? '' : [f.id, f.mv || 0, estadoDe(f) || '', f.entera ? 1 : 0, f.aire || 0, q.x.toFixed(2), q.y.toFixed(2), q.w.toFixed(2), q.h.toFixed(2), x0, y0, w0, h0, p.filtro, p.fInt, p.dibujo, p.dFuerza, p.tras, p.estilo, p.fondo, p.plantilla, aspecto.interior, lienzo.width, lienzo.height].join('|');
       const hecha = hechas.get(clave);
       // Se pone sin el recorte del hueco: la copia ya trae el borde bien mezclado con el fondo de la página.
       if (hecha) { ctx.restore(); ctx.drawImage(hecha, x0, y0); hechas.delete(clave); hechas.set(clave, hecha); return; }
       ctx.drawImage(f.img, q.x, q.y, q.w, q.h);
       let pintar = c => c.drawImage(f.img, q.x, q.y, q.w, q.h);
+      if (f.aire > 0 && !f.entera) {
+        pintarAire(f, r, q);
+        const w = Math.round(r.w), h = Math.round(r.h); if (conAire.width !== w || conAire.height !== h) { conAire.width = w; conAire.height = h; }
+        const x = conAire.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(lienzo, r.x, r.y, r.w, r.h, 0, 0, w, h);
+        pintar = c => c.drawImage(conAire, r.x, r.y, r.w, r.h);
+      }
       // Con un efecto de fondo (o con la foto entera sobre su fondo borroso), lo que se repasa después es esa imagen ya montada, no la foto suelta.
       if (fondoAntes(p, f, r, q, pintar) || f.entera) {
         const w = Math.round(r.w), h = Math.round(r.h); if (montada.width !== w || montada.height !== h) { montada.width = w; montada.height = h; }
@@ -1644,7 +1681,7 @@ function cartel(p, W, H, paraGuardar) {
       const alto0 = Math.min(...filas.map(f => f.yc - f.t / 2)), altoB = Math.max(...filas.map(f => f.yc + f.t / 2)) - alto0, arriba = -alto0;
       const y0 = p.sitio === 'medio' ? H * .45 - altoB / 2 : p.sitio === 'abajo' ? H * .87 - altoB : HT * (p.sitio === 'arriba' ? .05 : p.sep === 'amplia' ? .092 : .15);
       if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), filas.some(f => f.c.tono === 'cristal') ? .25 : pegada ? .5 : .82); // en sus páginas de 2026 el fondo no es negro: si se oscurece mucho, lo transparente se queda gris
-      const fuerte = t => t === 'blanco' || t === 'suave' || t === 'solido';
+      const fuerte = t => t === 'blanco' || t === 'suave' || t === 'solido' || t === 'gris';
       // Sombra corta justo debajo de la letra (medida: 5 px abajo, 38 %). Se recorta por dentro para que no ensucie las letras transparentes.
       // La época de las líneas separadas (2025) no lleva sombra.
       const sombra = (texto, x, y, t) => {
@@ -1666,6 +1703,7 @@ function cartel(p, W, H, paraGuardar) {
         if (p.sep !== 'amplia') sombra(tk.p, x, y, t);
         if (tono === 'blanco') ctx.fillStyle = BLANCO;
         else if (tono === 'suave') ctx.fillStyle = 'rgba(255,255,255,.8)';
+        else if (tono === 'gris') ctx.fillStyle = 'rgb(165,165,165)';
         else if (tono === 'cristal') { ctx.globalCompositeOperation = 'color-dodge'; ctx.fillStyle = '#808080'; }
         else if (tono === 'transp') { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgb(80,80,80)'; }
         else {
@@ -1797,7 +1835,7 @@ function cartel(p, W, H, paraGuardar) {
     const tT = (grande ? 114 : 85) * u * k, tC = (abajo ? 34 : 34.7) * u * k, iC = 1.29;
     LS = LT; const b1 = encajarRico(p.t1, tT, tT * .55, 4, abajo ? 735 * u : W * .84, F.lora, F.loraI, p.jMay === 'si');
     LS = 0; conLS(tC); ctx.font = F.hk4(tC);
-    const lc = []; p.cuerpo.split(/\n/).map(l => l.trim()).forEach((l, i, todos) => { if (l) lc.push(...partir(l, abajo ? 705 * u : W * .8)); else if (i && i < todos.length - 1 && lc[lc.length - 1] !== '') lc.push(''); });
+    const lc = []; p.cuerpo.split(/\n/).map(l => l.trim()).forEach((l, i, todos) => { if (l) lc.push(...partir(l, abajo ? 705 * u : W * .8, true)); else if (i && i < todos.length - 1 && lc[lc.length - 1] !== '') lc.push(''); });
     const altoC = lc.reduce((a, l) => a + (l ? tC * iC : tC * .6), 0), t1 = b1 ? b1.t : tT, n1 = b1 ? b1.lineas.length : 0;
     // De la línea base del último renglón del titular a la del primer renglón del texto: 71 px en la portada y 74,5 en la interior.
     const hueco = (abajo ? 74.5 : 71) * u * k, capT = t1 * .7, baja = tC * .22;
@@ -2141,7 +2179,7 @@ function verGaleria() {
   // Aquí, solo la primera frase de la explicación; entera sale en Texto, junto a las casillas.
   $('ayudaLook2').textContent = `${e.nombre} (${e.de}). ${(e.ayuda.match(/^.*?[.!?»](?=\s|$)/) || [e.ayuda])[0]}` + (p.estilo === 'cartel' ? ' Cada estilo trae su filtro de foto; se cambia en Filtros.' : '');
   if (herramienta !== 'estilo' || contexto !== 'pagina') return;
-  const h = JSON.stringify([aspecto.formato, aspecto.firma, aspecto.firmaDonde, { ...p, estilo: 0, look: 0, filtro: 0, fInt: 0, dibujo: 0, tras: 0, t2Antes: 0, rico: 0, fotos: p.fotos.map(f => f && [f.id, f.zoom, f.px, f.py, !!f.entera]) }]);
+  const h = JSON.stringify([aspecto.formato, aspecto.firma, aspecto.firmaDonde, { ...p, estilo: 0, look: 0, filtro: 0, fInt: 0, dibujo: 0, tras: 0, t2Antes: 0, rico: 0, fotos: p.fotos.map(f => f && [f.id, f.zoom, f.px, f.py, !!f.entera, f.aire || 0]) }]);
   if (h === galeriaHuella) return;
   galeriaHuella = h; clearTimeout(relojGaleria); relojGaleria = setTimeout(() => pintarGaleria(h, 0), 150);
 }
@@ -2463,6 +2501,9 @@ function refrescar(cambioDePagina) {
   $('antes').disabled = elegida === 0;
   $('despues').disabled = elegida >= n - 1;
   $('zoom').value = f ? f.zoom : 1;
+  $('aire').value = f ? f.aire || 0 : 0; $('aireVer').textContent = Math.round((f ? f.aire || 0 : 0) * 100) + ' %'; $('aireFila').hidden = !!(f && f.entera);
+  const am = f && celdas[elegida] ? ampliada(f, celdas[elegida]) : 1;
+  $('notaFoto').textContent = (am > AMPLIA_MAX ? `Foto pequeña para este hueco: se amplía ${veces(am)} veces y puede verse borrosa. ` : '') + '«Bajar» deja sitio sobre la cabeza para el texto: el hueco se rellena con la propia foto, desenfocada.';
   $('crear').textContent = paginas.length > 1 ? `Crear ${paginas.length}` : 'Crear';
   $('crear').setAttribute('aria-label', paginas.length > 1 ? `Crear las ${paginas.length} imágenes` : 'Crear la imagen');
   if (p.estilo === 'cartel') {
@@ -2606,17 +2647,22 @@ document.querySelectorAll('button.pegar').forEach(b => {
     } catch (err) { avisar('El navegador no ha dejado leer lo copiado. Elige la foto de la galería.'); }
   });
 });
+// Cuántas veces se amplía la foto en la imagen final (1 = a su tamaño). Por encima de 1,3 se nota borrosa y se avisa.
+const AMPLIA_MAX = 1.3, veces = n => n.toFixed(1).replace('.', ',');
+const ampliada = (f, r) => encuadre(f, r).w / f.img.naturalWidth * (FORMATOS[aspecto.formato][0] / lienzo.width);
 // Reparte los archivos: el primero en el hueco indicado (si se da) y el resto en los huecos vacíos.
 async function repartir(archivos, primero) {
-  const p = pag(); let sobran = 0; avisar('');
+  const p = pag(), nuevas = []; let sobran = 0; avisar('');
   const libres = [...Array(total(p)).keys()].filter(i => !p.fotos[i] && i !== primero);
   if (primero !== undefined) libres.unshift(primero);
   for (const archivo of archivos) {
     if (!libres.length) { sobran++; continue; }
-    try { p.fotos[libres.shift()] = await cargar(archivo); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
+    try { const f = await cargar(archivo); p.fotos[libres.shift()] = f; nuevas.push(f); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
   }
-  if (sobran) avisar(`No quedaban huecos para ${sobran} foto${sobran > 1 ? 's' : ''}. Elige una plantilla con más huecos o quita alguna.`);
   refrescar();
+  const peor = Math.max(1, ...nuevas.map(f => { const i = p.fotos.indexOf(f); return i >= 0 && celdas[i] ? ampliada(f, celdas[i]) : 1; }));
+  if (sobran) avisar(`No quedaban huecos para ${sobran} foto${sobran > 1 ? 's' : ''}. Elige una plantilla con más huecos o quita alguna.`);
+  else if (peor > AMPLIA_MAX && p === pag()) avisar(`Foto pequeña: aquí se amplía ${veces(peor)} veces y puede verse borrosa. Si tienes una más grande, mejor.`);
 }
 // Plantilla con sitio para n fotos (hasta 6 en portada y 4 en interior).
 function plantillaPara(p, n) {
@@ -2640,7 +2686,7 @@ $('varias').addEventListener('click', () => $('muchas').click());
 $('cambiar').addEventListener('click', () => $('una').click());
 $('fotoCartel').addEventListener('click', () => { elegida = 0; $('una').click(); });
 $('quitar').addEventListener('click', () => { pag().fotos[elegida] = undefined; refrescar(); });
-$('entera').addEventListener('click', () => { const f = pag().fotos[elegida]; if (f) { f.entera = !f.entera; f.zoom = 1; f.px = f.py = .5; refrescar(); } });
+$('entera').addEventListener('click', () => { const f = pag().fotos[elegida]; if (f) { f.entera = !f.entera; f.aire = 0; f.zoom = 1; f.px = f.py = .5; refrescar(); } });
 // Imágenes pegadas (copiadas en otra aplicación) o soltadas encima: van al hueco elegido o al primero libre.
 const imagenesDe = dt => [...((dt && dt.files) || [])].filter(a => a.type.startsWith('image/'));
 function ponerSueltas(a) {
@@ -2660,6 +2706,8 @@ function mover(paso) {
 $('antes').addEventListener('click', () => mover(-1));
 $('despues').addEventListener('click', () => mover(1));
 $('zoom').addEventListener('input', e => { const f = pag().fotos[elegida]; if (f) { f.zoom = +e.target.value; dibujar('vista'); } });
+$('aire').addEventListener('input', e => { const f = pag().fotos[elegida]; if (f) { f.aire = +e.target.value; $('aireVer').textContent = Math.round(f.aire * 100) + ' %'; dibujar('vista'); } });
+$('aire').addEventListener('change', () => refrescar());
 
 // Foto de perfil para la firma: se guarda pequeña (160 px) en este navegador.
 function ponerAvatar(url) {
@@ -2740,9 +2788,9 @@ lienzo.addEventListener('pointermove', e => {
     const [a, b] = [...dedos.values()];
     f.zoom = Math.min(4, Math.max(1, pellizco.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pellizco.d));
     if (r) {
-      const q = encuadre(f, r), m = centroDedos(a, b), limite = n => Math.min(1, Math.max(0, n));
-      if (q.w > r.w + 1) f.px = limite((r.x - (m.x - pellizco.u * q.w)) / (q.w - r.w));
-      if (q.h > r.h + 1) f.py = limite((r.y - (m.y - pellizco.v * q.h)) / (q.h - r.h));
+      const q = encuadre(f, r), h = huecoDe(f, r), m = centroDedos(a, b), limite = n => Math.min(1, Math.max(0, n));
+      if (q.w > h.w + 1) f.px = limite((h.x - (m.x - pellizco.u * q.w)) / (q.w - h.w));
+      if (q.h > h.h + 1) f.py = limite((h.y - (m.y - pellizco.v * q.h)) / (q.h - h.h));
     }
     $('zoom').value = f.zoom; movido = true; dibujar('vista'); return;
   }
@@ -2763,7 +2811,7 @@ lienzo.addEventListener('pointermove', e => {
     dibujar('vista'); return;
   }
   if (!f || !r) return;
-  const q = encuadre(f, r), sx = q.w - r.w, sy = q.h - r.h;
+  const q = encuadre(f, r), h = huecoDe(f, r), sx = q.w - h.w, sy = q.h - h.h;
   if (sx > 1) f.px = Math.min(1, Math.max(0, f.px - dx / sx));
   if (sy > 1) f.py = Math.min(1, Math.max(0, f.py - dy / sy));
   dibujar('vista');
@@ -2908,7 +2956,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 21';
+const VERSION = '27/12/2026 · 22';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
