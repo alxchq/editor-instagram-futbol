@@ -100,6 +100,8 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; min-height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 a.boton:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
 #ayudaIg { color: var(--suave); font-size: 14px; }
+#version { font-size: 12px; text-align: center; opacity: .7; }
+#hayNueva { width: 100%; border-color: var(--marca); color: var(--marca); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -208,6 +210,7 @@ a.boton:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
     </div>
   </details>
 
+  <p id="version"></p>
   <input type="file" id="una" accept="image/*" multiple hidden>
   <input type="file" id="muchas" accept="image/*" multiple hidden>
   <input type="file" id="avatar" accept="image/*" hidden>
@@ -1057,6 +1060,31 @@ $('abrirIg').addEventListener('click', () => {
     if (!fuera) avisar('Desde aquí no se ha podido abrir la aplicación de Instagram. Ábrela tú: las imágenes guardadas son las últimas de tu galería.');
   }, 2000);
 });
+
+/* ---------- Versión ---------- */
+// Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
+const VERSION = '27/12/2026 · 1';
+$('version').textContent = 'Versión ' + VERSION;
+// En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
+// se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
+if (!window.claude && location.protocol.startsWith('http')) {
+  const mirar = async () => {
+    try {
+      const texto = await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text();
+      const nueva = (texto.match(/const VERSION = '([^']+)'/) || [])[1];
+      if (!nueva || nueva === VERSION || $('hayNueva')) return;
+      const ir = () => location.replace(location.pathname + '?v=' + encodeURIComponent(nueva));
+      let intentada = null; try { intentada = sessionStorage.getItem('version-intentada'); } catch (e) {}
+      if (intentada !== nueva && !paginas.some(p => p.fotos.some(Boolean))) { try { sessionStorage.setItem('version-intentada', nueva); } catch (e) {} ir(); return; }
+      const b = document.createElement('button');
+      b.type = 'button'; b.id = 'hayNueva'; b.textContent = 'Hay una versión nueva del editor. Toca para cargarla (las fotos puestas se pierden).';
+      b.addEventListener('click', ir);
+      document.querySelector('main').prepend(b);
+    } catch (e) {}
+  };
+  mirar();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) mirar(); });
+}
 
 /* ---------- Arranque ---------- */
 function empezar(dato) {
