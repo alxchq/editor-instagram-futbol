@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se parte de un modelo (noticia, pospartido, cita), se ponen fotos propias y texto, y salen imágenes verticales: portadas con franja negra y titular dorado o naranja, y páginas interiores blancas o negras con texto, frase resaltada y foto, y fotos a toda página con el texto encima (dos tonos, palabra gigante, título mínimo, revista) y filtros de color. La firma se puede cambiar, mover o quitar. Collage, plantilla de noticias, creador de imágenes para redes.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,400;0,600;1,600&family=IBM+Plex+Mono&family=Inter:wght@300;500;600;700;900&family=Inter+Tight:wght@800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@400&family=Newsreader:wght@700&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,400;0,600;1,600&family=IBM+Plex+Mono&family=Inter:wght@300..900&family=Inter+Tight:wght@800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@400&family=Newsreader:wght@700&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&family=Zalando+Sans+Expanded:ital,wght@1,200;1,700;1,900&display=swap">
 <style>
 /* Esqueleto de aplicación de móvil: una sola pantalla que no se desplaza. Arriba, lo general (nuevo, deshacer, crear); en el centro, la imagen
    lo más grande que quepa; debajo, las páginas; abajo, la barra de herramientas, que cambia según lo que esté elegido. Cada herramienta abre
@@ -76,6 +76,8 @@ button[data-i] span:empty { display: none; }
 .fila > * { flex: 0 0 auto; }
 .fila > input[type=range] { flex: 1 1 auto; }
 .fila + .fila { padding-top: 0; }
+.grupo p.rotulo { padding: 8px 12px 0; font-weight: 600; color: var(--texto); }
+.fila.apretada { gap: 6px; padding-top: 6px; }
 .grupo p { margin: 0; padding: 0 12px 8px; color: var(--suave); font-size: 12.5px; line-height: 1.35; }
 .color i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--borde); }
 .mini { display: grid; gap: 2px; width: 26px; height: 32px; margin: 0 auto 4px; }
@@ -218,9 +220,25 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     </div>
     <div class="grupo" data-h="texto" data-t="Posición" data-solo="portada"><div class="fila" id="banda"></div></div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="portada"><div class="fila" id="letra"></div></div>
+    <div class="grupo" data-h="texto" data-t="Palabras" data-solo="cartel" data-look="si4 si2 reportaje">
+      <p class="rotulo" id="siGruesaT">Gruesas: toca las palabras</p>
+      <div class="fila apretada" id="siGruesa"></div>
+      <p class="rotulo">Empiezan línea: toca la palabra que baja</p>
+      <div class="fila apretada" id="siLinea"></div>
+      <p id="siVacia" hidden>Primero escribe la frase en «Escribir».</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Líneas" data-solo="cartel" data-look="si4 si2 reportaje">
+      <div class="fila" id="siEsc"></div>
+      <div class="fila"><button type="button" id="siVolver">Devolver las líneas a su sitio</button></div>
+      <p>En escalera, cada línea va un poco más a la derecha. Cada línea se puede además arrastrar con el dedo sobre la imagen.</p>
+    </div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="cartel" data-look="si2">
       <div class="fila" id="letraSI"></div>
-      <p>«Normal» es la de «the art of the knee slide». «Ancha inclinada» es la de «AGAINST ALL THE ODDS»: va en mayúsculas y cada línea un poco más a la derecha.</p>
+      <p>«Normal» es la de «the art of the knee slide». «Ancha inclinada» es la de «AGAINST ALL THE ODDS»: va en mayúsculas y en escalera.</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Grosor" data-solo="cartel" data-look="si2 reportaje">
+      <div class="fila" id="siGrosor"></div>
+      <p>Cuánto engordan las palabras marcadas en «Palabras». «Gruesa» es la de la cuenta.</p>
     </div>
     <div class="grupo" data-h="texto" data-t="Altura" data-solo="cartel">
       <div class="fila" id="sitio"></div>
@@ -344,12 +362,12 @@ const LOOKS = {
     ayuda: 'Mayúsculas gruesas apiladas, muy juntas: «BRUNO! / BRUNO! / BRUNO!». Letra original: parece Helvetica negrita. Aquí: Inter negrita.' },
   v3: { cuenta: 'viniivisuals', n: 3, que: 'cifra con remates', c1: 'Línea con remates', c2: 'Línea de palo', filtro: 'noche', t1: 'Línea grande con remates', t2: 'Línea pequeña debajo',
     ayuda: 'Una línea estrecha con remates («5 MINS») y otra de palo debajo («2 GOALS»). Letra original sin confirmar (una Bodoni o Didot estrecha). Aquí: Noto Serif Display estrecha.' },
-  si4: { cuenta: 'sportsillustratedfc', n: 1, que: 'rótulo en mayúsculas', c1: 'Rótulo', c2: '2.ª línea', filtro: 'pelicula', t1: 'Rótulo', t2: 'Segunda línea (opcional)',
-    ayuda: 'Una línea pequeña en mayúsculas gruesas, arriba y centrada («TEN TIMES OVER»). Letra original: Helvetica negrita (de pago). Aquí: Inter negrita.' },
-  si2: { cuenta: 'sportsillustratedfc', n: 2, que: 'fina y gruesa, centrada', c1: 'Frase', c2: '2.ª línea', filtro: 'pelicula', t1: 'Frase (entre *asteriscos*, la parte gruesa)', t2: 'Segunda línea (opcional)',
-    ayuda: 'Frase fina en el centro; lo que va entre *asteriscos* sale grueso: «the art of the *knee slide*». En la pestaña «Letra» se cambia a la ancha inclinada de «AGAINST *ALL* / *THE ODDS*». Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter; la ancha, Archivo.' },
-  reportaje: { cuenta: 'sportsillustratedfc', n: 3, que: 'frase abajo a la izquierda', c1: 'Frase', c2: '2.ª línea', filtro: 'pelicula', t1: 'Frase (entre *asteriscos*, el nombre en negrita)', t2: 'Segunda línea (opcional)', cuerpo: 'Párrafo (convierte la página en página de texto)',
-    ayuda: 'Frase fina abajo a la izquierda con el nombre en negrita entre *asteriscos*: «*Yan Diomande* is proof / talent always finds its way». Con párrafo es una página de texto. Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter.' },
+  si4: { cuenta: 'sportsillustratedfc', n: 1, que: 'rótulo en mayúsculas', c1: 'Rótulo', c2: '—', filtro: 'pelicula', t1: 'Rótulo', t2: '',
+    ayuda: 'Una línea pequeña en mayúsculas gruesas, arriba y centrada («TEN TIMES OVER»). Para partirla en dos, pestaña «Palabras». Letra original: Helvetica negrita (de pago). Aquí: Archivo.' },
+  si2: { cuenta: 'sportsillustratedfc', n: 2, que: 'fina y gruesa, centrada', c1: 'Frase', c2: '—', filtro: 'pelicula', t1: 'Frase', t2: '',
+    ayuda: 'Escribe la frase y, en la pestaña «Palabras», toca las que van gruesas y las que empiezan línea. En «Letra» se cambia a la ancha inclinada de «AGAINST ALL THE ODDS». Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter; la ancha, Zalando Sans Expanded.' },
+  reportaje: { cuenta: 'sportsillustratedfc', n: 3, que: 'frase abajo a la izquierda', c1: 'Frase', c2: '—', filtro: 'pelicula', t1: 'Frase', t2: '', cuerpo: 'Párrafo (convierte la página en página de texto)',
+    ayuda: 'Escribe la frase y, en la pestaña «Palabras», toca las que van gruesas (el nombre) y las que empiezan línea. Con párrafo es una página de texto. Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter.' },
   revista: { cuenta: 'jessicaellyseblack', n: 1, que: 'titular y texto', c1: 'Titular', c2: '—', c3: 'Texto pequeño', filtro: 'ninguno', t1: 'Titular (« / » salta de línea)', t2: '', cuerpo: 'Texto pequeño debajo del titular',
     ayuda: 'Un titular con remates y un texto pequeño debajo. En «Colocación» eliges si va centrado (su portada) o abajo a la izquierda (sus páginas interiores), el tamaño del titular y si sale en MAYÚSCULAS o como lo escribes. Entre *asteriscos*, en cursiva. Letras comprobadas sobre sus páginas: el titular es Lora (la misma) y el texto pequeño, Hanken Grotesk (sus renglones miden lo mismo).' },
   economica: { cuenta: 'footballasabusiness', n: 1, que: 'pregunta en dos colores', c1: 'Parte crema', c2: 'Parte roja', filtro: 'ninguno', t1: 'Primera parte (crema)', t2: 'Remate (rojo)', cuerpo: 'Línea roja pequeña debajo (opcional)',
@@ -385,6 +403,7 @@ const DESTINO = { arriba: .08, medio: .4, abajo: .66 };
 const J_SITIO = { centro: 'Centrado', abajo: 'Abajo a la izquierda' }, J_TAM = { grande: 'Titular grande', mediano: 'Titular mediano' }, J_MAY = { no: 'Como lo escribo', si: 'MAYÚSCULAS' }, J_VELO = { si: 'Oscurecer la foto', no: 'Foto tal cual' };
 // Letra del estilo 2 de sportsillustratedfc: la normal («knee slide») o la ancha inclinada («AGAINST ALL THE ODDS»).
 const LETRAS_SI = { normal: 'Normal', ancha: 'Ancha inclinada' };
+const SI_GROSOR = { cuenta: 'Gruesa', mas: 'Muy gruesa' }, SI_ESC = { auto: 'Como la cuenta', recta: 'Líneas rectas', poca: 'Escalera corta', escalera: 'Escalera' };
 const LETRAS_MIN = { normal: 'Normal', estrecha: 'Estrecha', remates: 'Con remates' };
 // Filtros de foto. Se hacen mezclando capas de color, sin tocar píxel a píxel, para que el móvil no se frene al arrastrar.
 const FILTROS = {
@@ -408,7 +427,9 @@ const F = {
   nsd3: t => `300 ${t}px "Noto Serif Display", Georgia, serif`, nsd5: t => `500 ${t}px "Noto Serif Display", Georgia, serif`,
   nsdc5: t => `500 extra-condensed ${t}px "Noto Serif Display", Georgia, serif`, nsdc6: t => `600 extra-condensed ${t}px "Noto Serif Display", Georgia, serif`,
   in6: t => `600 ${t}px "Inter", "Archivo", sans-serif`,
-  arx1: t => `100 expanded ${t}px "Archivo", sans-serif`, arx1i: t => `italic 100 expanded ${t}px "Archivo", sans-serif`, arx9i: t => `italic 900 expanded ${t}px "Archivo", sans-serif`,
+  in35: t => `350 ${t}px "Inter", "Archivo", sans-serif`, in55: t => `550 ${t}px "Inter", "Archivo", sans-serif`, in8: t => `800 ${t}px "Inter", "Archivo", sans-serif`,
+  ar6: t => `600 ${t}px "Archivo", sans-serif`,
+  zal2: t => `italic 200 ${t}px "Zalando Sans Expanded", "Archivo", sans-serif`, zal7: t => `italic 700 ${t}px "Zalando Sans Expanded", "Archivo", sans-serif`, zal9: t => `italic 900 ${t}px "Zalando Sans Expanded", "Archivo", sans-serif`,
   mont4: t => `400 ${t}px "Montserrat", "Inter", sans-serif`,
   lora: t => `400 ${t}px "Lora", Georgia, serif`, loraI: t => `italic 400 ${t}px "Lora", Georgia, serif`, hk4: t => `400 ${t}px "Hanken Grotesk", "Inter", sans-serif`,
   news7: t => `700 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`,
@@ -475,7 +496,7 @@ const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1
 let sombraW = null; // lienzo auxiliar para la sombra de winthletic
 let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
 F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
-const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', letraSI: 'normal', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', letraSI: 'normal', siGrosor: 'cuenta', siEsc: 'auto', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
@@ -520,6 +541,9 @@ function sanear() {
     if (!SITIOS[p.sitio]) p.sitio = 'auto';
     if (!LETRAS_MIN[p.letraMin]) p.letraMin = 'normal';
     if (!LETRAS_SI[p.letraSI]) p.letraSI = 'normal';
+    if (!SI_GROSOR[p.siGrosor]) p.siGrosor = 'cuenta';
+    if (!SI_ESC[p.siEsc]) p.siEsc = 'auto';
+    if (!Array.isArray(p.siMov) || !p.siMov.every(o => o === null || (o && isFinite(o.dx) && isFinite(o.dy)))) p.siMov = [];
     if (p.estilo === 'cartel') p.plantilla = '1';
     if (p.fondo !== 'negro') p.fondo = 'blanco';
     for (const c of ['t1', 't2', 'cuerpo', 'pastilla']) if (typeof p[c] !== 'string') p[c] = '';
@@ -861,16 +885,36 @@ function interior(p, W, H, paraGuardar) {
 // Texto con partes destacadas. Lo que va entre *asteriscos* se pinta con la segunda letra o el segundo color; « / » fuerza un salto de línea.
 let LS = 0; // separación entre letras, en proporción al tamaño (negativa = apretada)
 let WS = 1, EST = 1; // separación entre palabras (1 = la de la letra) y estirado a lo ancho (1 = sin estirar)
-const conLS = t => { if ('letterSpacing' in ctx) ctx.letterSpacing = (LS * t).toFixed(2) + 'px'; };
+let LSE = null; // separación entre letras de la parte destacada; null = la misma que el resto
+const conLS = (t, e) => { if ('letterSpacing' in ctx) ctx.letterSpacing = ((e && LSE !== null ? LSE : LS) * t).toFixed(2) + 'px'; };
 function trozos(texto) {
+  // Lo destacado puede pasar de una línea a la siguiente («*ALL / THE ODDS*») si los asteriscos están cerrados.
+  const cerrados = (texto.match(/\*/g) || []).length % 2 === 0; let abierto = 0;
   return texto.split(/\s+\/\s+|\n/).map(l => {
-    const out = []; let finEsp = true;
+    const out = [], base = cerrados ? abierto : 0; let finEsp = true;
+    abierto = (abierto + (l.match(/\*/g) || []).length) % 2;
     l.split('*').forEach((seg, i) => {
-      seg.split(/\s+/).filter(Boolean).forEach((pal, j) => out.push({ p: pal, e: i % 2 === 1, j: j === 0 && !finEsp && !/^\s/.test(seg) }));
+      seg.split(/\s+/).filter(Boolean).forEach((pal, j) => out.push({ p: pal, e: (i + base) % 2 === 1, j: j === 0 && !finEsp && !/^\s/.test(seg) }));
       if (seg) finEsp = /\s$/.test(seg);
     });
     return out;
   }).filter(l => l.length);
+}
+// Las palabras de la frase, por líneas, para elegir con el dedo cuáles van gruesas y cuáles empiezan línea; y la vuelta a texto.
+function palabras(texto) {
+  return trozos(texto).map(l => l.reduce((a, tk) => { tk.j && a.length ? a[a.length - 1].push(tk) : a.push([tk]); return a; }, []));
+}
+function aTexto(lineas) {
+  return lineas.map(l => {
+    let out = '', e = false;
+    l.forEach((pal, n) => pal.forEach((tk, i) => {
+      if (e && !tk.e) out += '*';
+      if (n && !i) out += ' ';
+      if (!e && tk.e) out += '*';
+      out += tk.p; e = tk.e;
+    }));
+    return out + (e ? '*' : '');
+  }).join(' / ');
 }
 function componer(texto, ancho, fN, fE, t) {
   conLS(t); ctx.font = fN(t);
@@ -878,7 +922,7 @@ function componer(texto, ancho, fN, fE, t) {
   for (const forzada of trozos(texto)) {
     let linea = [], w = 0;
     for (const tk of forzada) {
-      ctx.font = (tk.e ? fE : fN)(t); tk.w = ctx.measureText(tk.p).width * EST;
+      conLS(t, tk.e); ctx.font = (tk.e ? fE : fN)(t); tk.w = ctx.measureText(tk.p).width * EST;
       if (linea.length && !tk.j && w + esp + tk.w > ancho) { lineas.push({ tk: linea, w }); linea = []; w = 0; }
       tk.s = linea.length && !tk.j ? esp : 0; linea.push(tk); w += tk.s + tk.w;
     }
@@ -902,7 +946,7 @@ function pintarRico(b, x, y, alin, inter, fN, fE, cN, cE, campo) {
   conLS(b.t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   for (const l of b.lineas) {
     let xx = alin === 'centro' ? x - l.w / 2 : x; const yc = y + b.t * inter / 2;
-    for (const tk of l.tk) { xx += tk.s; ctx.font = (tk.e ? fE : fN)(b.t); ctx.fillStyle = tk.e ? cE : cN; if (EST === 1) ctx.fillText(tk.p, xx, yc); else { ctx.save(); ctx.translate(xx, yc); ctx.scale(EST, 1); ctx.fillText(tk.p, 0, 0); ctx.restore(); } xx += tk.w; }
+    for (const tk of l.tk) { xx += tk.s; conLS(b.t, tk.e); ctx.font = (tk.e ? fE : fN)(b.t); ctx.fillStyle = tk.e ? cE : cN; if (EST === 1) ctx.fillText(tk.p, xx, yc); else { ctx.save(); ctx.translate(xx, yc); ctx.scale(EST, 1); ctx.fillText(tk.p, 0, 0); ctx.restore(); } xx += tk.w; }
     y += b.t * inter; ancho = Math.max(ancho, l.w);
   }
   if (campo) zt.push({ campo, x: (alin === 'centro' ? x - ancho / 2 : x) - 24, y: y0 - 12, w: ancho + 48, h: y - y0 + 24 });
@@ -1036,7 +1080,7 @@ function cartel(p, W, H, paraGuardar) {
       if (pegada) encajarPegadas(filas, fuente, W);
       const alto0 = Math.min(...filas.map(f => f.yc - f.t / 2)), altoB = Math.max(...filas.map(f => f.yc + f.t / 2)) - alto0, arriba = -alto0;
       const y0 = p.sitio === 'medio' ? H * .45 - altoB / 2 : p.sitio === 'abajo' ? H * .87 - altoB : HT * (p.sitio === 'arriba' ? .05 : p.sep === 'amplia' ? .092 : .15);
-      if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), filas.some(f => f.c.tono === 'cristal') ? .4 : .82);
+      if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), filas.some(f => f.c.tono === 'cristal') ? .25 : pegada ? .5 : .82); // en sus páginas de 2026 el fondo no es negro: si se oscurece mucho, lo transparente se queda gris
       const fuerte = t => t === 'blanco' || t === 'suave' || t === 'solido';
       // Sombra corta justo debajo de la letra (medida: 5 px abajo, 38 %). Se recorta por dentro para que no ensucie las letras transparentes.
       // La época de las líneas separadas (2025) no lleva sombra.
@@ -1111,19 +1155,29 @@ function cartel(p, W, H, paraGuardar) {
       if (pie) { LS = .06; pintarRico(pie, x, H - 110 * u, 'izq', 1.2, F.media, F.negra, '#9b9b98', '#d8d8d4', 't1'); LS = 0; }
     } else {
       ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 10 * u; ctx.shadowOffsetY = u;
-      const c = look === 'si4' ? { fN: F.negra, fE: F.negra, t: 27.5, ls: -.04, ws: .8, inter: 1.16, may: true, alin: 'centro', sitio: 'arriba' }
-        : look === 'si2' && p.letraSI === 'ancha' ? { fN: F.arx1i, fE: F.arx9i, t: 40, ls: -.055, ws: .55, est: 1.36, inter: 1.35, may: true, alin: 'centro', sitio: 'medio', escalon: .07 }
-        : look === 'si2' ? { fN: F.fina, fE: F.in6, t: 52.9, ls: -.05, ws: .8, inter: 1.04, alin: 'centro', sitio: 'medio' }
-        : { fN: F.fina, fE: F.in6, t: 56, ls: -.05, ws: .8, inter: 1.06, alin: 'izq', sitio: 'abajo' };
-      const sitio = p.sitio !== 'auto' && SITIOS[p.sitio] ? p.sitio : c.sitio, izq = c.alin === 'izq', x = izq ? 96 * u : W / 2, an = izq ? W - 166 * u : W * .88;
-      LS = c.ls; WS = c.ws; EST = c.est || 1;
+      // Letras, grosores y separaciones: comparadas con 85 familias gratuitas sobre nueve páginas suyas (27/12/2026). La parte gruesa lleva su propia separación (lsE).
+      const mas = p.siGrosor === 'mas', ancha = look === 'si2' && p.letraSI === 'ancha';
+      const c = look === 'si4' ? { fN: F.ar6, fE: F.ar6, t: 28.4, ls: -.075, lsE: -.075, ws: 2.2, inter: 1.16, may: true, alin: 'centro', sitio: 'arriba' }
+        : ancha ? { fN: F.zal2, fE: mas ? F.zal9 : F.zal7, t: 45, ls: -.08, lsE: -.035, ws: 1.05, est: 1.26, inter: 1.222, may: true, alin: 'centro', sitio: 'medio' }
+        : look === 'si2' ? { fN: F.fina, fE: mas ? F.in8 : F.media, t: 51.4, ls: -.052, lsE: -.036, ws: 1, inter: 1.07, alin: 'centro', sitio: 'medio' }
+        : { fN: F.in35, fE: mas ? F.in8 : F.in55, t: 51.8, ls: -.05, lsE: -.036, ws: 1, inter: 1.06, alin: 'izq', sitio: 'abajo' };
+      const sitio = p.sitio !== 'auto' && SITIOS[p.sitio] ? p.sitio : c.sitio, izq = c.alin === 'izq', x = izq ? 97 * u : W / 2 + (ancha && p.siEsc === 'auto' ? 16 * u : 0), an = izq ? W - 166 * u : W * .88;
+      const esc = { recta: 0, poca: .03, escalera: .07 }[p.siEsc] ?? (ancha ? .07 : 0);
+      LS = c.ls; LSE = c.lsE; WS = c.ws; EST = c.est || 1;
       const t = c.t * u * k, campos = [[p.t1, 't1'], [p.t2, 't2']].filter(b => b[0].trim());
       // Las dos casillas van a un mismo tamaño: el de la que más tenga que encoger.
-      const tt = Math.min(t, ...campos.map(([tx]) => encajarRico(tx, t, t * .55, 3, an, c.fN, c.fE, c.may).t));
+      const cabe = tx => Math.max(3, trozos(tx).length);
+      const tt = Math.min(t, ...campos.map(([tx]) => encajarRico(tx, t, t * .55, cabe(tx), an, c.fN, c.fE, c.may).t));
       const filas = campos.flatMap(([tx, campo]) => encajarRico(tx, tt, tt, 9, an, c.fN, c.fE, c.may).lineas.map(l => ({ l, campo }))), n = filas.length, paso = tt * c.inter;
-      // Tres alturas, las que usa la cuenta: el rótulo arriba, la frase centrada a media altura y la de la izquierda abajo.
-      let y = sitio === 'arriba' ? HT * .186 - paso / 2 : sitio === 'medio' ? H * .495 - n * paso / 2 : H * .715 + paso / 2 - n * paso;
-      filas.forEach((f, i) => { y = pintarRico({ t: tt, lineas: [f.l] }, x + (c.escalon && n > 1 ? (i - (n - 1) / 2) * 2 * c.escalon * W : 0), y, c.alin, c.inter, c.fN, c.fE, BLANCO, BLANCO, f.campo); });
+      // Tres alturas, las que usa la cuenta: el rótulo arriba; la frase centrada, con la primera línea siempre a la misma altura; y la de la izquierda, con la última.
+      const y0 = sitio === 'arriba' ? HT * .186 - paso / 2 : sitio === 'medio' ? H * (ancha ? .4785 : .4808) - paso / 2 : H * .714 + paso / 2 - n * paso;
+      // Cada línea se puede además mover con el dedo (siMov, en proporción al ancho).
+      filas.forEach((f, i) => {
+        const m = (p.siMov || [])[i] || { dx: 0, dy: 0 }, xl = x + (izq ? i : (i - (n - 1) / 2)) * 2 * esc * W + m.dx * W;
+        pintarRico({ t: tt, lineas: [f.l] }, xl, y0 + i * paso + m.dy * W, c.alin, c.inter, c.fN, c.fE, BLANCO, BLANCO, f.campo);
+        zt[zt.length - 1].mover = i;
+      });
+      LSE = null;
       LS = 0; WS = 1; EST = 1;
     }
     marca(firma, W / 2, H - 58 * u, 'center', F.negra, 24 * u);
@@ -1188,7 +1242,7 @@ function cartel(p, W, H, paraGuardar) {
     }
     LS = 0; marca(firma, x, 72 * u, 'left', F.serif, 30 * u, CREMA);
   }
-  LS = 0; WS = 1; EST = 1; conLS(0); DY = 0;
+  LS = 0; LSE = null; WS = 1; EST = 1; conLS(0); DY = 0;
   ctx.restore();
   return [r];
 }
@@ -1330,7 +1384,19 @@ opciones('estilo', () => pag().estilo, v => {
   // El cartel lleva una sola foto: se queda la primera que hubiera. Al entrar se pone el filtro de su estilo y se enseñan los estilos.
   if (v === 'cartel') { p.plantilla = '1'; p.fotos = [p.fotos.find(Boolean)].filter(Boolean); p.filtro = LOOKS[p.look].filtro; elegida = 0; ficha = 'Estilo'; }
 }, [['portada', 'Portada con fotos'], ['interior', 'Interior con texto (madr7dismo)'], ['cartel', 'Foto con texto encima (6 cuentas)']]);
-const ponerLook = v => { const p = pag(); p.look = v; p.filtro = LOOKS[v].filtro; };
+const ponerLook = v => {
+  const p = pag();
+  // Al salir de sportsillustratedfc, la segunda línea vuelve a su casilla si no se ha tocado.
+  if (p.t2Antes && LOOKS[v].t2 && p.t1.endsWith(' / ' + p.t2Antes)) { p.t2 = p.t2Antes; p.t1 = p.t1.slice(0, -p.t2.length - 3); }
+  if (LOOKS[v].cuenta !== 'sportsillustratedfc') p.t2Antes = '';
+  if (p.look !== v) p.siMov = [];
+  p.look = v; p.filtro = LOOKS[v].filtro;
+};
+// En sportsillustratedfc hay una sola frase y las líneas se eligen en «Palabras»: lo que hubiera en la segunda casilla se une con un corte.
+function unirLineas(p) {
+  if (p.estilo !== 'cartel' || LOOKS[p.look].cuenta !== 'sportsillustratedfc' || !p.t2.trim() || p.cuerpo.trim()) return;
+  p.t2Antes = p.t1.trim() ? p.t2.trim() : ''; p.t1 = [p.t1.trim(), p.t2.trim()].filter(Boolean).join(' / '); p.t2 = '';
+}
 for (const sufijo of ['', '2']) {
   opciones(sufijo ? 'cuentaB' : 'cuentaA', () => LOOKS[pag().look].cuenta, v => { if (LOOKS[pag().look].cuenta !== v) ponerLook(Object.keys(LOOKS).find(c => LOOKS[c].cuenta === v)); }, iguales(CUENTAS));
   opciones('look' + sufijo, () => pag().look, ponerLook, Object.entries(LOOKS).map(([c, l]) => [c, l.n + ' · ' + l.que]));
@@ -1343,6 +1409,30 @@ opciones('jTam', ...dePagina('jTam'), Object.entries(J_TAM));
 opciones('jMay', ...dePagina('jMay'), Object.entries(J_MAY));
 opciones('jVelo', ...dePagina('jVelo'), Object.entries(J_VELO));
 opciones('letraSI', ...dePagina('letraSI'), Object.entries(LETRAS_SI));
+opciones('siGrosor', ...dePagina('siGrosor'), Object.entries(SI_GROSOR));
+opciones('siEsc', ...dePagina('siEsc'), Object.entries(SI_ESC));
+$('siVolver').addEventListener('click', () => { pag().siMov = []; refrescar(); });
+// Pestaña «Palabras»: un botón por palabra. En la primera fila se marca lo grueso; en la segunda, dónde empieza cada línea.
+grupos.push(() => {
+  const p = pag(); if (p.estilo !== 'cartel' || LOOKS[p.look].cuenta !== 'sportsillustratedfc') return;
+  const lineas = palabras(p.t1), lista = lineas.flatMap((l, i) => l.map((pal, j) => ({ pal, i, j }))), guardar = l => { p.t1 = aTexto(l.filter(x => x.length)); refrescar(); };
+  const poner = (caja, items, marcada, tocar) => {
+    const donde = caja.scrollLeft; caja.textContent = '';
+    for (const it of items) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = it.pal.map(tk => tk.p).join('');
+      b.setAttribute('aria-pressed', marcada(it)); b.addEventListener('click', () => tocar(it)); caja.appendChild(b);
+    }
+    caja.scrollLeft = donde;
+  };
+  poner($('siGruesa'), lista, it => it.pal.every(tk => tk.e), it => { const e = !it.pal.every(tk => tk.e); it.pal.forEach(tk => { tk.e = e; }); guardar(lineas); });
+  poner($('siLinea'), lista.slice(1), it => it.j === 0, it => {
+    if (it.j) lineas.splice(it.i, 1, lineas[it.i].slice(0, it.j), lineas[it.i].slice(it.j));
+    else lineas.splice(it.i - 1, 2, [...lineas[it.i - 1], ...lineas[it.i]]);
+    guardar(lineas);
+  });
+  $('siGruesa').hidden = $('siGruesaT').hidden = p.look === 'si4';
+  $('siVacia').hidden = lista.length > 0; $('siVolver').disabled = !(p.siMov || []).some(Boolean);
+});
 let lineaW = 0;
 const deW = k => [() => (pag().w || W_DEF)[lineaW][k], v => { const p = pag(); p.w = (p.w || W_DEF).map((o, i) => i === lineaW ? { ...o, [k]: v, ...(k === 'alin' ? { dx: 0, dy: 0 } : {}) } : { ...o }); }];
 opciones('wLinea', () => String(lineaW), v => { lineaW = +v; }, [['0', 'Línea 1'], ['1', 'Línea 2'], ['2', 'Línea 3']]);
@@ -1450,7 +1540,7 @@ $('verZoom').addEventListener('click', () => abrir('zoom'));
 // De la herramienta abierta se enseña un grupo de opciones cada vez; si tiene varios, salen pestañas para pasar de uno a otro.
 function verPanel() {
   const estilo = pag().estilo, todos = [...document.querySelectorAll('#panel .grupo')];
-  const vis = todos.filter(g => g.dataset.h === herramienta && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look === pag().look));
+  const vis = todos.filter(g => g.dataset.h === herramienta && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)));
   if (!vis.some(g => g.dataset.t === ficha)) ficha = vis[0] ? vis[0].dataset.t : '';
   todos.forEach(g => { g.hidden = !(vis.includes(g) && g.dataset.t === ficha); });
   const caja = $('fichas'), donde = caja.scrollLeft;
@@ -1468,6 +1558,7 @@ function verPanel() {
 
 function refrescar(cambioDePagina) {
   const p = pag(), n = total(p);
+  unirLineas(p);
   if (elegida >= n) elegida = Math.max(0, n - 1);
   const f = p.fotos[elegida];
   if (contexto === 'foto' && !f) contexto = 'pagina';
@@ -1537,7 +1628,7 @@ for (const c of CAMPOS) $(c).addEventListener('input', e => { pag()[c] = e.targe
 $('firma').addEventListener('input', e => { aspecto.firma = e.target.value; refrescar(); });
 // Intro pasa del titular a la segunda línea; en las demás casillas de una línea termina de escribir.
 for (const [id, sigue] of [['t1', 't2'], ['t2'], ['pastilla'], ['firma']])
-  $(id).addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); sigue ? editar(sigue) : cerrarEscribir(); });
+  $(id).addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); sigue && !(pag().estilo === 'cartel' && !LOOKS[pag().look].t2) ? editar(sigue) : cerrarEscribir(); });
 
 /* ---------- Páginas ---------- */
 $('duplicar').addEventListener('click', () => {
@@ -1678,7 +1769,7 @@ lienzo.addEventListener('pointerdown', e => {
   if (dedos.size === 1) {
     movido = false;
     const q = enLienzo(e), zona = textoEn(q), i = zona ? -1 : hueco(q);
-    arrastre = zona && zona.linea !== undefined && pag().estilo === 'cartel' ? { i: zona.linea } : null;
+    arrastre = !zona || pag().estilo !== 'cartel' ? null : zona.linea !== undefined ? { i: zona.linea } : zona.mover !== undefined ? { si: zona.mover } : null;
     if (i >= 0 && (i !== elegida || (pag().fotos[i] && contexto !== 'foto'))) {
       elegida = i;
       if (pag().fotos[i] && contexto !== 'foto') { contexto = 'foto'; herramienta = ''; }
@@ -1711,6 +1802,11 @@ lienzo.addEventListener('pointermove', e => {
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   movido = true;
   // Una línea de winthletic cogida con el dedo se mueve con él.
+  if (arrastre && arrastre.si !== undefined && dedos.size === 1) {
+    const p = pag(), W = lienzo.width, mov = [...(p.siMov || [])], m = mov[arrastre.si] || { dx: 0, dy: 0 };
+    mov[arrastre.si] = { dx: m.dx + dx / W, dy: m.dy + dy / W }; p.siMov = Array.from(mov, o => o || null);
+    dibujar('vista'); return;
+  }
   if (arrastre && dedos.size === 1) {
     const p = pag(), W = lienzo.width; lineaW = arrastre.i;
     p.w = (p.w || W_DEF).map((o, n) => n === arrastre.i ? { ...o, dx: (o.dx || 0) + dx / W, dy: (o.dy || 0) + dy / W } : { ...o });
@@ -1837,7 +1933,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 12';
+const VERSION = '27/12/2026 · 14';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
