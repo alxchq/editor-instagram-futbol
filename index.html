@@ -2088,11 +2088,19 @@ const ponerLook = (v, p = pag()) => {
 };
 // Pone un estilo de la galería en una página: 'portada', 'interior' o uno de los de «foto con texto encima».
 // El cartel lleva una sola foto: se queda la primera que hubiera, y entra con el filtro de su estilo.
+const liso = s => s.replace(/\*/g, '').replace(/\s+\/\s+/g, ' ');
 function ponerEstilo(p, clave) {
   const de = p.estilo, a = LOOKS[clave] ? 'cartel' : clave;
   if (de !== a) {
+    // Las marcas de «foto con texto encima» (*destacado* y « / » para saltar de línea) no valen en portada ni en texto: al salir se quitan
+    // y se guarda el original, que vuelve al regresar si no se ha escrito otra cosa. Así se puede ir probando estilos sin perder nada.
+    if (de === 'cartel') { p.rico = { t1: p.t1, t2: p.t2 }; p.t1 = liso(p.t1); p.t2 = liso(p.t2); }
     p.estilo = a; pasarTexto(p, de, a);
-    if (a === 'cartel') { p.plantilla = '1'; p.fotos = [p.fotos.find(Boolean)].filter(Boolean); ponerFiltro(p, filtroDe(p.look)); }
+    if (a === 'cartel') {
+      p.plantilla = '1'; p.fotos = [p.fotos.find(Boolean)].filter(Boolean); ponerFiltro(p, filtroDe(p.look));
+      if (p.rico) for (const k of ['t1', 't2']) if (typeof p.rico[k] === 'string' && liso(p.rico[k]) === p[k]) p[k] = p.rico[k];
+      p.rico = null;
+    }
   }
   if (a === 'cartel' && p.look !== clave) ponerLook(clave, p);
 }
@@ -2133,7 +2141,7 @@ function verGaleria() {
   // Aquí, solo la primera frase de la explicación; entera sale en Texto, junto a las casillas.
   $('ayudaLook2').textContent = `${e.nombre} (${e.de}). ${(e.ayuda.match(/^.*?[.!?»](?=\s|$)/) || [e.ayuda])[0]}` + (p.estilo === 'cartel' ? ' Cada estilo trae su filtro de foto; se cambia en Filtros.' : '');
   if (herramienta !== 'estilo' || contexto !== 'pagina') return;
-  const h = JSON.stringify([aspecto.formato, aspecto.firma, aspecto.firmaDonde, { ...p, estilo: 0, look: 0, filtro: 0, fInt: 0, dibujo: 0, tras: 0, t2Antes: 0, fotos: p.fotos.map(f => f && [f.id, f.zoom, f.px, f.py, !!f.entera]) }]);
+  const h = JSON.stringify([aspecto.formato, aspecto.firma, aspecto.firmaDonde, { ...p, estilo: 0, look: 0, filtro: 0, fInt: 0, dibujo: 0, tras: 0, t2Antes: 0, rico: 0, fotos: p.fotos.map(f => f && [f.id, f.zoom, f.px, f.py, !!f.entera]) }]);
   if (h === galeriaHuella) return;
   galeriaHuella = h; clearTimeout(relojGaleria); relojGaleria = setTimeout(() => pintarGaleria(h, 0), 150);
 }
@@ -2335,7 +2343,7 @@ function tiraPaginas() {
     mas.type = 'button'; mas.className = 'mas'; mas.textContent = '+'; mas.setAttribute('aria-label', 'Añadir una página');
     // Página nueva: como la última (su estilo y sus ajustes, sin texto ni foto) o una página de texto, según Preferencias. Tras una portada va siempre una de texto.
     mas.addEventListener('click', () => {
-      const u = paginas[paginas.length - 1], { fotos, siMov, t2Antes, ...resto } = u;
+      const u = paginas[paginas.length - 1], { fotos, siMov, t2Antes, rico, ...resto } = u;
       for (const c of CAMPOS) resto[c] = '';
       paginas.push(prefs.paginaNueva === 'igual' && u.estilo !== 'portada' ? nueva(resto) : nueva({ fondo: u.fondo, filtro: filtroFijo() || 'ninguno' }));
       actual = paginas.length - 1; elegida = 0; contexto = 'pagina'; refrescar(true);
