@@ -327,7 +327,7 @@ const total = p => PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
 const CUENTAS = ['winthletic', 'futnoire', 'viniivisuals', 'sportsillustratedfc', 'jessicaellyseblack', 'footballasabusiness'];
 const LOOKS = {
   dostonos: { cuenta: 'winthletic', n: 1, que: 'texto en tonos', c1: 'Línea 1', c2: 'Línea 2', c3: 'Línea 3', cuerpo: 'Línea 3 (opcional)', filtro: 'oscuro', t1: 'Línea 1', t2: 'Línea 2',
-    ayuda: 'Una sola letra y hasta tres líneas. En la pestaña «Líneas» eliges para cada una el tono (blanco, transparente o degradado), el tamaño y el lado. Entre *asteriscos*, la palabra cambia de tono. Letra original: Helvetica gruesa y apretada (de pago). Aquí: Inter 900 apretada, o tu propio archivo de letra.' },
+    ayuda: 'Una sola letra y hasta tres líneas. En la pestaña «Líneas» eliges para cada una el tono, el tamaño y el lado. Su regla: una sola parte manda en blanco y el resto se apaga. El cristal necesita una foto con luz o color detrás; sobre negro casi no se ve. Entre *asteriscos*, la palabra cambia de tono. Letra original: Helvetica gruesa y apretada (de pago). Aquí: Inter 900 apretada, o tu propio archivo de letra.' },
   cine: { cuenta: 'futnoire', n: 1, que: 'estrecha fina', c1: 'Línea fina', c2: 'Línea gruesa', filtro: 'cine', t1: 'Línea fina', t2: 'Segunda línea, más gruesa (opcional)',
     ayuda: 'Mayúsculas estrechas y finas, arriba. Letra original: parece Bebas Neue fina. Aquí: Oswald fina.' },
   fn2: { cuenta: 'futnoire', n: 2, que: 'ancha gruesa', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
@@ -358,16 +358,25 @@ const LOOKS = {
 for (const l of Object.values(LOOKS)) l.nombre = l.cuenta + ' ' + l.n;
 // Altura del texto en el cartel. «auto» es el sitio propio de cada estilo; las otras lo mueven sin cambiar nada más.
 // winthletic: cada línea lleva su tono, su tamaño y su lado. Los modelos son puntos de partida.
-const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', transp: 'Transparente', fondo: 'Muy transparente', degradado: 'Degradado', degradadoH: 'Degradado de lado' };
+// Tonos medidos sobre 51 palabras de sus páginas (27/12/2026, tabla en referencias-estilo/winthletic/ficha.md):
+// blanco = 255 puro; suave = blanco al 80 %; solido = gris 177 a blanco, tapa la foto; degradado = suma luz a la foto, de +43 a +120;
+// transp = suma +80 igual en toda la línea; cristal = la foto se ve a través de la letra con el doble de luz; reves = suma luz de +165 a +45.
+// Los degradados van siempre de izquierda a derecha, cada línea el suyo, y los de 2026 acaban en lo más claro.
+const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', solido: 'De gris a blanco', degradado: 'Transparente a claro', transp: 'Transparente', cristal: 'Cristal', reves: 'De claro a transparente' };
+const W_VIEJOS = { fondo: 'cristal', degradadoH: 'reves' }; // nombres de versiones anteriores
+const W_RAMPAS = { solido: [[0, 177], [.3, 177], [.42, 207], [.6, 234], [.78, 254], [1, 254]], degradado: [[0, 43], [.3, 43], [.45, 79], [.62, 101], [.78, 120], [1, 120]], reves: [[0, 166], [.5, 102], [1, 45]] };
 const W_TAMS = { p: 'Pequeña', m: 'Mediana', n: 'Mediana +', g: 'Grande', x: 'Gigante' };
 const W_ALIN = { izq: 'Izquierda', centro: 'Centro', der: 'Derecha' };
 const W_SEP = { pegadas: 'Pegadas', normal: 'Normal', amplia: 'Amplia' };
 const wl = (tono, tam, alin) => ({ tono, tam, alin });
 const W_MODELOS = {
   'Dos líneas': { sep: 'amplia', w: [wl('transp', 'n', 'centro'), wl('blanco', 'n', 'centro'), wl('blanco', 'n', 'centro')] },
-  'Palabra de fondo': { sep: 'normal', w: [wl('fondo', 'g', 'centro'), wl('blanco', 'm', 'centro'), wl('transp', 'p', 'centro')] },
-  'Gigante degradada': { sep: 'pegadas', w: [wl('blanco', 'p', 'izq'), wl('degradado', 'x', 'centro'), wl('transp', 'p', 'der')] },
-  'Gigante blanca': { sep: 'pegadas', w: [wl('transp', 'p', 'izq'), wl('suave', 'x', 'centro'), wl('transp', 'p', 'der')] } };
+  'Gigante transparente': { sep: 'pegadas', w: [wl('blanco', 'p', 'izq'), wl('degradado', 'x', 'centro'), wl('solido', 'p', 'der')] },
+  'Gigante de gris a blanco': { sep: 'pegadas', w: [wl('solido', 'p', 'izq'), wl('solido', 'x', 'centro'), wl('solido', 'p', 'der')] },
+  'Gigante blanca': { sep: 'pegadas', w: [wl('degradado', 'p', 'izq'), wl('blanco', 'x', 'centro'), wl('degradado', 'p', 'der')] },
+  'Gigante blanco suave': { sep: 'pegadas', w: [wl('blanco', 'p', 'izq'), wl('suave', 'x', 'centro'), wl('blanco', 'p', 'der')] },
+  'Todo cristal': { sep: 'pegadas', w: [wl('cristal', 'p', 'izq'), wl('cristal', 'x', 'centro'), wl('cristal', 'p', 'der')] },
+  'Palabra de fondo': { sep: 'normal', w: [wl('cristal', 'g', 'centro'), wl('blanco', 'm', 'centro'), wl('transp', 'p', 'centro')] } };
 const W_DEF = W_MODELOS['Dos líneas'].w;
 const SITIOS = { auto: 'La del estilo', arriba: 'Arriba', medio: 'En medio', abajo: 'Abajo' };
 const DESTINO = { arriba: .08, medio: .4, abajo: .66 };
@@ -438,7 +447,7 @@ const MODELOS = {
     { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'Dudaron de él.', t2: 'El tiempo le dio la razón.' },
     { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'Dijeron que no valía.', t2: 'Hoy nadie lo discute.' },
     { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'rodeado', t2: 'pero nunca superado.', sep: 'normal', w: W_MODELOS['Palabra de fondo'].w },
-    { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'esto ya es', t2: 'legado', sep: 'pegadas', w: W_MODELOS['Gigante degradada'].w } ] },
+    { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'esto ya es', t2: 'legado', sep: 'pegadas', w: W_MODELOS['Gigante transparente'].w } ] },
   Homenaje: { nota: 'Foto teñida de azul y un título mínimo', paginas: [
     { estilo: 'cartel', look: 'minimo', filtro: 'noche', t1: 'hey *jude*' },
     { estilo: 'cartel', look: 'cine', filtro: 'cine', t1: 'Una noche más.', t2: 'La de siempre.' } ] },
@@ -463,6 +472,7 @@ const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '' };
 const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS };
+let sombraW = null; // lienzo auxiliar para la sombra de winthletic
 let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
 F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
 const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', letraSI: 'normal', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
@@ -488,7 +498,7 @@ function sanear() {
     if (!BANDAS[p.banda]) p.banda = 'centro';
     if (p.estilo !== 'portada' && p.estilo !== 'cartel') p.estilo = 'interior';
     // Los antiguos winthletic 2 y 3 pasan a ser el único winthletic, con sus líneas ya puestas.
-    if (p.look === 'fantasma' || p.look === 'gigante') { const m = W_MODELOS[p.look === 'fantasma' ? 'Palabra de fondo' : 'Gigante degradada']; p.w = m.w; p.sep = m.sep; p.look = 'dostonos'; }
+    if (p.look === 'fantasma' || p.look === 'gigante') { const m = W_MODELOS[p.look === 'fantasma' ? 'Palabra de fondo' : 'Gigante transparente']; p.w = m.w; p.sep = m.sep; p.look = 'dostonos'; }
     // Los antiguos jessicaellyseblack 1 (portada centrada) y 2 (titular abajo) son ahora uno solo, con su colocación.
     if (p.look === 'j1') { p.look = 'revista'; p.jSitio = 'centro'; p.jTam = 'grande'; p.jMay = 'si'; }
     if (p.look === 'revista') {
@@ -503,6 +513,7 @@ function sanear() {
     // El antiguo «titular estrecho» de sportsillustratedfc se quitó (Alex, 27/12/2026): pasa a la frase de abajo.
     if (p.look === 'si3') { p.look = 'reportaje'; p.cuerpo = ''; }
     if (!LOOKS[p.look]) p.look = 'dostonos';
+    if (Array.isArray(p.w)) p.w = p.w.map(o => o && W_VIEJOS[o.tono] ? { ...o, tono: W_VIEJOS[o.tono] } : o);
     if (!Array.isArray(p.w) || p.w.length !== 3 || !p.w.every(o => o && W_TONOS[o.tono] && W_TAMS[o.tam] && W_ALIN[o.alin])) p.w = W_DEF;
     if (!W_SEP[p.sep]) p.sep = 'amplia';
     if (!FILTROS[p.filtro]) p.filtro = 'ninguno';
@@ -897,6 +908,70 @@ function pintarRico(b, x, y, alin, inter, fN, fE, cN, cE, campo) {
   if (campo) zt.push({ campo, x: (alin === 'centro' ? x - ancho / 2 : x) - 24, y: y0 - 12, w: ancho + 48, h: y - y0 + 24 });
   return y - DY;
 }
+// winthletic: la letra original lleva cuadrados el punto de la i y el punto final; Inter los lleva redondos. Con la letra gratuita se dibujan aparte.
+function letrero(c, texto, x, y) {
+  if (letraW || !/[i.]/.test(texto)) { c.fillText(texto, x, y); return; }
+  const limpio = texto.replace(/i/g, 'ı'), X = s => c.measureText(s).width, eq = c.measureText('x'), xh = eq.actualBoundingBoxAscent + eq.actualBoundingBoxDescent;
+  const base = y + eq.actualBoundingBoxDescent, arriba = y - eq.actualBoundingBoxAscent;
+  let ini = 0;
+  for (let i = 0; i <= limpio.length; i++) if (i === limpio.length || limpio[i] === '.') { if (i > ini) c.fillText(limpio.slice(ini, i), x + X(limpio.slice(0, ini)), y); ini = i + 1; }
+  for (let i = 0; i < limpio.length; i++) {
+    if (limpio[i] !== 'ı' && limpio[i] !== '.') continue;
+    const m = c.measureText(limpio[i]), xi = x + X(limpio.slice(0, i)), a = xi - m.actualBoundingBoxLeft, w = m.actualBoundingBoxRight + m.actualBoundingBoxLeft;
+    if (limpio[i] === '.') c.fillRect(a, base - w * .92, w, w * .92); else c.fillRect(a, arriba - xh * .375, w, xh * .275);
+  }
+}
+// winthletic, líneas pegadas: las líneas pequeñas se meten en el hueco que dejan los palos altos (b, d, l, i…) o los rabos (g, p, y…) de la palabra gigante,
+// como en sus páginas: «he doesn't need» acaba antes de la i de «noise» y la h de «champion» separa «comfort» de «has never built a».
+function encajarPegadas(filas, fuente, W) {
+  const G = filas.reduce((a, b) => b.t > a.t ? b : a), g = filas.indexOf(G), u = G.t;
+  fuente(G);
+  const eq = ctx.measureText('x'), xTop = G.yc - eq.actualBoundingBoxAscent, base = G.yc + eq.actualBoundingBoxDescent, aire = u * .045, lado = u * .045;
+  const estorbos = [[], []]; let xx = G.x, techo = xTop, suelo = base;
+  for (const tk of G.l.tk) {
+    xx += tk.s;
+    [...tk.p].forEach((ch, i, todo) => {
+      const x = xx + ctx.measureText(todo.slice(0, i).join('')).width, m = ctx.measureText(ch), t = G.yc - m.actualBoundingBoxAscent, s = G.yc + m.actualBoundingBoxDescent;
+      if (t < xTop - u * .06) { estorbos[0].push([(ch === 'd' ? x + m.width * .55 : x) - lado, x + m.width * (/[bhk]/.test(ch) ? .45 : 1) + lado]); techo = Math.min(techo, t); }
+      if (s > base + u * .06) { estorbos[1].push([x - lado, x + m.width + lado]); suelo = Math.max(suelo, s); }
+    });
+    xx += tk.w;
+  }
+  const colocar = (f, obs) => {
+    const a = G.x, b = G.x + G.l.w, w = f.l.w, alin = f.c.alin;
+    if (alin === 'centro') { const x = W / 2 - w / 2; return obs.some(o => x < o[1] && x + w > o[0]) ? null : { x }; }
+    // La derecha es la izquierda vista en un espejo.
+    const d = alin === 'der', E = d ? obs.map(o => [-o[1], -o[0]]).reverse() : obs, ini = d ? -b : a, fin = d ? -a : b, tope = d ? -W * .96 : W * .04;
+    let x0 = ini, resto = E;
+    if (E.length && E[0][0] <= ini + u * .02) { x0 = E[0][1]; resto = E.slice(1); } // la palabra empieza por letra alta: se arranca detrás de ella
+    const fino = resto.length ? resto[0][0] : fin + u * .1;
+    // Entera en el primer hueco, encogiéndola como mucho un 12 %; si no, sobresaliendo un poco por fuera.
+    const e = Math.min(1, (fino - x0) / w);
+    if (e >= .88) return { x: d ? -x0 - w * e : x0, e };
+    if (resto === E && E.length && fino - w >= Math.max(tope, ini - u * .5)) return { x: d ? -fino : fino - w };
+    // Partida en un solo punto, dejando que la letra alta pase entre dos palabras.
+    const pal = d ? [...f.l.tk].reverse() : f.l.tk; if (!resto.length || pal.some(t => t.j) || pal.length < 2) return null;
+    fuente(f); const esp = ctx.measureText(' ').width, hasta = resto[1] ? resto[1][0] : fin + u * .1, ancho = l => l.reduce((s, t) => s + t.w, 0) + esp * (l.length - 1);
+    let mejor = null;
+    for (let n = 1; n < pal.length; n++) {
+      const x = fino - ancho(pal.slice(0, n)); if (x < Math.max(tope, ini - u * .5) || (resto !== E && x < x0) || x > x0 + u * .3 || resto[0][1] + ancho(pal.slice(n)) > hasta) continue;
+      if (!mejor || Math.abs(x - x0) < Math.abs(mejor.x - x0)) mejor = { x, n };
+    }
+    if (!mejor) return null;
+    let x = mejor.x; const sitios = pal.map((t, i) => { if (i === mejor.n) x = resto[0][1]; const v = x; x += t.w + esp; return v; });
+    const xs = d ? sitios.map((v, i) => -v - pal[i].w).reverse() : sitios;
+    return { x: xs[0], tk: f.l.tk.map((t, i) => ({ ...t, s: i ? xs[i] - xs[i - 1] - f.l.tk[i - 1].w : 0 })) };
+  };
+  for (const [n, k] of [[g - 1, 0], [g + 1, 1]]) {
+    const f = filas[n]; if (!f || f.t > u * .6) continue;
+    const r = colocar(f, estorbos[k]), antes = f.yc;
+    if (r) { f.x = r.x; if (r.e < 1) { f.t *= r.e; f.l = { ...f.l, w: f.l.w * r.e, tk: f.l.tk.map(t => ({ ...t, w: t.w * r.e, s: t.s * r.e })) }; } if (r.tk) { f.l = { ...f.l, tk: r.tk, w: r.tk.reduce((s, t) => s + t.s + t.w, 0) }; } }
+    fuente(f); const mx = ctx.measureText('x'), mt = ctx.measureText(f.tx.replace(/\*/g, ''));
+    f.yc = k ? (r ? base : suelo) + aire + mt.actualBoundingBoxAscent : (r ? xTop : techo) - aire - mx.actualBoundingBoxDescent;
+    // Las líneas que haya más allá se mueven con ella.
+    for (let i = n + (k ? 1 : -1); filas[i]; i += k ? 1 : -1) filas[i].yc += f.yc - antes;
+  }
+}
 function cartel(p, W, H, paraGuardar) {
   const look = LOOKS[p.look] ? p.look : 'dostonos', k = TAMANOS[aspecto.tam], u = W / 1080, r = { x: 0, y: 0, w: W, h: H };
   const paginaTexto = look === 'reportaje' && !!p.cuerpo.trim();
@@ -936,54 +1011,69 @@ function cartel(p, W, H, paraGuardar) {
     DY = 0;
     const cfg = Array.isArray(p.w) ? p.w : W_DEF, sep = { pegadas: .96, normal: 1.36, amplia: 1.85 }[p.sep] || 1.85;
     const base = { p: cal(F.w, 'everyone said he was', 420, -.055), m: cal(F.w, 'but never outnumbered.', 541, -.055), n: cal(F.w, 'it’s the trigger.', 469, -.055), g: cal(F.w, 'surrounded', 624, -.055), x: cal(F.w, 'finished', 735, -.055) };
-    LS = -.055;
+    // Con las líneas pegadas (2026) las letras van menos apretadas y los tamaños son casi fijos: palabra gigante de unos 225 px sin pasar del 74 % del ancho, líneas pequeñas de 40.
+    const pegada = p.sep === 'pegadas', lsDe = tam => !pegada ? -.055 : tam === 'x' ? -.03 : -.012;
+    if (pegada) { base.p = 40 * u * k; base.m = 56 * u * k; base.x = 225 * u * k; }
     const filas = [];
     [[p.t1, 't1'], [p.t2, 't2'], [p.cuerpo, 'cuerpo']].forEach(([tx, campo], i) => {
       tx = (tx || '').trim(); if (!tx) return;
       const c = cfg[i]; let max = base[c.tam];
-      // La palabra gigante crece cuando es corta, hasta ocupar casi todo el ancho.
-      if (c.tam === 'x') { conLS(100); ctx.font = F.w(100); max = Math.min(Math.max(max, 100 * W * .74 / ctx.measureText(tx.replace(/\*/g, '')).width), max * 1.7); }
+      LS = lsDe(c.tam);
+      if (c.tam === 'x') { conLS(100); ctx.font = F.w(100); const cabe = 100 * W * .74 / ctx.measureText(tx.replace(/\*/g, '')).width; max = pegada ? Math.min(max, cabe) : Math.min(Math.max(max, cabe), max * 1.7); }
       // Primero se intenta en una sola línea, encogiendo; solo si no cabe se parte.
       let b = encajarRico(tx, max, max * .6, 1, W * .95, F.w, F.w);
       if (b && (b.lineas.length > 1 || b.lineas[0].w > W * .95)) b = encajarRico(tx, max * .85, max * .4, 3, W * .93, F.w, F.w);
-      if (b) for (const l of b.lineas) filas.push({ l, t: b.t, c, campo, i, tx });
+      if (b) for (const l of b.lineas) filas.push({ l, t: b.t, c, campo, i, tx, ls: LS });
     });
     if (filas.length) {
       const BW = Math.max(...filas.map(f => f.l.w));
-      let yc = 0; filas.forEach((f, i) => { if (i) yc += (filas[i - 1].t + f.t) / 2 * (filas[i - 1].campo === f.campo ? 1.08 : sep); f.yc = yc; });
-      const arriba = filas[0].t / 2, altoB = yc + arriba + filas[filas.length - 1].t / 2;
+      const fuente = f => { LS = f.ls; ctx.font = F.w(f.t); conLS(f.t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; };
+      let yc = 0; filas.forEach((f, i) => {
+        if (i) yc += (filas[i - 1].t + f.t) / 2 * (filas[i - 1].campo === f.campo ? 1.08 : sep); f.yc = yc;
+        const m = f.l.w < BW * .8 ? BW * .012 : 0;
+        f.x = f.c.alin === 'centro' ? W / 2 - f.l.w / 2 : f.c.alin === 'izq' ? W / 2 - BW / 2 + m : W / 2 + BW / 2 - f.l.w - m;
+      });
+      if (pegada) encajarPegadas(filas, fuente, W);
+      const alto0 = Math.min(...filas.map(f => f.yc - f.t / 2)), altoB = Math.max(...filas.map(f => f.yc + f.t / 2)) - alto0, arriba = -alto0;
       const y0 = p.sitio === 'medio' ? H * .45 - altoB / 2 : p.sitio === 'abajo' ? H * .87 - altoB : HT * (p.sitio === 'arriba' ? .05 : p.sep === 'amplia' ? .092 : .15);
-      if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), .82);
-      const fuerte = t => t === 'blanco' || t === 'suave';
+      if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), filas.some(f => f.c.tono === 'cristal') ? .4 : .82);
+      const fuerte = t => t === 'blanco' || t === 'suave' || t === 'solido';
+      // Sombra corta justo debajo de la letra (medida: 5 px abajo, 38 %). Se recorta por dentro para que no ensucie las letras transparentes.
+      // La época de las líneas separadas (2025) no lleva sombra.
+      const sombra = (texto, x, y, t) => {
+        const m = Math.ceil(t * .3 + 20 * u), an = ctx.measureText(texto).width, x0 = Math.floor(x - m), y0 = Math.floor(y - t * .7 - m);
+        const o = (sombraW = sombraW || document.createElement('canvas')).getContext('2d');
+        // El lienzo auxiliar solo crece: si se le cambia el tamaño cada vez, el navegador pierde la separación entre letras.
+        const an2 = Math.ceil(an + 2 * m), al2 = Math.ceil(t * 1.4 + 2 * m);
+        if (sombraW.width < an2) sombraW.width = an2; if (sombraW.height < al2) sombraW.height = al2;
+        o.save(); o.clearRect(0, 0, sombraW.width, sombraW.height);
+        o.font = F.w(t); if ('letterSpacing' in o) { o.letterSpacing = '0px'; o.letterSpacing = (LS * t).toFixed(2) + 'px'; }
+        o.textAlign = 'left'; o.textBaseline = 'middle'; o.fillStyle = '#000';
+        o.shadowColor = 'rgba(0,0,0,.42)'; o.shadowBlur = 6 * u; o.shadowOffsetY = 5 * u; letrero(o, texto, x - x0, y - y0);
+        o.shadowColor = 'transparent'; o.globalCompositeOperation = 'destination-out'; letrero(o, texto, x - x0, y - y0);
+        o.restore(); ctx.drawImage(sombraW, 0, 0, an2, al2, x0, y0, an2, al2);
+      };
       const pinta = (tk, x, y, t, tono, xa, xb) => {
         ctx.font = F.w(t); conLS(t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        if (fuerte(tono)) { ctx.fillStyle = tono === 'blanco' ? BLANCO : 'rgba(238,238,232,.93)'; ctx.fillText(tk.p, x, y); return; }
-        // Tono transparente: primero aclara lo que hay debajo, como un cristal, y encima va un blanco muy flojo.
         ctx.save(); ctx.shadowColor = 'transparent';
-        ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = `rgba(255,255,255,${tono === 'fondo' ? .45 : .85})`; ctx.fillText(tk.p, x, y);
-        ctx.globalCompositeOperation = 'source-over';
-        if (tono === 'degradado' || tono === 'degradadoH') {
-          const g = tono === 'degradado' ? ctx.createLinearGradient(0, y - t * .42, 0, y + t * .42) : ctx.createLinearGradient(xa, y - t * .3, xb, y + t * .3);
-          g.addColorStop(0, `rgba(255,255,255,${tono === 'degradado' ? .66 : .74})`); g.addColorStop(1, `rgba(255,255,255,${tono === 'degradado' ? .24 : .14})`);
-          ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 12 * u; ctx.shadowOffsetY = 5 * u; ctx.fillStyle = g;
-        } else ctx.fillStyle = `rgba(255,255,255,${tono === 'fondo' ? .1 : .34})`;
-        ctx.fillText(tk.p, x, y); ctx.restore();
-      };
-      // Sitio de cada fila: su lado, lo que se haya arrastrado con el dedo y, si va pegada a una palabra gigante que acaba o empieza en letra con rabo (g, j, p, q, y), se aparta para no quedar debajo.
-      const rabo = /[gjpqy]/;
-      filas.forEach((f, n) => {
-        const corta = f.l.w < BW * .8, m = corta ? BW * .012 : 0;
-        f.x = f.c.alin === 'centro' ? W / 2 - f.l.w / 2 : f.c.alin === 'izq' ? W / 2 - BW / 2 + m : W / 2 + BW / 2 - f.l.w - m;
-        const g = filas[n - 1];
-        if (g && p.sep === 'pegadas' && f.t < g.t * .5 && f.c.alin !== 'centro') {
-          const pal = g.l.tk[f.c.alin === 'der' ? g.l.tk.length - 1 : 0].p, letra = f.c.alin === 'der' ? pal[pal.length - 1] : pal[0];
-          if (rabo.test(letra)) { conLS(g.t); ctx.font = F.w(g.t); const an = ctx.measureText(letra).width + g.t * .02; f.x += f.c.alin === 'der' ? -an : an; }
+        if (p.sep !== 'amplia') sombra(tk.p, x, y, t);
+        if (tono === 'blanco') ctx.fillStyle = BLANCO;
+        else if (tono === 'suave') ctx.fillStyle = 'rgba(255,255,255,.8)';
+        else if (tono === 'cristal') { ctx.globalCompositeOperation = 'color-dodge'; ctx.fillStyle = '#808080'; }
+        else if (tono === 'transp') { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgb(80,80,80)'; }
+        else {
+          const g = ctx.createLinearGradient(xa, 0, xb, 0);
+          for (const [d, v] of W_RAMPAS[tono]) g.addColorStop(d, `rgb(${v},${v},${v})`);
+          if (tono !== 'solido') ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = g;
         }
-        f.x += (f.c.dx || 0) * W; f.y = y0 + arriba + f.yc + (f.c.dy || 0) * W;
-      });
+        letrero(ctx, tk.p, x, y); ctx.restore();
+      };
+      // Sitio de cada fila: su lado más lo que se haya arrastrado con el dedo.
+      for (const f of filas) { f.x += (f.c.dx || 0) * W; f.y = y0 + arriba + f.yc + (f.c.dy || 0) * W; }
       // Se pinta de mayor a menor, y a igual tamaño primero los tonos transparentes: lo pequeño y lo blanco quedan encima.
       for (const f of [...filas].sort((a, b) => b.t - a.t || fuerte(a.c.tono) - fuerte(b.c.tono))) {
-        let xx = f.x;
+        let xx = f.x; LS = f.ls;
         for (const tk of f.l.tk) { xx += tk.s; pinta(tk, xx, f.y, f.t, tk.e ? (fuerte(f.c.tono) ? 'transp' : 'blanco') : f.c.tono, f.x, f.x + f.l.w); xx += tk.w; }
         zt.push({ campo: f.campo, linea: f.i, x: f.x - 24, y: f.y - f.t * .6, w: f.l.w + 48, h: f.t * 1.2 });
       }
