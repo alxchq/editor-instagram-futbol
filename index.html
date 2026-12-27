@@ -1011,9 +1011,7 @@ function verCompartir() {
   try { puede = creadas.length > 0 && !!navigator.canShare?.({ files: archivos() }); } catch { }
   $('compartir').hidden = !puede;
   // Donde se puede compartir, ese es el botón principal y el de guardar pasa a segundo plano.
-  $('ayudaIg').textContent = puede
-    ? 'Al compartir, elige «Feed». Instagram las enseña en cuadrado: pulsa «Relación» y elige vertical para que salgan enteras.'
-    : 'Para publicarlas: guárdalas, abre Instagram, pulsa + y elige «Seleccionar varias». Son las últimas fotos de tu galería.';
+  $('ayudaIg').hidden = puede; // la ayuda de «guardar y abrir Instagram» solo hace falta donde no se puede compartir
   $('compartir').classList.toggle('principal', puede); $('todas').classList.toggle('principal', !puede);
 }
 $('compartir').addEventListener('click', async () => {
