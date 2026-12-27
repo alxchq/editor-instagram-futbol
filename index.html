@@ -15,8 +15,12 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se parte de un modelo (noticia, pospartido, cita), se ponen fotos propias y texto, y salen imágenes verticales: portadas con franja negra y titular dorado o naranja, y páginas interiores blancas o negras con texto, frase resaltada y foto, y fotos a toda página con el texto encima (dos tonos, palabra gigante, título mínimo, revista) y filtros de color. La firma se puede cambiar, mover o quitar. Collage, plantilla de noticias, creador de imágenes para redes.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,400;0,600;1,600&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300..900&family=Instrument+Serif&family=Inter+Tight:wght@800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@400&family=Newsreader:opsz,wght@72,600&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&family=Zalando+Sans+Expanded:ital,wght@1,200;1,700;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:wght@400&family=Hubot+Sans:wght@700&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300..900&family=Instrument+Serif&family=Inter+Tight:wght@800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@100;400&family=Newsreader:opsz,wght@72,250;72,450;72,600&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@300;500;700&family=Source+Serif+4:wght@400;600&family=Zalando+Sans+Expanded:ital,wght@1,200;1,700;1,900&display=swap">
 <style>
+/* URW Gothic: la copia libre de ITC Avant Garde (la que trae Ghostscript). No está en Google Fonts. */
+@font-face { font-family: "URW Gothic"; font-weight: 400; font-style: normal; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/urw-core35-fonts@1.1.0/fonts/URWGothic-Book.woff2) format("woff2"); }
+@font-face { font-family: "URW Gothic"; font-weight: 600; font-style: normal; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/urw-core35-fonts@1.1.0/fonts/URWGothic-Demi.woff2) format("woff2"); }
+@font-face { font-family: "URW Gothic"; font-weight: 600; font-style: italic; font-display: swap; src: url(https://cdn.jsdelivr.net/npm/urw-core35-fonts@1.1.0/fonts/URWGothic-DemiOblique.woff2) format("woff2"); }
 /* Esqueleto de aplicación de móvil: una sola pantalla que no se desplaza. Arriba, lo general (nuevo, deshacer, crear); en el centro, la imagen
    lo más grande que quepa; debajo, las páginas; abajo, la barra de herramientas, que cambia según lo que esté elegido. Cada herramienta abre
    una franja de opciones justo encima de la barra. Al escribir, la casilla sube arriba del todo para que el teclado no la tape. Siempre oscuro. */
@@ -223,6 +227,12 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
       <div class="fila" id="jVelo"></div>
       <p>Centrado es su portada; abajo a la izquierda, sus páginas interiores. Al cambiar de sitio se pone el tamaño de titular que usa la cuenta ahí; se puede cambiar después. La cuenta oscurece siempre la foto para que el texto blanco se lea; con una foto ya oscura, «Foto tal cual».</p>
     </div>
+    <div class="grupo" data-h="texto" data-t="Letra y luz" data-solo="cartel" data-look="fn4">
+      <div class="fila" id="fnLetra"></div>
+      <div class="fila" id="fnLuz"></div>
+      <div class="fila" id="fnMay"></div>
+      <p>Al cambiar de letra se ponen la luz y las mayúsculas que usa la cuenta con ella; se pueden cambiar después.</p>
+    </div>
     <div class="grupo" data-h="texto" data-t="Posición" data-solo="portada"><div class="fila" id="banda"></div></div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="portada"><div class="fila" id="letra"></div></div>
     <div class="grupo" data-h="texto" data-t="Palabras" data-solo="cartel" data-look="si4 si2 reportaje economica">
@@ -367,16 +377,14 @@ const CUENTAS = ['winthletic', 'futnoire', 'viniivisuals', 'sportsillustratedfc'
 const LOOKS = {
   dostonos: { cuenta: 'winthletic', n: 1, que: 'texto en tonos', c1: 'Línea 1', c2: 'Línea 2', c3: 'Línea 3', cuerpo: 'Línea 3 (opcional)', filtro: 'oscuro', t1: 'Línea 1', t2: 'Línea 2',
     ayuda: 'Una sola letra y hasta tres líneas. En la pestaña «Líneas» eliges para cada una el tono, el tamaño y el lado. Su regla: una sola parte manda en blanco y el resto se apaga. El cristal necesita una foto con luz o color detrás; sobre negro casi no se ve. Entre *asteriscos*, la palabra cambia de tono. Letra original: Helvetica gruesa y apretada (de pago). Aquí: Inter 900 apretada, o tu propio archivo de letra.' },
-  cine: { cuenta: 'futnoire', n: 1, que: 'estrecha fina', c1: 'Línea fina', c2: 'Línea gruesa', filtro: 'cine', t1: 'Línea fina', t2: 'Segunda línea, más gruesa (opcional)',
-    ayuda: 'Mayúsculas estrechas y finas, arriba. Letra original: parece Bebas Neue fina. Aquí: Oswald fina.' },
-  fn2: { cuenta: 'futnoire', n: 2, que: 'ancha gruesa', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
-    ayuda: 'Mayúsculas anchas y gruesas, pequeñas, arriba. Letra original: parece Neue Machina (de pago). Aquí: Space Grotesk.' },
-  fn3: { cuenta: 'futnoire', n: 3, que: 'fina redonda', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
-    ayuda: 'Letra fina y redonda, arriba. Vale en minúsculas («Third time.») o en mayúsculas. Letra original sin confirmar (del tipo Neue Montreal fina). Aquí: Outfit fina.' },
-  fn4: { cuenta: 'futnoire', n: 4, que: 'dos líneas con cursiva', c1: 'Línea 1', c2: 'Línea 2', filtro: 'cine', t1: 'Primera línea', t2: 'Segunda línea',
-    ayuda: 'Dos líneas pequeñas arriba; entre *asteriscos*, en cursiva. Letra original sin confirmar (del tipo Neue Montreal). Aquí: Hanken Grotesk.' },
-  fn5: { cuenta: 'futnoire', n: 5, que: 'con remates', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
-    ayuda: 'Letra fina con remates, arriba. Letra original: parece Editorial New fina (de pago). Aquí: Noto Serif Display fina.' },
+  fn3: { cuenta: 'futnoire', n: 1, que: 'fina de puntas redondas', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
+    ayuda: 'La de Messi, «Third time.». Una línea fina con las puntas redondeadas, sin efecto. Entre *asteriscos*, más gruesa. Letra original sin identificar. Aquí: Montserrat fina con las puntas redondeadas.' },
+  fn4: { cuenta: 'futnoire', n: 2, que: 'Avant Garde fina o gruesa', c1: 'Línea 1', c2: 'Línea 2', filtro: 'cine', t1: 'Primera línea', t2: 'Segunda línea (opcional)',
+    ayuda: 'La de Haaland («TIME TO CHOOSE, HAALAND.») y la de Mbappé («Arsenal falls. / Real Madrid stays perfect.») son la misma letra: fina en una, gruesa y con luz alrededor en la otra. Se elige en «Letra y luz». Entre *asteriscos*: gruesa si la letra es fina, cursiva si es gruesa. Letra original: ITC Avant Garde (de pago). Aquí: URW Gothic, su copia libre, con las mismas medidas.' },
+  fn2: { cuenta: 'futnoire', n: 3, que: 'ancha gruesa', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
+    ayuda: 'La de Lamine Yamal, «COLDEST CELEBRATIONS. 2026». Mayúsculas anchas y gruesas, pequeñas, en blanco apagado. Letra original: parece Neue Machina (de pago). Aquí: Hubot Sans, la gratuita más parecida.' },
+  fn5: { cuenta: 'futnoire', n: 4, que: 'con remates', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
+    ayuda: 'La de Bellingham, «Milan Retro Jersey ›». Fina con remates, sin efecto. Entre *asteriscos*, más gruesa. Letra original: parece Editorial New fina (de pago). Aquí: Newsreader fina, la gratuita más parecida.' },
   minimo: { cuenta: 'viniivisuals', n: 1, que: 'título mínimo', c1: 'Título', c2: '2.ª línea', filtro: 'noche', t1: 'Título (1 a 3 palabras)', t2: 'Segunda línea (opcional)',
     ayuda: 'Un título muy pequeño sobre el jugador. Entre *asteriscos*, más grueso. Lo hace el filtro Azul noche. Letra original: parece Helvetica media (de pago). Aquí: Inter.' },
   v2: { cuenta: 'viniivisuals', n: 2, que: 'grito apilado', c1: 'Líneas', c2: 'Otra línea', filtro: 'noche', t1: 'Líneas (separa con « / »)', t2: 'Otra línea (opcional)',
@@ -450,10 +458,9 @@ const F = {
   osw3: t => `300 ${t}px "Oswald", "Arial Narrow", sans-serif`, osw5: t => `500 ${t}px "Oswald", "Arial Narrow", sans-serif`,
   serif: t => `600 ${t}px "Source Serif 4", Georgia, serif`, serif4: t => `400 ${t}px "Source Serif 4", Georgia, serif`,
   mono: t => `400 ${t}px "IBM Plex Mono", ui-monospace, monospace`, arch: t => `700 ${t}px "Archivo", sans-serif`,
-  osw2: t => `200 ${t}px "Oswald", "Arial Narrow", sans-serif`, sg7: t => `700 ${t}px "Space Grotesk", "Archivo", sans-serif`,
-  out3: t => `300 ${t}px "Outfit", "Inter", sans-serif`, out5: t => `500 ${t}px "Outfit", "Inter", sans-serif`,
-  hk6: t => `600 ${t}px "Hanken Grotesk", "Inter", sans-serif`, hk6i: t => `italic 600 ${t}px "Hanken Grotesk", "Inter", sans-serif`,
-  nsd3: t => `300 ${t}px "Noto Serif Display", Georgia, serif`, nsd5: t => `500 ${t}px "Noto Serif Display", Georgia, serif`,
+  av4: t => `400 ${t}px "URW Gothic", "Century Gothic", "Montserrat", sans-serif`, av6: t => `600 ${t}px "URW Gothic", "Century Gothic", "Montserrat", sans-serif`, av6i: t => `italic 600 ${t}px "URW Gothic", "Century Gothic", "Montserrat", sans-serif`,
+  hub7: t => `700 ${t}px "Hubot Sans", "Archivo", sans-serif`, mont1: t => `100 ${t}px "Montserrat", "Inter", sans-serif`,
+  news2: t => `250 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`, news4: t => `450 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`,
   nsdc5: t => `500 extra-condensed ${t}px "Noto Serif Display", Georgia, serif`, nsdc6: t => `600 extra-condensed ${t}px "Noto Serif Display", Georgia, serif`,
   in6: t => `600 ${t}px "Inter", "Archivo", sans-serif`,
   in35: t => `350 ${t}px "Inter", "Archivo", sans-serif`, in55: t => `550 ${t}px "Inter", "Archivo", sans-serif`, in8: t => `800 ${t}px "Inter", "Archivo", sans-serif`,
@@ -466,18 +473,25 @@ const F = {
 // Estilos de «título suelto»: una o dos líneas centradas. El tamaño no se pone a ojo: se calcula para que la frase de la captura
 // de referencia (ref) mida lo mismo que en el original (píxeles sobre 1080 de ancho). y = altura del centro de la primera línea.
 const TIT = {
-  cine:   { f: [F.osw2, F.osw5], ref: ['IN ANOTHER LIFE.', 295], ls: 0, may: true, y: .126, f2: F.osw5 },
-  fn2:    { f: [F.sg7, F.sg7], ref: ['COLDEST CELEBRATIONS. 2026', 513], ls: .01, may: true, y: .097 },
-  fn3:    { f: [F.out3, F.out5], ref: ['Third time.', 307], ls: -.04, y: .142 },
-  fn4:    { f: [F.hk6, F.hk6i], ref: ['Real Madrid stays perfect. 6/6.', 437], ls: -.04, y: .095, inter: 1.22 },
-  fn5:    { f: [F.nsd3, F.nsd5], ref: ['Milan Retro Jersey ›', 396], ls: -.035, y: .101 },
   minimo: { f: [F.in6, F.negra], ref: ['calma, london', 238], ls: -.03, y: .27 },
   v2:     { f: [F.negra, F.negra], ref: ['BRUNO!', 207], ls: -.03, may: true, y: .215, inter: .98 },
   v3:     { f: [F.nsdc5, F.nsdc5], ref: ['5 MINS', 238], ls: -.01, may: true, y: .228, inter: .92, f2: F.in6, ref2: ['2 GOALS', 203], ls2: -.03 },
 };
 
+// futnoire, medido sobre sus portadas (27/12/2026; 1080 × 1440). t = tamaño; base = línea base del primer renglón desde arriba; ls = separación entre letras;
+// ws = entre palabras; ancho = lo que ocupa su frase; borde = trazo de punta redonda que engorda la letra; luz = halo blanco. Ninguna lleva sombra.
+const FN = {
+  fn3: () => ({ f: [F.mont1, F.mont1], t: 63.6, base: 227.6, ls: -.043, ws: 1, inter: 1.15, borde: [.029, .085] }),
+  fn4: p => p.fnLetra === 'fina' ? { f: [F.av4, F.av6], t: 30.65, base: 147, ls: -.0638, lsE: -.036, ws: 1.1, inter: 1.2 } : { f: [F.av6, F.av6i], t: 32, base: 147.6, ls: -.036, ws: 1, inter: 1.2 },
+  fn2: () => ({ f: [F.hub7, F.hub7], t: 30, base: 150, ls: .006, ws: 1.7, inter: 1.3, may: true, color: '#d9d9d9' }),
+  fn5: () => ({ f: [F.news2, F.news4], t: 54.2, base: 165, ls: -.07, ws: 1.08, inter: 1.08 }),
+};
+const FN_LETRA = { gruesa: 'Gruesa (Mbappé)', fina: 'Fina (Haaland)' }, FN_LUZ = { si: 'Con luz', no: 'Sin luz' }, FN_MAY = { no: 'Como lo escribo', si: 'MAYÚSCULAS' };
+// Lo que lleva cada letra en la cuenta: la gruesa, luz y minúsculas; la fina, mayúsculas y sin luz.
+const FN_PROPIO = { gruesa: { fnLuz: 'si', fnMay: 'no' }, fina: { fnLuz: 'no', fnMay: 'si' } };
+
 // Dónde empieza el texto en cada estilo (fracción del alto), para saber cuánto hay que moverlo.
-const ORIGEN = { dostonos: .09, fantasma: .17, gigante: .15, revista: .62, ...Object.fromEntries(Object.entries(TIT).map(([c, v]) => [c, v.y - .02])) };
+const ORIGEN = { dostonos: .09, fantasma: .17, gigante: .15, revista: .62, fn2: .085, fn3: .125, fn4: .085, fn5: .087, ...Object.fromEntries(Object.entries(TIT).map(([c, v]) => [c, v.y - .02])) };
 
 // Modelos para empezar rápido. Los textos son de ejemplo: se escriben encima.
 const MODELOS = {
@@ -500,7 +514,7 @@ const MODELOS = {
     { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'esto ya es', t2: 'legado', sep: 'pegadas', w: W_MODELOS['Gigante transparente'].w } ] },
   Homenaje: { nota: 'Foto teñida de azul y un título mínimo', paginas: [
     { estilo: 'cartel', look: 'minimo', filtro: 'noche', t1: 'hey *jude*' },
-    { estilo: 'cartel', look: 'cine', filtro: 'cine', t1: 'Una noche más.', t2: 'La de siempre.' } ] },
+    { estilo: 'cartel', look: 'fn4', filtro: 'cine', t1: 'Una noche más.', t2: 'La de siempre.' } ] },
   Revista: { nota: 'Portada con titular centrado y una página con texto', paginas: [
     { estilo: 'cartel', look: 'revista', jSitio: 'centro', jTam: 'grande', jMay: 'si', t1: 'Se va uno. / Llega otro.', cuerpo: 'El próximo gran movimiento del Madrid.' },
     { estilo: 'cartel', look: 'revista', jSitio: 'abajo', jTam: 'mediano', jMay: 'no', t1: 'Lo que ha cambiado', cuerpo: 'Explica aquí la idea en dos o tres frases cortas, con el dato que la sostiene.' } ] },
@@ -525,7 +539,7 @@ const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1
 let sombraW = null; // lienzo auxiliar para la sombra de winthletic
 let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
 F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
-const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', letraSI: 'normal', siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', letraSI: 'normal', fnLetra: 'gruesa', fnLuz: 'si', fnMay: 'no', siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
@@ -562,6 +576,11 @@ function sanear() {
     if (!J_VELO[p.jVelo]) p.jVelo = 'si';
     // El antiguo «titular estrecho» de sportsillustratedfc se quitó (Alex, 27/12/2026): pasa a la frase de abajo.
     if (p.look === 'si3') { p.look = 'reportaje'; p.cuerpo = ''; }
+    // La antigua futnoire 1 («In another life.», Bebas fina) se quitó (Alex, 27/12/2026): pasa a la fina de Avant Garde, también en mayúsculas.
+    if (p.look === 'cine') { p.look = 'fn4'; p.fnLetra = 'fina'; Object.assign(p, FN_PROPIO.fina); }
+    if (!FN_LETRA[p.fnLetra]) p.fnLetra = 'gruesa';
+    if (!FN_LUZ[p.fnLuz]) p.fnLuz = FN_PROPIO[p.fnLetra].fnLuz;
+    if (!FN_MAY[p.fnMay]) p.fnMay = FN_PROPIO[p.fnLetra].fnMay;
     if (!LOOKS[p.look]) p.look = 'dostonos';
     if (Array.isArray(p.w)) p.w = p.w.map(o => o && W_VIEJOS[o.tono] ? { ...o, tono: W_VIEJOS[o.tono] } : o);
     if (!Array.isArray(p.w) || p.w.length !== 3 || !p.w.every(o => o && W_TONOS[o.tono] && W_TAMS[o.tam] && W_ALIN[o.alin])) p.w = W_DEF;
@@ -1158,6 +1177,36 @@ function cartel(p, W, H, paraGuardar) {
       }
     }
     marca(firma, W / 2, H - 58 * u, 'center', F.w, 26 * u);
+  } else if (FN[look]) {
+    velo(0, H * .42, .5); ctx.shadowColor = 'transparent';
+    const c = FN[look](p), [fN, fE] = c.f, luz = look === 'fn4' && p.fnLuz === 'si', may = c.may || (look === 'fn4' && p.fnMay === 'si');
+    LS = c.ls; LSE = c.lsE ?? null; WS = c.ws;
+    const t = c.t * u * k, an = W * .86;
+    // Primero al tamaño exacto medido; si no cabe, encogiendo.
+    const caja = (s, max) => { const l = componer(may ? s.trim().toUpperCase() : s.trim(), an, fN, fE, max); return !l.length ? null : l.length <= 4 && l.every(o => o.w <= an) ? { t: max, lineas: l } : encajarRico(s, max, t * .5, 4, an, fN, fE, may); };
+    const b1 = caja(p.t1, t), b2 = caja(p.t2, b1 ? b1.t : t);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = ctx.lineCap = 'round';
+    const pinta = lejos => {
+      let y = c.base / 1440 * HT + DY;
+      for (const [campo, b] of [['t1', b1], ['t2', b2]]) {
+        if (!b) continue;
+        const y0 = y; let ancho = 0;
+        for (const l of b.lineas) {
+          let xx = W / 2 - l.w / 2 - lejos;
+          for (const tk of l.tk) {
+            xx += tk.s; conLS(b.t, tk.e); ctx.font = (tk.e ? fE : fN)(b.t); ctx.fillStyle = ctx.strokeStyle = c.color || BLANCO; ctx.fillText(tk.p, xx, y);
+            if (c.borde) { ctx.lineWidth = b.t * c.borde[tk.e ? 1 : 0]; ctx.strokeText(tk.p, xx, y); }
+            xx += tk.w;
+          }
+          ancho = Math.max(ancho, l.w); y += b.t * c.inter;
+        }
+        zt.push({ campo, x: W / 2 - ancho / 2 - 24, y: y0 - b.t - 8, w: ancho + 48, h: y - y0 + 16 });
+      }
+    };
+    // La luz es un halo blanco pegado a las letras: medido, se apaga a unos 9 px. Se pinta solo el halo, con las letras fuera del lienzo, para no engordarlas.
+    if (luz) { ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.55)'; ctx.shadowBlur = t * .3; ctx.shadowOffsetY = 0; ctx.shadowOffsetX = W * 3; pinta(W * 3); ctx.restore(); zt = zt.filter(z => z.campo !== 't1' && z.campo !== 't2'); }
+    pinta(0);
+    LSE = null; WS = 1; LS = .14; marca(firma.toUpperCase(), W / 2, H - 52 * u, 'center', F.negra, 15 * u, 'rgba(255,255,255,.8)');
   } else if (tit) {
     velo(0, H * Math.min(.75, tit.y + .3), tit.y > .3 ? .3 : .5);
     const [fN, fE] = tit.f, f2 = tit.f2 || fN, inter = tit.inter || 1.2;
@@ -1520,6 +1569,9 @@ opciones('jSitio', () => pag().jSitio, v => { const p = pag(); if (p.jSitio !== 
 opciones('jTam', ...dePagina('jTam'), Object.entries(J_TAM));
 opciones('jMay', ...dePagina('jMay'), Object.entries(J_MAY));
 opciones('jVelo', ...dePagina('jVelo'), Object.entries(J_VELO));
+opciones('fnLetra', () => pag().fnLetra, v => { const p = pag(); if (p.fnLetra !== v) { p.fnLetra = v; Object.assign(p, FN_PROPIO[v]); } }, Object.entries(FN_LETRA));
+opciones('fnLuz', ...dePagina('fnLuz'), Object.entries(FN_LUZ));
+opciones('fnMay', ...dePagina('fnMay'), Object.entries(FN_MAY));
 opciones('letraSI', ...dePagina('letraSI'), Object.entries(LETRAS_SI));
 opciones('siGrosor', ...dePagina('siGrosor'), Object.entries(SI_GROSOR));
 opciones('siEsc', ...dePagina('siEsc'), Object.entries(SI_ESC));
@@ -2065,7 +2117,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 15';
+const VERSION = '27/12/2026 · 16';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
