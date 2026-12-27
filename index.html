@@ -182,6 +182,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     <div class="grupo" data-h="texto" data-t="Color titular" data-solo="portada"><div class="fila" id="color1"></div></div>
     <div class="grupo" data-h="texto" data-t="Color 2.ª línea" data-solo="portada"><div class="fila" id="color2"></div></div>
     <div class="grupo" data-h="texto" data-t="Fondo" data-solo="interior"><div class="fila" id="fondo"></div></div>
+    <div class="grupo" data-h="texto" data-t="Estilo" data-solo="interior"><div class="fila" id="interior"></div></div>
 
     <div class="grupo" data-h="tipo" data-t="Tipo"><div class="fila" id="estilo"></div></div>
 
@@ -288,9 +289,9 @@ const EJEMPLOS = new Set(Object.values(MODELOS).flatMap(m => m.paginas.flatMap(p
 
 /* ---------- Estado ---------- */
 // Aspecto y firma: se recuerdan entre visitas. Las fotos del carrusel no se guardan en ningún sitio.
-const aspecto = { formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas',
+const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas',
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '' };
-const VALIDOS = { formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
+const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS };
 const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
@@ -308,7 +309,7 @@ function leerGuardado() {
   } catch (e) { return {}; }
 }
 function sanear() {
-  const base = { formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal' };
+  const base = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal' };
   for (const k of Object.keys(VALIDOS)) if (!VALIDOS[k][aspecto[k]]) aspecto[k] = base[k];
   for (const p of paginas) {
     if (!PLANTILLAS[p.plantilla]) p.plantilla = '1';
@@ -535,7 +536,7 @@ function interior(p, W, H, paraGuardar) {
   ctx.fillStyle = claro ? '#ffffff' : '#000000'; ctx.fillRect(0, 0, W, H);
 
   // Frase resaltada: se encoge hasta caber en una línea.
-  // Variantes de la página interior (propuesta del 27/12/2026, sin botón todavía): 'clasico' es la de siempre.
+  // Estilos de la página interior. Alex eligió 'bloque' el 27/12/2026; 'clasico' es el anterior y sigue como opción. 'subrayado' y 'dorado' se propusieron y no tienen botón.
   // 'bloque': letra estrecha de las portadas, frase en bloque negro y contador. 'subrayado': barra dorada y frase subrayada. 'dorado': letra estrecha y frase en dorado, sin bloque.
   const v = aspecto.interior || 'clasico', estrecha = v === 'bloque' || v === 'dorado', izq = v === 'subrayado';
   const fCuerpo = estrecha ? fuenteTitular : t => `600 ${t}px ${TEXTO}`, inter = estrecha ? 1.2 : 1.32;
@@ -746,6 +747,7 @@ function pasarTexto(p, a) {
 opciones('estilo', () => pag().estilo, v => { const p = pag(); if (p.estilo !== v) { p.estilo = v; pasarTexto(p, v); } }, [['portada', 'Portada con fotos'], ['interior', 'Interior con texto']]);
 opciones('banda', ...dePagina('banda'), Object.entries(BANDAS));
 opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro']]);
+opciones('interior', ...deAspecto('interior'), [['bloque', 'Bloque negro'], ['clasico', 'Clásico amarillo']]);
 opciones('plantilla', ...dePagina('plantilla'), iguales(Object.keys(PLANTILLAS)), pintarPlantilla);
 opciones('letra', ...deAspecto('letra'), iguales(Object.keys(LETRAS)), pintarLetra);
 opciones('tam', ...deAspecto('tam'), iguales(Object.keys(TAMANOS)));
@@ -1199,7 +1201,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 3';
+const VERSION = '27/12/2026 · 4';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
