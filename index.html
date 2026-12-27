@@ -212,7 +212,7 @@ a.boton:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
     <p id="avisoHoja" hidden></p>
     <button type="button" class="principal" id="todas" hidden>Guardar todas</button>
     <button type="button" id="compartir" hidden>Compartir en Instagram</button>
-    <a class="boton" id="abrirIg" href="https://www.instagram.com/" target="_blank" rel="noopener">Abrir Instagram</a>
+    <a class="boton" id="abrirIg" href="instagram://camera" target="_blank" rel="noopener">Abrir Instagram</a>
     <p id="ayudaIg">Para publicarlas: guárdalas, abre Instagram, pulsa + y elige «Seleccionar varias». Son las últimas fotos de tu galería.</p>
     <div id="resultado"></div>
     <p id="ayudaGuardar">Si el botón de guardar no aparece o falla, mantén pulsada la imagen y elige guardarla en Fotos.</p>
@@ -993,6 +993,17 @@ $('compartir').addEventListener('click', async () => {
     $('compartir').hidden = true;
     avisar('Aquí no se puede compartir directamente. Guarda las imágenes y pulsa «Abrir Instagram».');
   }
+});
+// Abrir Instagram: el enlace llama a la aplicación (nunca a la web). Si a los dos segundos seguimos aquí, el móvil no lo ha dejado.
+$('abrirIg').addEventListener('click', () => {
+  let fuera = false;
+  const salir = () => { fuera = true; };
+  window.addEventListener('blur', salir, { once: true });
+  document.addEventListener('visibilitychange', salir, { once: true });
+  setTimeout(() => {
+    window.removeEventListener('blur', salir); document.removeEventListener('visibilitychange', salir);
+    if (!fuera) avisar('Desde aquí no se ha podido abrir la aplicación de Instagram. Ábrela tú: las imágenes guardadas son las últimas de tu galería.');
+  }, 2000);
 });
 
 /* ---------- Arranque ---------- */
