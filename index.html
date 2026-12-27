@@ -349,15 +349,15 @@ function encajar(texto, max, min, maxLineas, ancho, fuente) {
   ctx.font = fuente(20); return { t: 20, lineas: partir(texto, ancho) };
 }
 // Texto largo con párrafos: la letra más grande que quepa en el alto dado. '' marca el salto de párrafo.
-function encajarParrafos(texto, max, min, ancho, alto) {
+function encajarParrafos(texto, max, min, ancho, alto, fuente = t => `600 ${t}px ${TEXTO}`, inter = 1.32) {
   const parrafos = texto.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean);
   if (!parrafos.length) return null;
   let ultimo = null;
   for (let t = max; t >= min; t -= 2) {
-    ctx.font = `600 ${t}px ${TEXTO}`;
+    ctx.font = fuente(t);
     const lineas = [];
     parrafos.forEach((p, i) => { if (i) lineas.push(''); lineas.push(...partir(p, ancho)); });
-    const h = lineas.reduce((a, l) => a + (l ? t * 1.32 : t * .55), 0);
+    const h = lineas.reduce((a, l) => a + (l ? t * inter : t * .55), 0);
     ultimo = { t, lineas, h };
     if (h <= alto) break;
   }
@@ -535,33 +535,54 @@ function interior(p, W, H, paraGuardar) {
   ctx.fillStyle = claro ? '#ffffff' : '#000000'; ctx.fillRect(0, 0, W, H);
 
   // Frase resaltada: se encoge hasta caber en una línea.
-  let frase = p.pastilla.trim(), tf = 46;
-  if (frase) { for (; tf > 26; tf -= 2) { ctx.font = `700 ${tf}px ${TEXTO}`; if (ctx.measureText(frase).width <= ancho - 90) break; } }
-  const altoFrase = frase ? tf * 2 : 0;
-  const altoMax = (hayFotos ? H * .46 : H - 2 * M - 80) - (frase ? altoFrase + 34 : 0);
-  const cuerpo = encajarParrafos(p.cuerpo, hayFotos ? 50 : 60, 28, ancho, altoMax);
-  const altoBloque = (cuerpo ? cuerpo.h : 0) + (frase ? altoFrase + (cuerpo ? 34 : 0) : 0);
+  // Variantes de la página interior (propuesta del 27/12/2026, sin botón todavía): 'clasico' es la de siempre.
+  // 'bloque': letra estrecha de las portadas, frase en bloque negro y contador. 'subrayado': barra dorada y frase subrayada. 'dorado': letra estrecha y frase en dorado, sin bloque.
+  const v = aspecto.interior || 'clasico', estrecha = v === 'bloque' || v === 'dorado', izq = v === 'subrayado';
+  const fCuerpo = estrecha ? fuenteTitular : t => `600 ${t}px ${TEXTO}`, inter = estrecha ? 1.2 : 1.32;
+  const fFrase = estrecha ? fuenteTitular : t => `700 ${t}px ${TEXTO}`;
+  const caja = v === 'clasico' || v === 'bloque' ? 90 : 0, anchoT = izq ? ancho - 40 : ancho, sep = estrecha ? 40 : 34;
+  let frase = p.pastilla.trim(), tf = estrecha ? 52 : 46;
+  if (estrecha) frase = frase.toUpperCase();
+  if (frase) { for (; tf > 26; tf -= 2) { ctx.font = fFrase(tf); if (ctx.measureText(frase).width <= anchoT - caja) break; } }
+  const altoFrase = frase ? tf * (caja ? 2 : 1.5) : 0;
+  const altoMax = (hayFotos ? H * .46 : H - 2 * M - 80) - (frase ? altoFrase + sep : 0);
+  const cuerpo = encajarParrafos(estrecha ? p.cuerpo.toUpperCase() : p.cuerpo, hayFotos ? (estrecha ? 72 : 50) : (estrecha ? 92 : 60), 28, anchoT, altoMax, fCuerpo, inter);
+  const altoBloque = (cuerpo ? cuerpo.h : 0) + (frase ? altoFrase + (cuerpo ? sep : 0) : 0);
 
   let y = hayFotos ? M : Math.round((H - altoBloque) / 2);
-  const arribaFotos = altoBloque ? y + altoBloque + 56 : 0;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const arribaFotos = altoBloque ? y + altoBloque + 56 : 0, y0 = y, xt = izq ? M + 40 : W / 2;
+  const oro = (a, b) => degradado(claro ? ['#e6ad00', '#c98a00'] : COLORES.Dorado, a, b);
+  ctx.textAlign = izq ? 'left' : 'center'; ctx.textBaseline = 'middle';
+  if (izq && altoBloque) { ctx.fillStyle = oro(y0, y0 + altoBloque); ctx.fillRect(M, y0 + 6, 12, altoBloque - 12); }
+  if (v === 'bloque' && paginas.length > 1 && paginas.includes(p)) {
+    ctx.save(); ctx.font = fuenteTitular(30); ctx.textAlign = 'right'; ctx.fillStyle = claro ? '#9aa0aa' : '#7d838d';
+    ctx.fillText(`${paginas.indexOf(p) + 1}/${paginas.length}`, W - 40, 40); ctx.restore();
+  }
   if (cuerpo) {
     zt.push({ campo: 'cuerpo', x: M, y, w: ancho, h: cuerpo.h });
-    ctx.font = `600 ${cuerpo.t}px ${TEXTO}`; ctx.fillStyle = claro ? '#111111' : '#ffffff';
+    ctx.font = fCuerpo(cuerpo.t); ctx.fillStyle = claro ? '#111111' : '#ffffff';
     for (const linea of cuerpo.lineas) {
-      const alto = linea ? cuerpo.t * 1.32 : cuerpo.t * .55;
-      if (linea) ctx.fillText(linea, W / 2, y + alto / 2);
+      const alto = linea ? cuerpo.t * inter : cuerpo.t * .55;
+      if (linea) ctx.fillText(linea, xt, y + alto / 2 + (estrecha ? cuerpo.t * .03 : 0));
       y += alto;
     }
-    y += 34;
+    y += sep;
   }
   if (frase) {
-    ctx.font = `700 ${tf}px ${TEXTO}`;
-    const an = ctx.measureText(frase).width + 90;
-    ctx.fillStyle = degradado(['#ffe27a', '#ffd04a'], y, y + altoFrase);
-    redondeado((W - an) / 2, y, an, altoFrase, 22); ctx.fill();
-    zt.push({ campo: 'pastilla', x: (W - an) / 2, y, w: an, h: altoFrase });
-    ctx.fillStyle = '#111111'; ctx.fillText(frase, W / 2, y + altoFrase / 2 + tf * .04);
+    ctx.font = fFrase(tf);
+    const largo = ctx.measureText(frase).width, an = largo + caja, x0 = izq ? xt : (W - an) / 2, yc = y + altoFrase / 2 + tf * .04;
+    zt.push({ campo: 'pastilla', x: x0, y, w: an, h: altoFrase });
+    if (v === 'clasico') {
+      ctx.fillStyle = degradado(['#ffe27a', '#ffd04a'], y, y + altoFrase);
+      redondeado(x0, y, an, altoFrase, 22); ctx.fill();
+      ctx.fillStyle = '#111111'; ctx.fillText(frase, W / 2, yc);
+    } else if (v === 'bloque') {
+      ctx.fillStyle = claro ? '#0b0c0f' : '#ffffff'; redondeado(x0, y, an, altoFrase, 8); ctx.fill();
+      ctx.fillStyle = claro ? '#ffffff' : '#0b0c0f'; ctx.fillText(frase, W / 2, yc);
+    } else if (v === 'subrayado') {
+      ctx.fillStyle = claro ? '#ffd84a' : '#8a6a00'; ctx.fillRect(x0 - 10, y + altoFrase * .5, largo + 20, altoFrase * .4);
+      ctx.fillStyle = claro ? '#111111' : '#ffffff'; ctx.fillText(frase, x0, yc);
+    } else { ctx.fillStyle = oro(y, y + altoFrase); ctx.fillText(frase, W / 2, yc); }
   }
 
   const rects = hayFotos ? rejilla([[arribaFotos, H, filas]], W, 8) : [];
