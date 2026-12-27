@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se parte de un modelo (noticia, pospartido, cita), se ponen fotos propias y texto, y salen imágenes verticales: portadas con franja negra y titular dorado o naranja, y páginas interiores blancas o negras con texto, frase resaltada y foto, y fotos a toda página con el texto encima (dos tonos, palabra gigante, título mínimo, revista) y filtros de color. La firma se puede cambiar, mover o quitar. Collage, plantilla de noticias, creador de imágenes para redes.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,400;0,600;1,600&family=IBM+Plex+Mono&family=Inter:wght@300..900&family=Inter+Tight:wght@800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@400&family=Newsreader:wght@700&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&family=Zalando+Sans+Expanded:ital,wght@1,200;1,700;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,400;0,600;1,600&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300..900&family=Instrument+Serif&family=Inter+Tight:wght@800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@400&family=Newsreader:opsz,wght@72,600&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&family=Zalando+Sans+Expanded:ital,wght@1,200;1,700;1,900&display=swap">
 <style>
 /* Esqueleto de aplicación de móvil: una sola pantalla que no se desplaza. Arriba, lo general (nuevo, deshacer, crear); en el centro, la imagen
    lo más grande que quepa; debajo, las páginas; abajo, la barra de herramientas, que cambia según lo que esté elegido. Cada herramienta abre
@@ -78,6 +78,10 @@ button[data-i] span:empty { display: none; }
 .fila + .fila { padding-top: 0; }
 .grupo p.rotulo { padding: 8px 12px 0; font-weight: 600; color: var(--texto); }
 .fila.apretada { gap: 6px; padding-top: 6px; }
+.fila .suelta { display: contents; } .fila .suelta > * { flex: 0 0 auto; }
+.fila .otro { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--borde); border-radius: 10px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.fila .otro[data-puesto=true] { border-color: var(--marca); color: var(--marca); }
+.fila .otro input { width: 26px; height: 26px; padding: 0; border: 0; background: none; }
 .grupo p { margin: 0; padding: 0 12px 8px; color: var(--suave); font-size: 12.5px; line-height: 1.35; }
 .color i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid var(--borde); }
 .mini { display: grid; gap: 2px; width: 26px; height: 32px; margin: 0 auto 4px; }
@@ -138,6 +142,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
       <input type="text" id="t2" autocomplete="off" enterkeyhint="done">
       <textarea id="cuerpo" autocomplete="off"></textarea>
       <input type="text" id="pastilla" autocomplete="off" enterkeyhint="done">
+      <input type="text" id="rotulo" autocomplete="off" enterkeyhint="done">
       <input type="text" id="firma" autocomplete="off" enterkeyhint="done">
       <button type="button" id="listo">Listo</button>
     </div>
@@ -220,9 +225,10 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     </div>
     <div class="grupo" data-h="texto" data-t="Posición" data-solo="portada"><div class="fila" id="banda"></div></div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="portada"><div class="fila" id="letra"></div></div>
-    <div class="grupo" data-h="texto" data-t="Palabras" data-solo="cartel" data-look="si4 si2 reportaje">
+    <div class="grupo" data-h="texto" data-t="Palabras" data-solo="cartel" data-look="si4 si2 reportaje economica">
       <p class="rotulo" id="siGruesaT">Gruesas: toca las palabras</p>
       <div class="fila apretada" id="siGruesa"></div>
+      <div class="fila apretada" id="ePalabras"><button type="button" id="eNada">Nada en color</button><button type="button" id="eRemate">Última línea en color</button><button type="button" id="eTodo">Todo en color</button></div>
       <p class="rotulo">Empiezan línea: toca la palabra que baja</p>
       <div class="fila apretada" id="siLinea"></div>
       <p id="siVacia" hidden>Primero escribe la frase en «Escribir».</p>
@@ -239,6 +245,21 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     <div class="grupo" data-h="texto" data-t="Grosor" data-solo="cartel" data-look="si2 reportaje">
       <div class="fila" id="siGrosor"></div>
       <p>Cuánto engordan las palabras marcadas en «Palabras». «Gruesa» es la de la cuenta.</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Color" data-solo="cartel" data-look="economica">
+      <div class="fila"><span id="eColor" class="suelta"></span><label class="otro" id="eOtroCaja"><input type="color" id="eOtro" aria-label="Elegir otro color">Otro</label></div>
+      <p class="rotulo">Texto pequeño</p>
+      <div class="fila apretada" id="eSub"></div>
+      <p>El rojo es el de la cuenta. El texto pequeño lo pone en color sobre la foto oscura y en negro sobre el fondo claro.</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Fondo" data-solo="cartel" data-look="economica">
+      <div class="fila" id="eFondo"></div>
+      <div class="fila" id="eVelo"></div>
+      <p>La cuenta usa casi siempre la foto entera oscurecida hacia abajo. La clara, con la foto arriba fundida en crema, solo en su primera portada.</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Rótulo" data-solo="cartel" data-look="economica">
+      <div class="fila" id="eRot"></div>
+      <p>Lo que pone abajo a la derecha. «1 DE 3» se numera solo. Si escribes otro y acaba en «→», sale la flecha.</p>
     </div>
     <div class="grupo" data-h="texto" data-t="Altura" data-solo="cartel">
       <div class="fila" id="sitio"></div>
@@ -370,8 +391,8 @@ const LOOKS = {
     ayuda: 'Escribe la frase y, en la pestaña «Palabras», toca las que van gruesas (el nombre) y las que empiezan línea. Con párrafo es una página de texto. Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter.' },
   revista: { cuenta: 'jessicaellyseblack', n: 1, que: 'titular y texto', c1: 'Titular', c2: '—', c3: 'Texto pequeño', filtro: 'ninguno', t1: 'Titular (« / » salta de línea)', t2: '', cuerpo: 'Texto pequeño debajo del titular',
     ayuda: 'Un titular con remates y un texto pequeño debajo. En «Colocación» eliges si va centrado (su portada) o abajo a la izquierda (sus páginas interiores), el tamaño del titular y si sale en MAYÚSCULAS o como lo escribes. Entre *asteriscos*, en cursiva. Letras comprobadas sobre sus páginas: el titular es Lora (la misma) y el texto pequeño, Hanken Grotesk (sus renglones miden lo mismo).' },
-  economica: { cuenta: 'footballasabusiness', n: 1, que: 'pregunta en dos colores', c1: 'Parte crema', c2: 'Parte roja', filtro: 'ninguno', t1: 'Primera parte (crema)', t2: 'Remate (rojo)', cuerpo: 'Línea roja pequeña debajo (opcional)',
-    ayuda: 'Titular grueso en crema y rojo abajo a la izquierda. Mejor como pregunta: «¿Puede el Madrid / pagar ese fichaje?». Letra original sin confirmar (del tipo Tiempos Headline, de pago). Aquí: Newsreader.' },
+  economica: { cuenta: 'footballasabusiness', n: 1, que: 'titular en dos colores', c1: 'Titular', c2: '—', c3: 'Texto pequeño', filtro: 'ninguno', t1: 'Titular (« / » salta de línea)', t2: '', cuerpo: 'Texto pequeño debajo (opcional)',
+    ayuda: 'Un titular abajo a la izquierda, en crema, con las palabras que elijas en color. En «Palabras» se tocan las que van en color; en «Color» se cambia el color; en «Fondo», oscuro o claro; en «Rótulo», lo que pone abajo a la derecha. El texto pequeño es opcional. Letras comprobadas sobre sus páginas: Newsreader (la misma) y Archivo.' },
 };
 for (const l of Object.values(LOOKS)) l.nombre = l.cuenta + ' ' + l.n;
 // Altura del texto en el cartel. «auto» es el sitio propio de cada estilo; las otras lo mueven sin cambiar nada más.
@@ -404,6 +425,14 @@ const J_SITIO = { centro: 'Centrado', abajo: 'Abajo a la izquierda' }, J_TAM = {
 // Letra del estilo 2 de sportsillustratedfc: la normal («knee slide») o la ancha inclinada («AGAINST ALL THE ODDS»).
 const LETRAS_SI = { normal: 'Normal', ancha: 'Ancha inclinada' };
 const SI_GROSOR = { cuenta: 'Gruesa', mas: 'Muy gruesa' }, SI_ESC = { auto: 'Como la cuenta', recta: 'Líneas rectas', poca: 'Escalera corta', escalera: 'Escalera' };
+// footballasabusiness: un solo estilo (Alex, 27/12/2026). Se eligen las palabras en color, el color, el fondo, el texto pequeño y el rótulo.
+const E_COLORES = { rojo: ['Rojo', '#dc3722'], naranja: ['Naranja', '#f07a24'], dorado: ['Dorado', '#e3b341'], verde: ['Verde', '#3aa76d'], azul: ['Azul', '#4d8df0'], morado: ['Morado', '#9a7bea'], rosa: ['Rosa', '#ee6c9b'] };
+const E_FONDO = { oscuro: 'Foto entera, oscuro', claro: 'Foto arriba, claro' }, E_VELO = { suave: 'Oscurecer poco', cuenta: 'Como la cuenta', fuerte: 'Oscurecer más' };
+const E_SUB = { auto: 'Como la cuenta', color: 'En color', neutro: 'Sin color' };
+const E_ROT = { desliza: 'DESLIZA →', datos: 'MIRA LOS DATOS →', pagina: '1 DE 3 →', propio: 'Escribir otro', no: 'Sin rótulo' };
+const eColor = p => (E_COLORES[p.eColor] || [0, p.eColor])[1];
+// Estilos con una sola frase, en los que las palabras destacadas y los saltos de línea se eligen en la pestaña «Palabras».
+const conPalabras = look => LOOKS[look].cuenta === 'sportsillustratedfc' || look === 'economica';
 const LETRAS_MIN = { normal: 'Normal', estrecha: 'Estrecha', remates: 'Con remates' };
 // Filtros de foto. Se hacen mezclando capas de color, sin tocar píxel a píxel, para que el móvil no se frene al arrastrar.
 const FILTROS = {
@@ -432,7 +461,7 @@ const F = {
   zal2: t => `italic 200 ${t}px "Zalando Sans Expanded", "Archivo", sans-serif`, zal7: t => `italic 700 ${t}px "Zalando Sans Expanded", "Archivo", sans-serif`, zal9: t => `italic 900 ${t}px "Zalando Sans Expanded", "Archivo", sans-serif`,
   mont4: t => `400 ${t}px "Montserrat", "Inter", sans-serif`,
   lora: t => `400 ${t}px "Lora", Georgia, serif`, loraI: t => `italic 400 ${t}px "Lora", Georgia, serif`, hk4: t => `400 ${t}px "Hanken Grotesk", "Inter", sans-serif`,
-  news7: t => `700 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`,
+  mono3: t => `300 ${t}px "IBM Plex Mono", ui-monospace, monospace`, news6: t => `600 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`, insS: t => `400 ${t}px "Instrument Serif", "Newsreader", Georgia, serif`,
 };
 // Estilos de «título suelto»: una o dos líneas centradas. El tamaño no se pone a ojo: se calcula para que la frase de la captura
 // de referencia (ref) mida lo mismo que en el original (píxeles sobre 1080 de ancho). y = altura del centro de la primera línea.
@@ -448,7 +477,7 @@ const TIT = {
 };
 
 // Dónde empieza el texto en cada estilo (fracción del alto), para saber cuánto hay que moverlo.
-const ORIGEN = { dostonos: .09, fantasma: .17, gigante: .15, revista: .62, economica: .66, ...Object.fromEntries(Object.entries(TIT).map(([c, v]) => [c, v.y - .02])) };
+const ORIGEN = { dostonos: .09, fantasma: .17, gigante: .15, revista: .62, ...Object.fromEntries(Object.entries(TIT).map(([c, v]) => [c, v.y - .02])) };
 
 // Modelos para empezar rápido. Los textos son de ejemplo: se escriben encima.
 const MODELOS = {
@@ -476,15 +505,15 @@ const MODELOS = {
     { estilo: 'cartel', look: 'revista', jSitio: 'centro', jTam: 'grande', jMay: 'si', t1: 'Se va uno. / Llega otro.', cuerpo: 'El próximo gran movimiento del Madrid.' },
     { estilo: 'cartel', look: 'revista', jSitio: 'abajo', jTam: 'mediano', jMay: 'no', t1: 'Lo que ha cambiado', cuerpo: 'Explica aquí la idea en dos o tres frases cortas, con el dato que la sostiene.' } ] },
   'Pregunta con datos': { nota: 'Portada con una pregunta en dos colores', paginas: [
-    { estilo: 'cartel', look: 'economica', t1: '¿Puede el Madrid', t2: 'pagar ese fichaje?' },
-    { estilo: 'interior', plantilla: '0', fondo: 'negro', cuerpo: 'El dato que responde a la pregunta.', pastilla: '¿Tú qué harías?' } ] },
+    { estilo: 'cartel', look: 'economica', t1: '¿Puede el Madrid / *pagar ese fichaje?*' },
+    { estilo: 'cartel', look: 'economica', eFondo: 'claro', eRot: 'pagina', t1: 'La respuesta, / *en una frase*', cuerpo: 'El dato que la sostiene.' } ] },
   Reportaje: { nota: 'Frase fina en la portada y fotos con el mismo tono', paginas: [
     { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula', t1: 'Cuando *Kroos* / mandaba en el Bernabéu' },
     { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula' },
     { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula' } ] },
 };
 // Textos de ejemplo de los modelos: al tocar la casilla se seleccionan enteros para escribir encima, y se avisa si se quedan al crear.
-const CAMPOS = ['t1', 't2', 'cuerpo', 'pastilla'];
+const CAMPOS = ['t1', 't2', 'cuerpo', 'pastilla', 'rotulo'];
 const EJEMPLOS = new Set(Object.values(MODELOS).flatMap(m => m.paginas.flatMap(p => CAMPOS.map(c => p[c]).filter(Boolean))));
 
 /* ---------- Estado ---------- */
@@ -496,7 +525,7 @@ const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1
 let sombraW = null; // lienzo auxiliar para la sombra de winthletic
 let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
 F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
-const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', letraSI: 'normal', siGrosor: 'cuenta', siEsc: 'auto', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', letraSI: 'normal', siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
@@ -544,9 +573,14 @@ function sanear() {
     if (!SI_GROSOR[p.siGrosor]) p.siGrosor = 'cuenta';
     if (!SI_ESC[p.siEsc]) p.siEsc = 'auto';
     if (!Array.isArray(p.siMov) || !p.siMov.every(o => o === null || (o && isFinite(o.dx) && isFinite(o.dy)))) p.siMov = [];
+    if (!E_COLORES[p.eColor] && !/^#[0-9a-f]{6}$/i.test(p.eColor)) p.eColor = 'rojo';
+    if (!E_FONDO[p.eFondo]) p.eFondo = 'oscuro';
+    if (!E_VELO[p.eVelo]) p.eVelo = 'cuenta';
+    if (!E_SUB[p.eSub]) p.eSub = 'auto';
+    if (!E_ROT[p.eRot]) p.eRot = 'desliza';
     if (p.estilo === 'cartel') p.plantilla = '1';
     if (p.fondo !== 'negro') p.fondo = 'blanco';
-    for (const c of ['t1', 't2', 'cuerpo', 'pastilla']) if (typeof p[c] !== 'string') p[c] = '';
+    for (const c of CAMPOS) if (typeof p[c] !== 'string') p[c] = '';
   }
   if (!paginas.length) paginas = MODELOS['Foto y texto'].paginas.map(nueva);
   actual = Math.min(Math.max(0, actual | 0), paginas.length - 1);
@@ -1019,6 +1053,7 @@ function encajarPegadas(filas, fuente, W) {
 function cartel(p, W, H, paraGuardar) {
   const look = LOOKS[p.look] ? p.look : 'dostonos', k = TAMANOS[aspecto.tam], u = W / 1080, r = { x: 0, y: 0, w: W, h: H };
   const paginaTexto = look === 'reportaje' && !!p.cuerpo.trim();
+  if (look === 'economica') return economica(p, W, H, paraGuardar, k, u);
   ctx.fillStyle = '#0d0d0e'; ctx.fillRect(0, 0, W, H);
   pintarFotos(p, [r], paraGuardar || paginaTexto, '#1b1d22');
   const velo = (desde, hasta, a) => {
@@ -1040,7 +1075,7 @@ function cartel(p, W, H, paraGuardar) {
   const BLANCO = '#ffffff', GRIS = 'rgba(255,255,255,.45)';
   // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
   const si = LOOKS[look].cuenta === 'sportsillustratedfc';
-  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'economica' && look !== 'revista';
+  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'revista';
   DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
   if (DY && (p.t1.trim() || p.t2.trim())) {
     const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
@@ -1221,29 +1256,103 @@ function cartel(p, W, H, paraGuardar) {
       zt.push({ campo: 'cuerpo', x: (abajo ? x : x - ancho / 2) - 24, y: y0 - tC - 10, w: ancho + 48, h: y - y0 + 20 });
     }
     DY = 0; LS = 0; marca(firma, W - 106 * u, 131 * u, 'right', F.loraI, (firma.length <= 3 ? 49 : 36) * u, BLANCO);
-  } else {
-    velo(H, H * .3, .9); LS = -.012;
-    const x = 64 * u, an = W - 2 * x, CREMA = '#f1ede2', ROJO = '#e5492d';
-    const t = cal(F.news7, 'How Juventus', 765, -.025); LS = -.025;
-    const b1 = encajarRico(p.t1, t, t * .5, 4, an, F.news7, F.news7), b2 = encajarRico(p.t2, t, t * .5, 3, an, F.news7, F.news7);
-    LS = -.01; const c = p.cuerpo.trim() ? encajarParrafos(p.cuerpo, Math.round(cal(F.media, 'They were relegated for influencing referees.', 885, -.01)), Math.round(26 * u), an, H * .2, F.media, 1.3) : null;
-    let y = H - 176 * u - alto(b1, 1) - alto(b2, 1) - (c ? c.h + 22 * u : 0);
-    LS = -.025;
-    if (b1) y = pintarRico(b1, x, y, 'izq', 1, F.news7, F.news7, CREMA, ROJO, 't1');
-    if (b2) y = pintarRico(b2, x, y, 'izq', 1, F.news7, F.news7, ROJO, CREMA, 't2');
-    if (c) {
-      LS = -.01; conLS(c.t); y += 22 * u; zt.push({ campo: 'cuerpo', x, y, w: an * .9, h: c.h });
-      ctx.font = F.media(c.t); ctx.fillStyle = ROJO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      for (const linea of c.lineas) { const h = linea ? c.t * 1.3 : c.t * .5; if (linea) ctx.fillText(linea, x, y + h / 2); y += h; }
-    }
-    if (paginas.length > 1 && paginas.indexOf(p) < paginas.length - 1) {
-      LS = .2; const t = Math.round(23 * u); conLS(t); ctx.font = F.mono(t); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(241,237,226,.92)';
-      ctx.fillText('DESLIZA →', W - x, H - 84 * u);
-    }
-    LS = 0; marca(firma, x, 72 * u, 'left', F.serif, 30 * u, CREMA);
   }
   LS = 0; LSE = null; WS = 1; EST = 1; conLS(0); DY = 0;
   ctx.restore();
+  return [r];
+}
+
+// footballasabusiness, medido sobre sus nueve portadas (1080 × 1350, 27/12/2026). Titular: Newsreader 600 en su corte para titulares, 118,5 px, letras apretadas
+// un 1,5 % y una línea cada 117,3 px (en la portada clara, 94,8 y 95). Texto pequeño: Archivo 600, 44 px, y hasta 40 para que quepa en una línea. Rótulo: IBM Plex Mono 300 a 22 px, letras separadas un 17 %.
+let ecoUltima = 0; // cuántas palabras caen en la última línea del titular, para el botón «Última línea en color»
+function economica(p, W, H, paraGuardar, k, u) {
+  const claro = p.eFondo === 'claro', TINTA = '#11110f', PAPEL = '#f1ede2', texto = claro ? TINTA : PAPEL, color = eColor(p), x = 57 * u;
+  ctx.save(); ctx.shadowColor = 'transparent';
+  // Texto: primero se mide, porque de su altura dependen el oscurecido y, en la clara, hasta dónde llega la foto.
+  const t0 = (claro ? 94.8 : 118.5) * u * k, anT = (claro ? 985 : 940) * u;
+  LS = -.015; const cortes = trozos(p.t1).length;
+  // Si las líneas están elegidas a mano, se encoge hasta un 15 % para respetarlas antes de partir ninguna.
+  let b = cortes > 1 ? encajarRico(p.t1, t0, t0 * .85, cortes, anT, F.news6, F.news6) : null;
+  if (!b || b.lineas.length > cortes || b.lineas.some(l => l.w > anT)) b = encajarRico(p.t1, t0, t0 * .45, Math.max(5, cortes), anT, F.news6, F.news6);
+  const t = b ? b.t : t0, paso = t * (claro ? 1.002 : .99), n = b ? b.lineas.length : 0;
+  const sub = p.cuerpo.trim(), tC0 = (claro ? 39 : 44) * u * k, anC = (claro ? 966 : 900) * u;
+  let c = null; LS = 0; conLS(1);
+  if (sub) {
+    // Si cabe en una línea encogiendo un poco, en una línea, como hacen ellos; si no, se parte.
+    ctx.font = F.ar6(tC0); const e = Math.min(1, anC / ctx.measureText(sub).width);
+    c = !/\n/.test(sub) && e > .9 ? { t: tC0 * e, lineas: [sub] } : encajarParrafos(p.cuerpo, Math.round(tC0), Math.round(26 * u), anC, H * .26, F.ar6, 1.27);
+  }
+  const pC = c ? c.t * 1.27 : 0, altoC = c ? c.lineas.slice(1).reduce((a, l) => a + (l ? pC : c.t * .55), 0) : 0;
+  // Líneas base contadas desde abajo.
+  const baseC = H - (claro ? 170 : c && c.lineas.length > 2 ? 98 : 122) * u - altoC;
+  let base = (c ? baseC - (n ? 101 * u * Math.min(1, k) : 0) : H - (claro ? 170 : 143) * u) - Math.max(0, n - 1) * paso;
+  const sube = t * .75, fin = (c ? baseC + altoC : base + (n - 1) * paso) + t * .22;
+  const mueve = claro || p.sitio === 'auto' || p.sitio === 'abajo' ? 0 : Math.round((p.sitio === 'arriba' ? H * .115 : H * .5 - (fin - base + sube) / 2) - (base - sube));
+  base += mueve; const arriba = base - sube;
+
+  // Foto y fondo
+  const r = { x: 0, y: 0, w: W, h: claro ? Math.round(Math.max(H * .2, arriba - 65 * u)) : H };
+  ctx.fillStyle = claro ? PAPEL : TINTA; ctx.fillRect(0, 0, W, H);
+  pintarFotos(p, [r], paraGuardar, '#1b1d22');
+  const capa = (y0, y1, rgb, pasos) => {
+    const g = ctx.createLinearGradient(0, y0, 0, y1); for (const [d, a] of pasos) g.addColorStop(d, `rgba(${rgb},${Math.min(1, a).toFixed(3)})`);
+    ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0) + 1);
+  };
+  if (claro) capa(r.h * .57, r.h, '241,237,226', [[0, 0], [.25, .3], [.36, .58], [.46, .76], [.57, .87], [.79, .95], [1, 1]]);
+  else {
+    const fz = { suave: .72, cuenta: 1, fuerte: 1.1 }[p.eVelo] || 1, extra = p.eVelo === 'fuerte' ? .1 : 0;
+    capa(0, H * .13, '17,17,15', [[0, .36 * fz], [1, 0]]);
+    if (mueve) {
+      // Texto arriba o en medio: se oscurece la zona donde cae y, un poco, el pie, por el rótulo.
+      const a0 = p.sitio === 'arriba' ? 0 : Math.max(0, arriba - H * .2), a1 = Math.min(H, fin + mueve + H * .2);
+      capa(a0, a1, '17,17,15', p.sitio === 'arriba' ? [[0, .85 * fz], [.6, .72 * fz], [1, 0]] : [[0, 0], [.35, .7 * fz], [.65, .7 * fz], [1, 0]]);
+      capa(H * .84, H, '17,17,15', [[0, 0], [1, .7 * fz]]);
+    } else {
+      // El degradado empieza más arriba cuanto más alto llega el texto. Se cuenta desde abajo, para que salga igual en todos los formatos.
+      const A = 1350 * u, sh = Math.min(.32, Math.max(0, .45 * ((H - arriba) / A - .258))) + extra, L = .5 + sh, y0 = H - A * L;
+      capa(y0, H, '17,17,15', [[.5, 0], [.55, .1], [.6, .27], [.65, .46], [.7, .67], [.75, .8], [.8, .87], [.85, .92], [.9, .96], [1, .98]].map(([y, a]) => [(y - .5) / L, a * fz]));
+    }
+  }
+
+  // Titular
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  if (b) {
+    LS = -.015; let ancho = 0, y = base;
+    for (const l of b.lineas) {
+      let xx = x; conLS(t); ctx.font = F.news6(t);
+      for (const tk of l.tk) { xx += tk.s; ctx.fillStyle = tk.e ? color : texto; ctx.fillText(tk.p, xx, y); xx += tk.w; }
+      ancho = Math.max(ancho, l.w); y += paso;
+    }
+    if (p === pag()) ecoUltima = b.lineas[n - 1].tk.length;
+    zt.push({ campo: 't1', x: x - 24, y: arriba - 12, w: ancho + 48, h: (n - 1) * paso + sube + t * .24 });
+  }
+  // Texto pequeño
+  if (c) {
+    LS = 0; conLS(c.t); ctx.font = F.ar6(c.t); ctx.fillStyle = p.eSub === 'color' || (p.eSub !== 'neutro' && !claro) ? color : texto;
+    let y = baseC + mueve, ancho = 0;
+    c.lineas.forEach((l, i) => { if (i) y += l ? pC : c.t * .55; if (l) { ctx.fillText(l, x, y); ancho = Math.max(ancho, ctx.measureText(l).width); } });
+    zt.push({ campo: 'cuerpo', x: x - 24, y: baseC + mueve - c.t - 6, w: ancho + 48, h: altoC + c.t * 1.4 + 12 });
+  }
+  // Pie: rótulo a la derecha; en la clara, con la firma a la izquierda y una raya fina encima.
+  const firma = textoFirma(), conFirma = firma && aspecto.firmaDonde !== 'no', pie = H - (claro ? 62 : 51) * u;
+  let rot = { desliza: 'DESLIZA →', datos: 'MIRA LOS DATOS →', pagina: `${paginas.indexOf(p) + 1} DE ${paginas.length}${paginas.indexOf(p) < paginas.length - 1 ? ' →' : ''}`, propio: (p.rotulo || '').trim().toUpperCase() }[p.eRot] || '';
+  if (rot) {
+    const flecha = /\s*(→|->)$/.test(rot), T = 22 * u, dcha = W - 64 * u; rot = rot.replace(/\s*(→|->)$/, '');
+    LS = .17; conLS(T); ctx.font = F.mono3(T); ctx.fillStyle = ctx.strokeStyle = claro ? TINTA : '#f4f2ec';
+    const an = ctx.measureText(rot).width, xr = dcha - (flecha ? 12.5 * u + 18 * u : -.17 * T) - an;
+    ctx.fillText(rot, xr, pie);
+    if (flecha) { // la flecha de la cuenta es más corta que la de la letra: se dibuja
+      const y = pie - 7 * u, x0 = dcha - 12.5 * u; ctx.lineWidth = 1.7 * u; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(dcha - u, y); ctx.moveTo(dcha - 5 * u, y - 4 * u); ctx.lineTo(dcha - u, y); ctx.lineTo(dcha - 5 * u, y + 4 * u); ctx.stroke();
+    }
+    zt.push({ campo: 'rotulo', x: xr - 24, y: pie - 40 * u, w: dcha - xr + 48, h: 64 * u });
+  }
+  if (claro && (rot || conFirma)) { ctx.fillStyle = 'rgba(17,17,15,.1)'; ctx.fillRect(x, H - 112 * u, W - 2 * x, 2 * u); }
+  if (conFirma) {
+    LS = 0; conLS(1); ctx.font = F.insS(100); const T = (claro ? 27900 : 25000) / ctx.measureText('Football as a Business').width * u * TAMANOS[aspecto.firmaTam], y = claro ? pie : 73 * u;
+    ctx.font = F.insS(T); ctx.fillStyle = texto; ctx.fillText(firma, x, y);
+    zt.push({ campo: 'firma', x: x - 24, y: y - T * 1.3, w: ctx.measureText(firma).width + 48, h: T * 2 });
+  }
+  LS = 0; conLS(0); ctx.restore();
   return [r];
 }
 
@@ -1387,14 +1496,17 @@ opciones('estilo', () => pag().estilo, v => {
 const ponerLook = v => {
   const p = pag();
   // Al salir de sportsillustratedfc, la segunda línea vuelve a su casilla si no se ha tocado.
-  if (p.t2Antes && LOOKS[v].t2 && p.t1.endsWith(' / ' + p.t2Antes)) { p.t2 = p.t2Antes; p.t1 = p.t1.slice(0, -p.t2.length - 3); }
-  if (LOOKS[v].cuenta !== 'sportsillustratedfc') p.t2Antes = '';
+  if (p.t2Antes && LOOKS[v].t2) for (const cola of [' / ' + p.t2Antes, ' / *' + p.t2Antes + '*']) if (p.t1.endsWith(cola)) { p.t2 = p.t2Antes; p.t1 = p.t1.slice(0, -cola.length); break; }
+  if (!conPalabras(v)) p.t2Antes = '';
   if (p.look !== v) p.siMov = [];
   p.look = v; p.filtro = LOOKS[v].filtro;
 };
 // En sportsillustratedfc hay una sola frase y las líneas se eligen en «Palabras»: lo que hubiera en la segunda casilla se une con un corte.
 function unirLineas(p) {
-  if (p.estilo !== 'cartel' || LOOKS[p.look].cuenta !== 'sportsillustratedfc' || !p.t2.trim() || p.cuerpo.trim()) return;
+  if (p.estilo !== 'cartel' || !conPalabras(p.look) || !p.t2.trim()) return;
+  // En footballasabusiness, la segunda casilla era el remate en color.
+  if (p.look === 'economica') { const t2 = p.t2.replace(/\*/g, '').trim(); p.t2Antes = p.t1.trim() ? t2 : ''; p.t1 = [p.t1.trim(), t2 && `*${t2}*`].filter(Boolean).join(' / '); p.t2 = ''; return; }
+  if (p.cuerpo.trim()) return;
   p.t2Antes = p.t1.trim() ? p.t2.trim() : ''; p.t1 = [p.t1.trim(), p.t2.trim()].filter(Boolean).join(' / '); p.t2 = '';
 }
 for (const sufijo of ['', '2']) {
@@ -1414,7 +1526,7 @@ opciones('siEsc', ...dePagina('siEsc'), Object.entries(SI_ESC));
 $('siVolver').addEventListener('click', () => { pag().siMov = []; refrescar(); });
 // Pestaña «Palabras»: un botón por palabra. En la primera fila se marca lo grueso; en la segunda, dónde empieza cada línea.
 grupos.push(() => {
-  const p = pag(); if (p.estilo !== 'cartel' || LOOKS[p.look].cuenta !== 'sportsillustratedfc') return;
+  const p = pag(); if (p.estilo !== 'cartel' || !conPalabras(p.look)) return;
   const lineas = palabras(p.t1), lista = lineas.flatMap((l, i) => l.map((pal, j) => ({ pal, i, j }))), guardar = l => { p.t1 = aTexto(l.filter(x => x.length)); refrescar(); };
   const poner = (caja, items, marcada, tocar) => {
     const donde = caja.scrollLeft; caja.textContent = '';
@@ -1431,8 +1543,28 @@ grupos.push(() => {
     guardar(lineas);
   });
   $('siGruesa').hidden = $('siGruesaT').hidden = p.look === 'si4';
+  $('siGruesaT').textContent = p.look === 'economica' ? 'En color: toca las palabras' : 'Gruesas: toca las palabras';
+  $('ePalabras').hidden = p.look !== 'economica' || !lista.length;
   $('siVacia').hidden = lista.length > 0; $('siVolver').disabled = !(p.siMov || []).some(Boolean);
 });
+// footballasabusiness
+opciones('eColor', ...dePagina('eColor'), Object.entries(E_COLORES).map(([c, v]) => [c, v[0]]), (b, valor, nombre) => {
+  b.className = 'color'; const punto = document.createElement('i'); punto.style.background = E_COLORES[valor][1]; b.append(punto, nombre);
+});
+$('eOtro').addEventListener('input', e => { pag().eColor = e.target.value; dibujar('vista'); });
+$('eOtro').addEventListener('change', e => { pag().eColor = e.target.value; refrescar(); });
+grupos.push(() => { const p = pag(), propio = !E_COLORES[p.eColor]; $('eOtroCaja').setAttribute('data-puesto', propio); if (document.activeElement !== $('eOtro')) $('eOtro').value = eColor(p); });
+opciones('eSub', ...dePagina('eSub'), Object.entries(E_SUB));
+opciones('eFondo', ...dePagina('eFondo'), Object.entries(E_FONDO));
+opciones('eVelo', ...dePagina('eVelo'), Object.entries(E_VELO));
+grupos.push(() => { $('eVelo').hidden = pag().eFondo === 'claro'; });
+opciones('eRot', () => pag().eRot, v => { pag().eRot = v; if (v === 'propio') setTimeout(() => editar('rotulo'), 0); }, Object.entries(E_ROT));
+for (const [id, marca] of [['eNada', () => false], ['eRemate', (i, n) => i >= n - ecoUltima], ['eTodo', () => true]])
+  $(id).addEventListener('click', () => {
+    const p = pag(), lineas = trozos(p.t1), n = lineas.flat().length; let i = 0;
+    for (const l of lineas) for (const tk of l) tk.e = marca(i++, n);
+    p.t1 = aTexto(lineas.map(l => l.reduce((a, tk) => { tk.j && a.length ? a[a.length - 1].push(tk) : a.push([tk]); return a; }, []))); refrescar();
+  });
 let lineaW = 0;
 const deW = k => [() => (pag().w || W_DEF)[lineaW][k], v => { const p = pag(); p.w = (p.w || W_DEF).map((o, i) => i === lineaW ? { ...o, [k]: v, ...(k === 'alin' ? { dx: 0, dy: 0 } : {}) } : { ...o }); }];
 opciones('wLinea', () => String(lineaW), v => { lineaW = +v; }, [['0', 'Línea 1'], ['1', 'Línea 2'], ['2', 'Línea 3']]);
@@ -1540,7 +1672,7 @@ $('verZoom').addEventListener('click', () => abrir('zoom'));
 // De la herramienta abierta se enseña un grupo de opciones cada vez; si tiene varios, salen pestañas para pasar de uno a otro.
 function verPanel() {
   const estilo = pag().estilo, todos = [...document.querySelectorAll('#panel .grupo')];
-  const vis = todos.filter(g => g.dataset.h === herramienta && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)));
+  const vis = todos.filter(g => g.dataset.h === herramienta && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro'));
   if (!vis.some(g => g.dataset.t === ficha)) ficha = vis[0] ? vis[0].dataset.t : '';
   todos.forEach(g => { g.hidden = !(vis.includes(g) && g.dataset.t === ficha); });
   const caja = $('fichas'), donde = caja.scrollLeft;
@@ -1595,7 +1727,7 @@ function refrescar(cambioDePagina) {
 /* ---------- Escribir ---------- */
 // Una sola casilla visible cada vez, arriba del todo. Se abre tocando el texto en la imagen o desde la herramienta Texto.
 const ESCRIBIBLES = [...CAMPOS, 'firma'];
-const NOMBRES = { t1: 'Titular', t2: 'Segunda línea', cuerpo: 'Texto (deja una línea en blanco entre párrafos)', pastilla: 'Frase resaltada', firma: 'Firma' };
+const NOMBRES = { t1: 'Titular', t2: 'Segunda línea', cuerpo: 'Texto (deja una línea en blanco entre párrafos)', pastilla: 'Frase resaltada', rotulo: 'Rótulo de abajo a la derecha', firma: 'Firma' };
 const esTexto = el => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text'));
 let relojEscribir = 0;
 function editar(campo) {
@@ -1627,7 +1759,7 @@ document.querySelectorAll('button[data-campo]').forEach(b => b.addEventListener(
 for (const c of CAMPOS) $(c).addEventListener('input', e => { pag()[c] = e.target.value; refrescar(); });
 $('firma').addEventListener('input', e => { aspecto.firma = e.target.value; refrescar(); });
 // Intro pasa del titular a la segunda línea; en las demás casillas de una línea termina de escribir.
-for (const [id, sigue] of [['t1', 't2'], ['t2'], ['pastilla'], ['firma']])
+for (const [id, sigue] of [['t1', 't2'], ['t2'], ['pastilla'], ['rotulo'], ['firma']])
   $(id).addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); sigue && !(pag().estilo === 'cartel' && !LOOKS[pag().look].t2) ? editar(sigue) : cerrarEscribir(); });
 
 /* ---------- Páginas ---------- */
@@ -1825,7 +1957,7 @@ lienzo.addEventListener('pointercancel', soltar);
 lienzo.addEventListener('click', e => {
   if (movido) return;
   const q = enLienzo(e), t = textoEn(q);
-  if (t) { contexto = 'pagina'; if (t.campo === 'firma') abrir('firma', true); else { herramienta = 'texto'; ficha = 'Escribir'; refrescar(); editar(t.campo); } return; }
+  if (t) { contexto = 'pagina'; if (t.campo === 'firma') abrir('firma', true); else if (t.campo === 'rotulo') { herramienta = 'texto'; ficha = 'Rótulo'; refrescar(); } else { herramienta = 'texto'; ficha = 'Escribir'; refrescar(); editar(t.campo); } return; }
   const i = hueco(q);
   if (i >= 0 && !pag().fotos[i]) { elegida = i; refrescar(); $('una').click(); }
   else if (i < 0 && contexto === 'foto') { contexto = 'pagina'; refrescar(); }
@@ -1933,7 +2065,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 14';
+const VERSION = '27/12/2026 · 15';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
