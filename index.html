@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se parte de un modelo (noticia, pospartido, cita), se ponen fotos propias y texto, y salen imágenes verticales: portadas con franja negra y titular dorado o naranja, y páginas interiores blancas o negras con texto, frase resaltada y foto, y fotos a toda página con el texto encima (dos tonos, palabra gigante, título mínimo, revista) y filtros de color. La firma se puede cambiar, mover o quitar. Collage, plantilla de noticias, creador de imágenes para redes.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,600;1,600&family=IBM+Plex+Mono&family=Inter:wght@300;500;600;700;900&family=Inter+Tight:wght@800&family=Montserrat:wght@400&family=Newsreader:wght@700&family=Noto+Sans:wght@400&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Playfair+Display:ital,wght@0,400;0,500;1,500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,400;0,600;1,600&family=IBM+Plex+Mono&family=Inter:wght@300;500;600;700;900&family=Inter+Tight:wght@800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@400&family=Newsreader:wght@700&family=Noto+Sans:wght@400&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Playfair+Display:ital,wght@0,400;0,500;1,500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
 /* Esqueleto de aplicación de móvil: una sola pantalla que no se desplaza. Arriba, lo general (nuevo, deshacer, crear); en el centro, la imagen
    lo más grande que quepa; debajo, las páginas; abajo, la barra de herramientas, que cambia según lo que esté elegido. Cada herramienta abre
@@ -209,6 +209,13 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
       <p>Si tienes el archivo de la letra original (.otf o .ttf), se carga aquí. Se queda en este aparato y no se sube a ningún sitio.</p>
       <input type="file" id="letraPropia" accept=".otf,.ttf,.woff,.woff2,font/*" hidden>
     </div>
+    <div class="grupo" data-h="texto" data-t="Colocación" data-solo="cartel" data-look="revista">
+      <div class="fila" id="jSitio"></div>
+      <div class="fila" id="jTam"></div>
+      <div class="fila" id="jMay"></div>
+      <div class="fila" id="jVelo"></div>
+      <p>Centrado es su portada; abajo a la izquierda, sus páginas interiores. Al cambiar de sitio se pone el tamaño de titular que usa la cuenta ahí; se puede cambiar después. La cuenta oscurece siempre la foto para que el texto blanco se lea; con una foto ya oscura, «Foto tal cual».</p>
+    </div>
     <div class="grupo" data-h="texto" data-t="Posición" data-solo="portada"><div class="fila" id="banda"></div></div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="portada"><div class="fila" id="letra"></div></div>
     <div class="grupo" data-h="texto" data-t="Altura" data-solo="cartel">
@@ -341,10 +348,8 @@ const LOOKS = {
     ayuda: 'Titular estrecho con remates abajo a la izquierda y un párrafo pequeño debajo. Letra original del titular sin confirmar (una de remates estrecha, de pago); el párrafo es Montserrat. Aquí: Noto Serif Display estrecha y Montserrat.' },
   si4: { cuenta: 'sportsillustratedfc', n: 4, que: 'rótulo pequeño', c1: 'Rótulo', c2: '2.ª línea', filtro: 'pelicula', t1: 'Rótulo', t2: 'Segunda línea (opcional)',
     ayuda: 'Un rótulo pequeño en mayúsculas gruesas sobre un montaje («TEN TIMES OVER»). Aquí: Inter negrita.' },
-  j1: { cuenta: 'jessicaellyseblack', n: 1, que: 'portada centrada', c1: 'Titular', c2: 'Subtítulo', filtro: 'ninguno', t1: 'Titular (separa las líneas con « / »)', t2: 'Subtítulo pequeño',
-    ayuda: 'Titular grande en mayúsculas con remates, centrado, y una línea pequeña debajo. Letra original: Playfair Display y Noto Sans (gratuitas, las mismas que aquí).' },
-  revista: { cuenta: 'jessicaellyseblack', n: 2, que: 'titular abajo', c1: 'Titular', c2: 'Subtítulo', filtro: 'ninguno', t1: 'Titular', t2: 'Subtítulo (solo sin párrafo)', cuerpo: 'Párrafo (página interior)',
-    ayuda: 'Titular con remates abajo a la izquierda; entre *asteriscos*, en cursiva. Si escribes un párrafo, el titular se hace pequeño y el párrafo va debajo, como en sus páginas interiores. Letra: Playfair Display.' },
+  revista: { cuenta: 'jessicaellyseblack', n: 1, que: 'titular y texto', c1: 'Titular', c2: '—', filtro: 'ninguno', t1: 'Titular (« / » salta de línea)', t2: '', cuerpo: 'Texto pequeño debajo del titular',
+    ayuda: 'Un titular con remates y un texto pequeño debajo. En «Colocación» eliges si va centrado (su portada) o abajo a la izquierda (sus páginas interiores), el tamaño del titular y si sale en MAYÚSCULAS o como lo escribes. Entre *asteriscos*, en cursiva. Letra medida sobre sus páginas: Lora (la misma) y Hanken Grotesk (la gratuita de la que sale Canva Sans).' },
   economica: { cuenta: 'footballasabusiness', n: 1, que: 'pregunta en dos colores', c1: 'Parte crema', c2: 'Parte roja', filtro: 'ninguno', t1: 'Primera parte (crema)', t2: 'Remate (rojo)', cuerpo: 'Línea roja pequeña debajo (opcional)',
     ayuda: 'Titular grueso en crema y rojo abajo a la izquierda. Mejor como pregunta: «¿Puede el Madrid / pagar ese fichaje?». Letra original sin confirmar (del tipo Tiempos Headline, de pago). Aquí: Newsreader.' },
 };
@@ -365,6 +370,8 @@ const W_DEF = W_MODELOS['Dos líneas'].w;
 const SITIOS = { auto: 'La del estilo', arriba: 'Arriba', medio: 'En medio', abajo: 'Abajo' };
 const DESTINO = { arriba: .08, medio: .4, abajo: .66 };
 // Letra del estilo «Título mínimo»: la cuenta de referencia cambia de letra en cada portada.
+// jessicaellyseblack: un solo estilo. Cambian el sitio del bloque, el tamaño del titular y si va en mayúsculas.
+const J_SITIO = { centro: 'Centrado', abajo: 'Abajo a la izquierda' }, J_TAM = { grande: 'Titular grande', mediano: 'Titular mediano' }, J_MAY = { no: 'Como lo escribo', si: 'MAYÚSCULAS' }, J_VELO = { si: 'Oscurecer la foto', no: 'Foto tal cual' };
 const LETRAS_MIN = { normal: 'Normal', estrecha: 'Estrecha', remates: 'Con remates' };
 // Filtros de foto. Se hacen mezclando capas de color, sin tocar píxel a píxel, para que el móvil no se frene al arrastrar.
 const FILTROS = {
@@ -390,6 +397,7 @@ const F = {
   in6: t => `600 ${t}px "Inter", "Archivo", sans-serif`,
   arx1: t => `100 expanded ${t}px "Archivo", sans-serif`, arx9i: t => `italic 900 expanded ${t}px "Archivo", sans-serif`,
   mont4: t => `400 ${t}px "Montserrat", "Inter", sans-serif`, noto4: t => `400 ${t}px "Noto Sans", "Inter", sans-serif`,
+  lora: t => `400 ${t}px "Lora", Georgia, serif`, loraI: t => `italic 400 ${t}px "Lora", Georgia, serif`, hk4: t => `400 ${t}px "Hanken Grotesk", "Inter", sans-serif`,
   news7: t => `700 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`, play4: t => `400 ${t}px "Playfair Display", Georgia, serif`,
 };
 // Estilos de «título suelto»: una o dos líneas centradas. El tamaño no se pone a ojo: se calcula para que la frase de la captura
@@ -405,7 +413,6 @@ const TIT = {
   v3:     { f: [F.nsdc5, F.nsdc5], ref: ['5 MINS', 238], ls: -.01, may: true, y: .228, inter: .92, f2: F.in6, ref2: ['2 GOALS', 203], ls2: -.03 },
   si2:    { f: [F.arx1, F.arx9i], ref: ['THE ODDS', 347], refE: true, ls: -.01, may: true, y: .4, inter: 1.12, escalon: .05 },
   si4:    { f: [F.negra, F.negra], ref: ['TEN TIMES OVER', 212], ls: -.02, may: true, y: .188 },
-  j1:     { f: [F.play4, F.play4], ref: ['MBAPPÉ OUT.', 704], ls: 0, may: true, y: .42, inter: 1.1, f2: F.noto4, ref2: ['Nike\'s next big move in football.', 488], ls2: 0, hueco: .5 },
 };
 
 // Dónde empieza el texto en cada estilo (fracción del alto), para saber cuánto hay que moverlo.
@@ -433,9 +440,9 @@ const MODELOS = {
   Homenaje: { nota: 'Foto teñida de azul y un título mínimo', paginas: [
     { estilo: 'cartel', look: 'minimo', filtro: 'noche', t1: 'hey *jude*' },
     { estilo: 'cartel', look: 'cine', filtro: 'cine', t1: 'Una noche más.', t2: 'La de siempre.' } ] },
-  Revista: { nota: 'Titular grande y una página con párrafo', paginas: [
-    { estilo: 'cartel', look: 'revista', t1: 'La nueva era del *Madrid*', t2: 'Y por qué empieza en el centro del campo' },
-    { estilo: 'cartel', look: 'revista', t1: 'Lo que ha *cambiado*', cuerpo: 'Explica aquí la idea en dos o tres frases cortas.\n\nY aquí el dato que la sostiene.' } ] },
+  Revista: { nota: 'Portada con titular centrado y una página con texto', paginas: [
+    { estilo: 'cartel', look: 'revista', jSitio: 'centro', jTam: 'grande', jMay: 'si', t1: 'Se va uno. / Llega otro.', cuerpo: 'El próximo gran movimiento del Madrid.' },
+    { estilo: 'cartel', look: 'revista', jSitio: 'abajo', jTam: 'mediano', jMay: 'no', t1: 'Lo que ha cambiado', cuerpo: 'Explica aquí la idea en dos o tres frases cortas, con el dato que la sostiene.' } ] },
   'Pregunta con datos': { nota: 'Portada con una pregunta en dos colores', paginas: [
     { estilo: 'cartel', look: 'economica', t1: '¿Puede el Madrid', t2: 'pagar ese fichaje?' },
     { estilo: 'interior', plantilla: '0', fondo: 'negro', cuerpo: 'El dato que responde a la pregunta.', pastilla: '¿Tú qué harías?' } ] },
@@ -480,6 +487,17 @@ function sanear() {
     if (p.estilo !== 'portada' && p.estilo !== 'cartel') p.estilo = 'interior';
     // Los antiguos winthletic 2 y 3 pasan a ser el único winthletic, con sus líneas ya puestas.
     if (p.look === 'fantasma' || p.look === 'gigante') { const m = W_MODELOS[p.look === 'fantasma' ? 'Palabra de fondo' : 'Gigante degradada']; p.w = m.w; p.sep = m.sep; p.look = 'dostonos'; }
+    // Los antiguos jessicaellyseblack 1 (portada centrada) y 2 (titular abajo) son ahora uno solo, con su colocación.
+    if (p.look === 'j1') { p.look = 'revista'; p.jSitio = 'centro'; p.jTam = 'grande'; p.jMay = 'si'; }
+    if (p.look === 'revista') {
+      if (!J_SITIO[p.jSitio]) { p.jSitio = 'abajo'; p.jTam = p.cuerpo && p.cuerpo.trim() ? 'mediano' : 'grande'; }
+      if (typeof p.t2 === 'string' && p.t2.trim() && !(p.cuerpo || '').trim()) p.cuerpo = p.t2;
+      p.t2 = '';
+    }
+    if (!J_SITIO[p.jSitio]) p.jSitio = 'centro';
+    if (!J_TAM[p.jTam]) p.jTam = p.jSitio === 'abajo' ? 'mediano' : 'grande';
+    if (!J_MAY[p.jMay]) p.jMay = 'no';
+    if (!J_VELO[p.jVelo]) p.jVelo = 'si';
     if (!LOOKS[p.look]) p.look = 'dostonos';
     if (!Array.isArray(p.w) || p.w.length !== 3 || !p.w.every(o => o && W_TONOS[o.tono] && W_TAMS[o.tam] && W_ALIN[o.alin])) p.w = W_DEF;
     if (!W_SEP[p.sep]) p.sep = 'amplia';
@@ -847,7 +865,7 @@ function componer(texto, ancho, fN, fE, t) {
       if (linea.length && !tk.j && w + esp + tk.w > ancho) { lineas.push({ tk: linea, w }); linea = []; w = 0; }
       tk.s = linea.length && !tk.j ? esp : 0; linea.push(tk); w += tk.s + tk.w;
     }
-    if (linea.length) lineas.push({ tk: linea, w });
+    if (linea.length) lineas.push({ tk: linea, w, fin: true }); // fin: último renglón de una línea escrita (no cortado por falta de sitio)
   }
   return lineas;
 }
@@ -896,8 +914,8 @@ function cartel(p, W, H, paraGuardar) {
   ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 2 * u;
   const BLANCO = '#ffffff', GRIS = 'rgba(255,255,255,.45)';
   // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
-  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'si3' && look !== 'economica';
-  DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' ? Math.round((DESTINO[p.sitio] - ORIGEN[look]) * H) : 0;
+  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'si3' && look !== 'economica' && look !== 'revista';
+  DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
   if (DY && (p.t1.trim() || p.t2.trim())) {
     const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1016,23 +1034,45 @@ function cartel(p, W, H, paraGuardar) {
     }
     marca(firma, W / 2, H - 58 * u, 'center', F.negra, 24 * u);
   } else if (look === 'revista') {
-    const dentro = !!p.cuerpo.trim(), x = 72 * u, an = W - 2 * x;
-    velo(H, H * (dentro ? .12 : .28), dentro ? .92 : .82); LS = -.01;
-    const fT = dentro ? F.play4 : F.play, tD = dentro ? cal(F.play4, 'Nike’s Next Big', 540, -.01) : 0; LS = -.01;
-    const b1 = encajarRico(p.t1, dentro ? tD : 126 * k * u, (dentro ? 34 : 58) * u, dentro ? 3 : 4, dentro ? an * .8 : an, fT, F.playI);
-    LS = .1; const b2 = dentro ? null : encajarRico(p.t2, 27 * k * u, 18 * u, 3, an * .92, F.arch, F.arch, true);
-    const tC = dentro ? cal(F.noto4, 'Michael Olise, just weeks after losing Kylian', 660, 0) : 0;
-    LS = 0; const c = dentro ? encajarParrafos(p.cuerpo, Math.round(tC), Math.round(tC * .7), an * .82, H * .4, F.noto4, 1.36) : null;
-    let y = H - (dentro ? 250 : 150) * u - alto(b1, 1.07) - (b2 ? alto(b2, 1.35) + 34 * u : 0) - (c ? c.h + 30 * u : 0);
-    if (b1) { LS = -.01; y = pintarRico(b1, x, y, 'izq', 1.07, fT, F.playI, BLANCO, BLANCO, 't1'); }
-    if (b2) { LS = .1; pintarRico(b2, x, y + 34 * u, 'izq', 1.35, F.arch, F.arch, BLANCO, BLANCO, 't2'); }
-    if (c) {
-      LS = 0; conLS(c.t); y += 30 * u;
-      zt.push({ campo: 'cuerpo', x, y, w: an, h: c.h });
-      ctx.font = F.noto4(c.t); ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      for (const linea of c.lineas) { const h = linea ? c.t * 1.36 : c.t * .55; if (linea) ctx.fillText(linea, x, y + h / 2); y += h; }
+    // Medido sobre las dos primeras páginas de «Michael Olise to Nike?» (1080 × 1350, 27/12/2026): titular en Lora 400 a 114 px (portada) y 85 px (interior),
+    // letras apretadas un 3,7 % e interlineado 1; texto en Canva Sans (aquí Hanken Grotesk 400: con ese grosor los renglones miden lo mismo que los suyos, al píxel) a 34-35 px con interlineado 1,29. Sin sombra.
+    const abajo = p.jSitio === 'abajo', grande = p.jTam !== 'mediano', LT = -.037, x = abajo ? 108 * u : W / 2, alin = abajo ? 'izq' : 'centro';
+    ctx.shadowColor = 'transparent';
+    if (p.jVelo !== 'no') { ctx.fillStyle = `rgba(0,0,0,${abajo ? .16 : .26})`; ctx.fillRect(0, 0, W, H); if (abajo) velo(H, H * .3, .7); }
+    const tT = (grande ? 114 : 85) * u * k, tC = (abajo ? 34 : 34.7) * u * k, iC = 1.29;
+    LS = LT; const b1 = encajarRico(p.t1, tT, tT * .55, 4, abajo ? 735 * u : W * .84, F.lora, F.loraI, p.jMay === 'si');
+    LS = 0; conLS(tC); ctx.font = F.hk4(tC);
+    const lc = []; p.cuerpo.split(/\n/).map(l => l.trim()).forEach((l, i, todos) => { if (l) lc.push(...partir(l, abajo ? 705 * u : W * .8)); else if (i && i < todos.length - 1 && lc[lc.length - 1] !== '') lc.push(''); });
+    const altoC = lc.reduce((a, l) => a + (l ? tC * iC : tC * .6), 0), t1 = b1 ? b1.t : tT, n1 = b1 ? b1.lineas.length : 0;
+    // De la línea base del último renglón del titular a la del primer renglón del texto: 71 px en la portada y 74,5 en la interior.
+    const hueco = (abajo ? 74.5 : 71) * u * k, capT = t1 * .7, baja = tC * .22;
+    const altoB = (n1 ? capT + (n1 - 1) * t1 : 0) + (lc.length ? (n1 ? hueco : tC * .72) + altoC - tC * iC + baja : 0);
+    // Centrado: el bloque entero queda centrado en el 54,2 % del alto. Abajo: la base del titular queda a 403,5 px del borde inferior y el texto crece hacia abajo.
+    let base1 = abajo ? H - 403 * u - (n1 - 1) * t1 : H * .542 - altoB / 2 + capT;
+    if (abajo) base1 -= Math.max(0, (H - 403.5 * u) + (lc.length ? hueco + altoC - tC * iC + baja : 0) - (H - 96 * u));
+    base1 += DY;
+    const dib = (txt, xx, yy) => ctx.fillText(txt, xx, yy);
+    ctx.textBaseline = 'alphabetic'; ctx.fillStyle = BLANCO;
+    let y = base1;
+    if (b1) {
+      // Centrado como en Canva: cuenta el ancho entero de las letras y, en un renglón cortado por falta de sitio, también el espacio del final.
+      LS = LT; conLS(t1); ctx.font = F.lora(t1); const esp = ctx.measureText(' ').width; let ancho = 0;
+      for (const l of b1.lineas) {
+        let xx = abajo ? x : x - l.w / 2 - t1 * .021 - (l.fin ? 0 : esp / 2); ctx.textAlign = 'left';
+        for (const tk of l.tk) { xx += tk.s; ctx.font = (tk.e ? F.loraI : F.lora)(t1); dib(tk.p, xx, y); xx += tk.w; }
+        ancho = Math.max(ancho, l.w); y += t1;
+      }
+      y -= t1;
+      zt.push({ campo: 't1', x: (abajo ? x : x - ancho / 2) - 24, y: base1 - capT - 16, w: ancho + 48, h: y - base1 + capT + 40 });
     }
-    LS = 0; marca(firma, W - 64 * u, 74 * u, 'right', F.playI, 32 * u);
+    if (lc.length) {
+      LS = 0; conLS(tC); ctx.font = F.hk4(tC); ctx.textAlign = abajo ? 'left' : 'center';
+      y = n1 ? y + hueco : base1; const y0 = y; let ancho = 0;
+      const xc = abajo ? x + u : x;
+      for (const l of lc) { if (l) { dib(l, xc, y); ancho = Math.max(ancho, ctx.measureText(l).width); y += tC * iC; } else y += tC * .6; }
+      zt.push({ campo: 'cuerpo', x: (abajo ? x : x - ancho / 2) - 24, y: y0 - tC - 10, w: ancho + 48, h: y - y0 + 20 });
+    }
+    DY = 0; LS = 0; marca(firma, W - 106 * u, 131 * u, 'right', F.loraI, (firma.length <= 3 ? 49 : 36) * u, BLANCO);
   } else {
     velo(H, H * .3, .9); LS = -.012;
     const x = 64 * u, an = W - 2 * x, CREMA = '#f1ede2', ROJO = '#e5492d';
@@ -1204,6 +1244,10 @@ for (const sufijo of ['', '2']) {
   grupos.push(() => $('look' + sufijo).querySelectorAll('button').forEach(b => { b.hidden = LOOKS[b.dataset.valor].cuenta !== LOOKS[pag().look].cuenta; }));
 }
 opciones('sitio', ...dePagina('sitio'), Object.entries(SITIOS));
+opciones('jSitio', () => pag().jSitio, v => { const p = pag(); if (p.jSitio !== v) { p.jSitio = v; p.jTam = v === 'abajo' ? 'mediano' : 'grande'; } }, Object.entries(J_SITIO));
+opciones('jTam', ...dePagina('jTam'), Object.entries(J_TAM));
+opciones('jMay', ...dePagina('jMay'), Object.entries(J_MAY));
+opciones('jVelo', ...dePagina('jVelo'), Object.entries(J_VELO));
 let lineaW = 0;
 const deW = k => [() => (pag().w || W_DEF)[lineaW][k], v => { const p = pag(); p.w = (p.w || W_DEF).map((o, i) => i === lineaW ? { ...o, [k]: v, ...(k === 'alin' ? { dx: 0, dy: 0 } : {}) } : { ...o }); }];
 opciones('wLinea', () => String(lineaW), v => { lineaW = +v; }, [['0', 'Línea 1'], ['1', 'Línea 2'], ['2', 'Línea 3']]);
