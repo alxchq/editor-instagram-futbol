@@ -205,6 +205,10 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     </div>
     <div class="grupo" data-h="texto" data-t="Posición" data-solo="portada"><div class="fila" id="banda"></div></div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="portada"><div class="fila" id="letra"></div></div>
+    <div class="grupo" data-h="texto" data-t="Letra" data-solo="cartel" data-look="si2">
+      <div class="fila" id="letraSI"></div>
+      <p>«Normal» es la de «the art of the knee slide». «Ancha inclinada» es la de «AGAINST ALL THE ODDS»: va en mayúsculas y cada línea un poco más a la derecha.</p>
+    </div>
     <div class="grupo" data-h="texto" data-t="Altura" data-solo="cartel">
       <div class="fila" id="sitio"></div>
       <p>Sube o baja el texto de esta página. «La del estilo» lo deja donde lo pone la cuenta de referencia.</p>
@@ -327,14 +331,12 @@ const LOOKS = {
     ayuda: 'Mayúsculas gruesas apiladas, muy juntas: «BRUNO! / BRUNO! / BRUNO!». Letra original: parece Helvetica negrita. Aquí: Inter negrita.' },
   v3: { cuenta: 'viniivisuals', n: 3, que: 'cifra con remates', c1: 'Línea con remates', c2: 'Línea de palo', filtro: 'noche', t1: 'Línea grande con remates', t2: 'Línea pequeña debajo',
     ayuda: 'Una línea estrecha con remates («5 MINS») y otra de palo debajo («2 GOALS»). Letra original sin confirmar (una Bodoni o Didot estrecha). Aquí: Noto Serif Display estrecha.' },
-  reportaje: { cuenta: 'sportsillustratedfc', n: 1, que: 'frase fina', c1: 'Frase', c2: '2.ª línea', filtro: 'pelicula', t1: 'Frase de portada', t2: 'Segunda línea (opcional)', cuerpo: 'Párrafo (convierte la página en página de texto)',
-    ayuda: 'Frase fina; entre *asteriscos*, en negrita (el nombre del jugador). La altura se cambia en «Altura». Con párrafo es una página de texto. Letra original: parece Helvetica fina y negrita (de pago). Aquí: Inter.' },
-  si2: { cuenta: 'sportsillustratedfc', n: 2, que: 'ancha inclinada', c1: 'Frase', c2: '2.ª línea', filtro: 'pelicula', t1: 'Frase (separa las líneas con « / »)', t2: 'Otra línea (opcional)',
-    ayuda: 'Mayúsculas muy anchas: finas y, entre *asteriscos*, gruesas e inclinadas. Ejemplo: «AGAINST *ALL* / *THE ODDS*». Letra original sin confirmar (del tipo Monument Extended, de pago). Aquí: Archivo ancha.' },
-  si3: { cuenta: 'sportsillustratedfc', n: 3, que: 'titular estrecho', c1: 'Titular', c2: '—', filtro: 'ninguno', t1: 'Titular', t2: '', cuerpo: 'Párrafo pequeño debajo',
-    ayuda: 'Titular estrecho con remates abajo a la izquierda y un párrafo pequeño debajo. Letra original del titular sin confirmar (una de remates estrecha, de pago); el párrafo es Montserrat. Aquí: Noto Serif Display estrecha y Montserrat.' },
-  si4: { cuenta: 'sportsillustratedfc', n: 4, que: 'rótulo pequeño', c1: 'Rótulo', c2: '2.ª línea', filtro: 'pelicula', t1: 'Rótulo', t2: 'Segunda línea (opcional)',
-    ayuda: 'Un rótulo pequeño en mayúsculas gruesas sobre un montaje («TEN TIMES OVER»). Aquí: Inter negrita.' },
+  si4: { cuenta: 'sportsillustratedfc', n: 1, que: 'rótulo en mayúsculas', c1: 'Rótulo', c2: '2.ª línea', filtro: 'pelicula', t1: 'Rótulo', t2: 'Segunda línea (opcional)',
+    ayuda: 'Una línea pequeña en mayúsculas gruesas, arriba y centrada («TEN TIMES OVER»). Letra original: Helvetica negrita (de pago). Aquí: Inter negrita.' },
+  si2: { cuenta: 'sportsillustratedfc', n: 2, que: 'fina y gruesa, centrada', c1: 'Frase', c2: '2.ª línea', filtro: 'pelicula', t1: 'Frase (entre *asteriscos*, la parte gruesa)', t2: 'Segunda línea (opcional)',
+    ayuda: 'Frase fina en el centro; lo que va entre *asteriscos* sale grueso: «the art of the *knee slide*». En la pestaña «Letra» se cambia a la ancha inclinada de «AGAINST *ALL* / *THE ODDS*». Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter; la ancha, Archivo.' },
+  reportaje: { cuenta: 'sportsillustratedfc', n: 3, que: 'frase abajo a la izquierda', c1: 'Frase', c2: '2.ª línea', filtro: 'pelicula', t1: 'Frase (entre *asteriscos*, el nombre en negrita)', t2: 'Segunda línea (opcional)', cuerpo: 'Párrafo (convierte la página en página de texto)',
+    ayuda: 'Frase fina abajo a la izquierda con el nombre en negrita entre *asteriscos*: «*Yan Diomande* is proof / talent always finds its way». Con párrafo es una página de texto. Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter.' },
   j1: { cuenta: 'jessicaellyseblack', n: 1, que: 'portada centrada', c1: 'Titular', c2: 'Subtítulo', filtro: 'ninguno', t1: 'Titular (separa las líneas con « / »)', t2: 'Subtítulo pequeño',
     ayuda: 'Titular grande en mayúsculas con remates, centrado, y una línea pequeña debajo. Letra original: Playfair Display y Noto Sans (gratuitas, las mismas que aquí).' },
   revista: { cuenta: 'jessicaellyseblack', n: 2, que: 'titular abajo', c1: 'Titular', c2: 'Subtítulo', filtro: 'ninguno', t1: 'Titular', t2: 'Subtítulo (solo sin párrafo)', cuerpo: 'Párrafo (página interior)',
@@ -359,6 +361,8 @@ const W_DEF = W_MODELOS['Dos líneas'].w;
 const SITIOS = { auto: 'La del estilo', arriba: 'Arriba', medio: 'En medio', abajo: 'Abajo' };
 const DESTINO = { arriba: .08, medio: .4, abajo: .66 };
 // Letra del estilo «Título mínimo»: la cuenta de referencia cambia de letra en cada portada.
+// Letra del estilo 2 de sportsillustratedfc: la normal («knee slide») o la ancha inclinada («AGAINST ALL THE ODDS»).
+const LETRAS_SI = { normal: 'Normal', ancha: 'Ancha inclinada' };
 const LETRAS_MIN = { normal: 'Normal', estrecha: 'Estrecha', remates: 'Con remates' };
 // Filtros de foto. Se hacen mezclando capas de color, sin tocar píxel a píxel, para que el móvil no se frene al arrastrar.
 const FILTROS = {
@@ -366,7 +370,8 @@ const FILTROS = {
   oscuro: { nombre: 'Oscuro', pasos: [['sat', .2], ['mult', '#b9b9b9'], ['vin', .38], ['grano', .05]] },
   noche: { nombre: 'Azul noche', pasos: [['contraste', .55], ['sat', .25], ['mult', '#8fa6b8'], ['screen', '#030f16'], ['suave', '#0a6a80', .25], ['vin', .6], ['lineas', .05], ['grano', .04]] },
   cine: { nombre: 'Cine', pasos: [['contraste', .3], ['sat', .35], ['mult', '#a09a94'], ['screen', '#141210'], ['vin', .55], ['grano', .06]] },
-  pelicula: { nombre: 'Película', pasos: [['sat', .2], ['mult', '#c9c6c0'], ['screen', '#12161a'], ['suave', '#2a5a50', .15], ['vin', .25], ['grano', .045]] },
+  // Medido en 60 fotos de sportsillustratedfc: el negro nunca baja de (35, 32, 33) ni el blanco pasa de (228, 226, 222), con el color apagado y grano.
+  pelicula: { nombre: 'Película', pasos: [['sat', .3], ['mult', '#e0ded9'], ['screen', '#232021'], ['grano', .06]] },
   byn: { nombre: 'Blanco y negro', pasos: [['sat', 1], ['contraste', .35], ['vin', .3], ['grano', .06]] },
 };
 const F = {
@@ -382,7 +387,7 @@ const F = {
   nsd3: t => `300 ${t}px "Noto Serif Display", Georgia, serif`, nsd5: t => `500 ${t}px "Noto Serif Display", Georgia, serif`,
   nsdc5: t => `500 extra-condensed ${t}px "Noto Serif Display", Georgia, serif`, nsdc6: t => `600 extra-condensed ${t}px "Noto Serif Display", Georgia, serif`,
   in6: t => `600 ${t}px "Inter", "Archivo", sans-serif`,
-  arx1: t => `100 expanded ${t}px "Archivo", sans-serif`, arx9i: t => `italic 900 expanded ${t}px "Archivo", sans-serif`,
+  arx1: t => `100 expanded ${t}px "Archivo", sans-serif`, arx1i: t => `italic 100 expanded ${t}px "Archivo", sans-serif`, arx9i: t => `italic 900 expanded ${t}px "Archivo", sans-serif`,
   mont4: t => `400 ${t}px "Montserrat", "Inter", sans-serif`, noto4: t => `400 ${t}px "Noto Sans", "Inter", sans-serif`,
   news7: t => `700 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`, play4: t => `400 ${t}px "Playfair Display", Georgia, serif`,
 };
@@ -397,13 +402,11 @@ const TIT = {
   minimo: { f: [F.in6, F.negra], ref: ['calma, london', 238], ls: -.03, y: .27 },
   v2:     { f: [F.negra, F.negra], ref: ['BRUNO!', 207], ls: -.03, may: true, y: .215, inter: .98 },
   v3:     { f: [F.nsdc5, F.nsdc5], ref: ['5 MINS', 238], ls: -.01, may: true, y: .228, inter: .92, f2: F.in6, ref2: ['2 GOALS', 203], ls2: -.03 },
-  si2:    { f: [F.arx1, F.arx9i], ref: ['THE ODDS', 347], refE: true, ls: -.01, may: true, y: .4, inter: 1.12, escalon: .05 },
-  si4:    { f: [F.negra, F.negra], ref: ['TEN TIMES OVER', 212], ls: -.02, may: true, y: .188 },
   j1:     { f: [F.play4, F.play4], ref: ['MBAPPÉ OUT.', 704], ls: 0, may: true, y: .42, inter: 1.1, f2: F.noto4, ref2: ['Nike\'s next big move in football.', 488], ls2: 0, hueco: .5 },
 };
 
 // Dónde empieza el texto en cada estilo (fracción del alto), para saber cuánto hay que moverlo.
-const ORIGEN = { dostonos: .09, fantasma: .17, gigante: .15, reportaje: .66, revista: .62, economica: .66, si3: .66, ...Object.fromEntries(Object.entries(TIT).map(([c, v]) => [c, v.y - .02])) };
+const ORIGEN = { dostonos: .09, fantasma: .17, gigante: .15, revista: .62, economica: .66, ...Object.fromEntries(Object.entries(TIT).map(([c, v]) => [c, v.y - .02])) };
 
 // Modelos para empezar rápido. Los textos son de ejemplo: se escriben encima.
 const MODELOS = {
@@ -448,7 +451,7 @@ const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '' };
 const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS };
-const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', letraSI: 'normal', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
@@ -472,12 +475,15 @@ function sanear() {
     if (p.estilo !== 'portada' && p.estilo !== 'cartel') p.estilo = 'interior';
     // Los antiguos winthletic 2 y 3 pasan a ser el único winthletic, con sus líneas ya puestas.
     if (p.look === 'fantasma' || p.look === 'gigante') { const m = W_MODELOS[p.look === 'fantasma' ? 'Palabra de fondo' : 'Gigante degradada']; p.w = m.w; p.sep = m.sep; p.look = 'dostonos'; }
+    // El antiguo «titular estrecho» de sportsillustratedfc se quitó (Alex, 27/12/2026): pasa a la frase de abajo.
+    if (p.look === 'si3') { p.look = 'reportaje'; p.cuerpo = ''; }
     if (!LOOKS[p.look]) p.look = 'dostonos';
     if (!Array.isArray(p.w) || p.w.length !== 3 || !p.w.every(o => o && W_TONOS[o.tono] && W_TAMS[o.tam] && W_ALIN[o.alin])) p.w = W_DEF;
     if (!W_SEP[p.sep]) p.sep = 'amplia';
     if (!FILTROS[p.filtro]) p.filtro = 'ninguno';
     if (!SITIOS[p.sitio]) p.sitio = 'auto';
     if (!LETRAS_MIN[p.letraMin]) p.letraMin = 'normal';
+    if (!LETRAS_SI[p.letraSI]) p.letraSI = 'normal';
     if (p.estilo === 'cartel') p.plantilla = '1';
     if (p.fondo !== 'negro') p.fondo = 'blanco';
     for (const c of ['t1', 't2', 'cuerpo', 'pastilla']) if (typeof p[c] !== 'string') p[c] = '';
@@ -818,6 +824,7 @@ function interior(p, W, H, paraGuardar) {
 /* ---------- Cartel: foto a toda página con el texto encima ---------- */
 // Texto con partes destacadas. Lo que va entre *asteriscos* se pinta con la segunda letra o el segundo color; « / » fuerza un salto de línea.
 let LS = 0; // separación entre letras, en proporción al tamaño (negativa = apretada)
+let WS = 1, EST = 1; // separación entre palabras (1 = la de la letra) y estirado a lo ancho (1 = sin estirar)
 const conLS = t => { if ('letterSpacing' in ctx) ctx.letterSpacing = (LS * t).toFixed(2) + 'px'; };
 function trozos(texto) {
   return texto.split(/\s+\/\s+|\n/).map(l => {
@@ -831,11 +838,11 @@ function trozos(texto) {
 }
 function componer(texto, ancho, fN, fE, t) {
   conLS(t); ctx.font = fN(t);
-  const esp = ctx.measureText(' ').width, lineas = [];
+  const esp = ctx.measureText(' ').width * WS * EST, lineas = [];
   for (const forzada of trozos(texto)) {
     let linea = [], w = 0;
     for (const tk of forzada) {
-      ctx.font = (tk.e ? fE : fN)(t); tk.w = ctx.measureText(tk.p).width;
+      ctx.font = (tk.e ? fE : fN)(t); tk.w = ctx.measureText(tk.p).width * EST;
       if (linea.length && !tk.j && w + esp + tk.w > ancho) { lineas.push({ tk: linea, w }); linea = []; w = 0; }
       tk.s = linea.length && !tk.j ? esp : 0; linea.push(tk); w += tk.s + tk.w;
     }
@@ -859,7 +866,7 @@ function pintarRico(b, x, y, alin, inter, fN, fE, cN, cE, campo) {
   conLS(b.t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   for (const l of b.lineas) {
     let xx = alin === 'centro' ? x - l.w / 2 : x; const yc = y + b.t * inter / 2;
-    for (const tk of l.tk) { xx += tk.s; ctx.font = (tk.e ? fE : fN)(b.t); ctx.fillStyle = tk.e ? cE : cN; ctx.fillText(tk.p, xx, yc); xx += tk.w; }
+    for (const tk of l.tk) { xx += tk.s; ctx.font = (tk.e ? fE : fN)(b.t); ctx.fillStyle = tk.e ? cE : cN; if (EST === 1) ctx.fillText(tk.p, xx, yc); else { ctx.save(); ctx.translate(xx, yc); ctx.scale(EST, 1); ctx.fillText(tk.p, 0, 0); ctx.restore(); } xx += tk.w; }
     y += b.t * inter; ancho = Math.max(ancho, l.w);
   }
   if (campo) zt.push({ campo, x: (alin === 'centro' ? x - ancho / 2 : x) - 24, y: y0 - 12, w: ancho + 48, h: y - y0 + 24 });
@@ -888,8 +895,9 @@ function cartel(p, W, H, paraGuardar) {
   ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 2 * u;
   const BLANCO = '#ffffff', GRIS = 'rgba(255,255,255,.45)';
   // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
-  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'si3' && look !== 'economica';
-  DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' ? Math.round((DESTINO[p.sitio] - ORIGEN[look]) * H) : 0;
+  const si = LOOKS[look].cuenta === 'sportsillustratedfc';
+  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'economica';
+  DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - ORIGEN[look]) * H) : 0;
   if (DY && (p.t1.trim() || p.t2.trim())) {
     const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -961,20 +969,8 @@ function cartel(p, W, H, paraGuardar) {
     }
     if (b2) { LS = tit.ref2 ? tit.ls2 || 0 : tit.ls; pintarRico(b2, W / 2, y + (tit.hueco || 0) * b2.t, 'centro', tit.ref2 ? 1.15 : inter, f2, tit.f2 ? f2 : fE, BLANCO, BLANCO, 't2'); }
     LS = .14; marca(firma.toUpperCase(), W / 2, H - 52 * u, 'center', F.negra, 15 * u, 'rgba(255,255,255,.8)');
-  } else if (look === 'si3') {
-    velo(H, H * .35, .9);
-    const x = 78 * u, t = cal(F.nsdc6, 'touch of luxury to green', 680, -.02), tc = cal(F.mont4, 'adidas and Real Madrid drop their 2026/27 away jersey.', 694, -.01);
-    LS = -.02; const b1 = encajarRico(p.t1, t, t * .6, 4, W - 2 * x, F.nsdc6, F.nsdc6);
-    LS = -.01; const c = p.cuerpo.trim() ? encajarParrafos(p.cuerpo, Math.round(tc), Math.round(tc * .75), W * .72, H * .22, F.mont4, 1.22) : null;
-    let y = H * .9 - (c ? c.h + 16 * u : 0) - alto(b1, .97);
-    if (b1) { LS = -.02; y = pintarRico(b1, x, y, 'izq', .97, F.nsdc6, F.nsdc6, BLANCO, BLANCO, 't1') + 16 * u; }
-    if (c) {
-      LS = -.01; conLS(c.t); zt.push({ campo: 'cuerpo', x, y, w: W * .72, h: c.h });
-      ctx.font = F.mont4(c.t); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      for (const linea of c.lineas) { const h = linea ? c.t * 1.22 : c.t * .5; if (linea) ctx.fillText(linea, x, y + h / 2); y += h; }
-    }
-    LS = 0; marca(firma, W / 2, H - 52 * u, 'center', F.negra, 22 * u);
-  } else if (look === 'reportaje') {
+  } else if (si) {
+    // sportsillustratedfc: texto blanco limpio, sin oscurecer la foto. Tamaños, separaciones y alturas medidos sobre las capturas (27/12/2026).
     LS = 0;
     if (paginaTexto) {
       ctx.shadowColor = 'transparent';
@@ -987,12 +983,21 @@ function cartel(p, W, H, paraGuardar) {
       const pie = encajarRico(p.t1, 22 * u, 16 * u, 1, W * .6, F.media, F.negra, true);
       if (pie) { LS = .06; pintarRico(pie, x, H - 110 * u, 'izq', 1.2, F.media, F.negra, '#9b9b98', '#d8d8d4', 't1'); LS = 0; }
     } else {
-      const t = cal(F.fina, 'Arda Güler is fluent in the global', 700, -.035); LS = -.035;
-      const b1 = encajarRico(p.t1, t, t * .6, 3, W - 140 * u, F.fina, F.negra), b2 = encajarRico(p.t2, t, t * .6, 2, W - 140 * u, F.fina, F.negra);
-      if (b1 || b2) velo(H, H * .42, .72);
-      let y = H * .8 - alto(b1, 1.18) - alto(b2, 1.18);
-      if (b1) y = pintarRico(b1, 70 * u, y, 'izq', 1.18, F.fina, F.negra, BLANCO, BLANCO, 't1');
-      if (b2) pintarRico(b2, 70 * u, y, 'izq', 1.18, F.fina, F.negra, BLANCO, BLANCO, 't2');
+      ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 10 * u; ctx.shadowOffsetY = u;
+      const c = look === 'si4' ? { fN: F.negra, fE: F.negra, t: 27.5, ls: -.04, ws: .8, inter: 1.16, may: true, alin: 'centro', sitio: 'arriba' }
+        : look === 'si2' && p.letraSI === 'ancha' ? { fN: F.arx1i, fE: F.arx9i, t: 40, ls: -.055, ws: .55, est: 1.36, inter: 1.35, may: true, alin: 'centro', sitio: 'medio', escalon: .07 }
+        : look === 'si2' ? { fN: F.fina, fE: F.in6, t: 52.9, ls: -.05, ws: .8, inter: 1.04, alin: 'centro', sitio: 'medio' }
+        : { fN: F.fina, fE: F.in6, t: 56, ls: -.05, ws: .8, inter: 1.06, alin: 'izq', sitio: 'abajo' };
+      const sitio = p.sitio !== 'auto' && SITIOS[p.sitio] ? p.sitio : c.sitio, izq = c.alin === 'izq', x = izq ? 96 * u : W / 2, an = izq ? W - 166 * u : W * .88;
+      LS = c.ls; WS = c.ws; EST = c.est || 1;
+      const t = c.t * u * k, campos = [[p.t1, 't1'], [p.t2, 't2']].filter(b => b[0].trim());
+      // Las dos casillas van a un mismo tamaño: el de la que más tenga que encoger.
+      const tt = Math.min(t, ...campos.map(([tx]) => encajarRico(tx, t, t * .55, 3, an, c.fN, c.fE, c.may).t));
+      const filas = campos.flatMap(([tx, campo]) => encajarRico(tx, tt, tt, 9, an, c.fN, c.fE, c.may).lineas.map(l => ({ l, campo }))), n = filas.length, paso = tt * c.inter;
+      // Tres alturas, las que usa la cuenta: el rótulo arriba, la frase centrada a media altura y la de la izquierda abajo.
+      let y = sitio === 'arriba' ? HT * .186 - paso / 2 : sitio === 'medio' ? H * .495 - n * paso / 2 : H * .715 + paso / 2 - n * paso;
+      filas.forEach((f, i) => { y = pintarRico({ t: tt, lineas: [f.l] }, x + (c.escalon && n > 1 ? (i - (n - 1) / 2) * 2 * c.escalon * W : 0), y, c.alin, c.inter, c.fN, c.fE, BLANCO, BLANCO, f.campo); });
+      LS = 0; WS = 1; EST = 1;
     }
     marca(firma, W / 2, H - 58 * u, 'center', F.negra, 24 * u);
   } else if (look === 'revista') {
@@ -1034,7 +1039,7 @@ function cartel(p, W, H, paraGuardar) {
     }
     LS = 0; marca(firma, x, 72 * u, 'left', F.serif, 30 * u, CREMA);
   }
-  LS = 0; conLS(0); DY = 0;
+  LS = 0; WS = 1; EST = 1; conLS(0); DY = 0;
   ctx.restore();
   return [r];
 }
@@ -1184,6 +1189,7 @@ for (const sufijo of ['', '2']) {
   grupos.push(() => $('look' + sufijo).querySelectorAll('button').forEach(b => { b.hidden = LOOKS[b.dataset.valor].cuenta !== LOOKS[pag().look].cuenta; }));
 }
 opciones('sitio', ...dePagina('sitio'), Object.entries(SITIOS));
+opciones('letraSI', ...dePagina('letraSI'), Object.entries(LETRAS_SI));
 let lineaW = 0;
 const deW = k => [() => (pag().w || W_DEF)[lineaW][k], v => { const p = pag(); p.w = (p.w || W_DEF).map((o, i) => i === lineaW ? { ...o, [k]: v } : { ...o }); }];
 opciones('wLinea', () => String(lineaW), v => { lineaW = +v; }, [['0', 'Línea 1'], ['1', 'Línea 2'], ['2', 'Línea 3']]);
