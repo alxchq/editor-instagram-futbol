@@ -195,6 +195,11 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
     <div class="grupo" data-h="texto" data-t="Estilo" data-solo="cartel"><div class="fila" id="look2"></div></div>
     <div class="grupo" data-h="texto" data-t="Posición" data-solo="portada"><div class="fila" id="banda"></div></div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="portada"><div class="fila" id="letra"></div></div>
+    <div class="grupo" data-h="texto" data-t="Altura" data-solo="cartel">
+      <div class="fila" id="sitio"></div>
+      <p>Sube o baja el texto de esta página. «La del estilo» lo deja donde lo pone la cuenta de referencia.</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Letra" data-solo="cartel" data-look="minimo"><div class="fila" id="letraMin"></div></div>
     <div class="grupo" data-h="texto" data-t="Tamaño" data-solo="portada cartel"><div class="fila" id="tam"></div></div>
     <div class="grupo" data-h="texto" data-t="Color titular" data-solo="portada"><div class="fila" id="color1"></div></div>
     <div class="grupo" data-h="texto" data-t="Color 2.ª línea" data-solo="portada"><div class="fila" id="color2"></div></div>
@@ -294,6 +299,8 @@ const total = p => PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
 const LOOKS = {
   dostonos: { c1: 'Línea gris', c2: 'Línea blanca', nombre: 'Dos tonos', filtro: 'oscuro', t1: 'Línea gris (la que plantea)', t2: 'Línea blanca (la que remata)',
     ayuda: 'La primera línea sale en gris y la segunda en blanco. Entre *asteriscos*, la palabra cambia de tono. Con « / » saltas de línea.' },
+  fantasma: { c1: 'Palabra de fondo', c2: 'Línea blanca', nombre: 'Palabra de fondo', filtro: 'oscuro', t1: 'Palabra de fondo (grande y casi transparente)', t2: 'Línea blanca (la que remata)',
+    ayuda: 'La primera línea sale muy grande y casi transparente, como parte del fondo; la segunda, pequeña y blanca, es la que se lee. Mejor una o dos palabras arriba.' },
   gigante: { c1: 'Línea pequeña', c2: 'Palabra gigante', nombre: 'Palabra gigante', filtro: 'oscuro', t1: 'Línea pequeña', t2: 'Palabra gigante',
     ayuda: 'Una línea pequeña y, pegada debajo, una palabra enorme. Mejor una sola palabra corta.' },
   minimo: { c1: 'Título', c2: '2.ª línea', nombre: 'Título mínimo', filtro: 'noche', t1: 'Título (1 a 3 palabras)', t2: 'Segunda línea (opcional)',
@@ -307,6 +314,13 @@ const LOOKS = {
   economica: { c1: 'Parte crema', c2: 'Parte roja', nombre: 'Pregunta en dos colores', filtro: 'ninguno', t1: 'Primera parte (crema)', t2: 'Remate (rojo)',
     ayuda: 'Titular en dos colores abajo a la izquierda. Funciona mejor como pregunta: «¿Puede el Madrid / pagar ese fichaje?».' },
 };
+// Altura del texto en el cartel. «auto» es el sitio propio de cada estilo; las otras lo mueven sin cambiar nada más.
+const SITIOS = { auto: 'La del estilo', arriba: 'Arriba', medio: 'En medio', abajo: 'Abajo' };
+// Dónde empieza el texto en cada estilo (fracción del alto), para saber cuánto hay que moverlo.
+const ORIGEN = { dostonos: .075, fantasma: .07, gigante: .085, minimo: .25, cine: .058, reportaje: .66, revista: .62, economica: .66 };
+const DESTINO = { arriba: .08, medio: .4, abajo: .66 };
+// Letra del estilo «Título mínimo»: la cuenta de referencia cambia de letra en cada portada.
+const LETRAS_MIN = { normal: 'Normal', estrecha: 'Estrecha', remates: 'Con remates' };
 // Filtros de foto. Se hacen mezclando capas de color, sin tocar píxel a píxel, para que el móvil no se frene al arrastrar.
 const FILTROS = {
   ninguno: { nombre: 'Sin filtro', pasos: [] },
@@ -342,6 +356,7 @@ const MODELOS = {
   'Historia en dos tonos': { nota: 'Una frase por página: el gris plantea y el blanco remata', paginas: [
     { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'Dudaron de él.', t2: 'El tiempo le dio la razón.' },
     { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'Dijeron que no valía.', t2: 'Hoy nadie lo discute.' },
+    { estilo: 'cartel', look: 'fantasma', filtro: 'oscuro', t1: 'rodeado', t2: 'pero nunca superado.' },
     { estilo: 'cartel', look: 'gigante', filtro: 'oscuro', t1: 'esto ya es', t2: 'legado' } ] },
   Homenaje: { nota: 'Foto teñida de azul y un título mínimo', paginas: [
     { estilo: 'cartel', look: 'minimo', filtro: 'noche', t1: 'hey *jude*' },
@@ -367,7 +382,7 @@ const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '' };
 const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS };
-const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
@@ -391,6 +406,8 @@ function sanear() {
     if (p.estilo !== 'portada' && p.estilo !== 'cartel') p.estilo = 'interior';
     if (!LOOKS[p.look]) p.look = 'dostonos';
     if (!FILTROS[p.filtro]) p.filtro = 'ninguno';
+    if (!SITIOS[p.sitio]) p.sitio = 'auto';
+    if (!LETRAS_MIN[p.letraMin]) p.letraMin = 'normal';
     if (p.estilo === 'cartel') p.plantilla = '1';
     if (p.fondo !== 'negro') p.fondo = 'blanco';
     for (const c of ['t1', 't2', 'cuerpo', 'pastilla']) if (typeof p[c] !== 'string') p[c] = '';
@@ -765,7 +782,9 @@ function encajarRico(texto, max, min, maxLineas, ancho, fN, fE, mayus) {
   return b;
 }
 // Pinta el bloque con su borde superior en y. Devuelve la y donde termina.
+let DY = 0;
 function pintarRico(b, x, y, alin, inter, fN, fE, cN, cE, campo) {
+  y = Math.max(20, y + DY);
   const y0 = y; let ancho = 0;
   conLS(b.t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   for (const l of b.lineas) {
@@ -774,7 +793,7 @@ function pintarRico(b, x, y, alin, inter, fN, fE, cN, cE, campo) {
     y += b.t * inter; ancho = Math.max(ancho, l.w);
   }
   if (campo) zt.push({ campo, x: (alin === 'centro' ? x - ancho / 2 : x) - 24, y: y0 - 12, w: ancho + 48, h: y - y0 + 24 });
-  return y;
+  return y - DY;
 }
 function cartel(p, W, H, paraGuardar) {
   const look = LOOKS[p.look] ? p.look : 'dostonos', k = TAMANOS[aspecto.tam], u = W / 1080, r = { x: 0, y: 0, w: W, h: H };
@@ -798,6 +817,14 @@ function cartel(p, W, H, paraGuardar) {
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 2 * u;
   const BLANCO = '#ffffff', GRIS = 'rgba(255,255,255,.45)';
+  // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
+  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim());
+  DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo ? Math.round((DESTINO[p.sitio] - ORIGEN[look]) * H) : 0;
+  if (DY && (p.t1.trim() || p.t2.trim())) {
+    const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save(); ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillRect(0, c - H * .26, W, H * .52); ctx.restore();
+  }
 
   if (look === 'dostonos') {
     velo(0, H * .52, .85); LS = -.035;
@@ -805,6 +832,13 @@ function cartel(p, W, H, paraGuardar) {
     let y = H * .075;
     if (b1) y = pintarRico(b1, W / 2, y, 'centro', 1.12, F.tight, F.tight, GRIS, BLANCO, 't1') + b1.t * .8;
     if (b2) pintarRico(b2, W / 2, y, 'centro', 1.12, F.tight, F.tight, BLANCO, GRIS, 't2');
+    marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
+  } else if (look === 'fantasma') {
+    velo(0, H * .5, .7); LS = -.045;
+    const bg = encajarRico(p.t1, 190 * k * u, 60 * u, 2, W * .88, F.tight, F.tight), bs = encajarRico(p.t2, 64 * k * u, 30 * u, 2, W * .8, F.tight, F.tight);
+    let y = H * .07;
+    if (bg) { ctx.save(); ctx.shadowColor = 'transparent'; y = pintarRico(bg, W / 2, y, 'centro', 1, F.tight, F.tight, 'rgba(255,255,255,.17)', 'rgba(255,255,255,.34)', 't1') + bg.t * .08; ctx.restore(); }
+    if (bs) pintarRico(bs, W / 2, y, 'centro', 1.1, F.tight, F.tight, BLANCO, GRIS, 't2');
     marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
   } else if (look === 'gigante') {
     velo(0, H * .52, .82); LS = -.045;
@@ -818,10 +852,12 @@ function cartel(p, W, H, paraGuardar) {
     marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
   } else if (look === 'minimo') {
     velo(0, H * .4, .4); LS = 0;
-    const b1 = encajarRico(p.t1, 32 * k * u, 20 * u, 2, W * .74, F.media, F.negra), b2 = encajarRico(p.t2, 32 * k * u, 20 * u, 2, W * .74, F.media, F.negra);
+    const [fN, fE, tm, may] = p.letraMin === 'estrecha' ? [F.osw3, F.osw5, 50, true] : p.letraMin === 'remates' ? [F.play, F.playI, 42, false] : [F.media, F.negra, 32, false];
+    if (p.letraMin === 'remates') LS = -.02;
+    const b1 = encajarRico(p.t1, tm * k * u, 20 * u, 2, W * .74, fN, fE, may), b2 = encajarRico(p.t2, tm * k * u, 20 * u, 2, W * .74, fN, fE, may);
     let y = H * .25;
-    if (b1) y = pintarRico(b1, W / 2, y, 'centro', 1.25, F.media, F.negra, BLANCO, BLANCO, 't1');
-    if (b2) pintarRico(b2, W / 2, y, 'centro', 1.25, F.media, F.negra, BLANCO, BLANCO, 't2');
+    if (b1) y = pintarRico(b1, W / 2, y, 'centro', 1.25, fN, fE, BLANCO, BLANCO, 't1');
+    if (b2) pintarRico(b2, W / 2, y, 'centro', 1.25, fN, fE, BLANCO, BLANCO, 't2');
     LS = .14; marca(firma.toUpperCase(), W / 2, H - 52 * u, 'center', F.negra, 15 * u, 'rgba(255,255,255,.8)');
   } else if (look === 'cine') {
     velo(0, H * .32, .6); LS = .01;
@@ -879,7 +915,7 @@ function cartel(p, W, H, paraGuardar) {
     }
     LS = 0; marca(firma, x, 72 * u, 'left', F.serif, 30 * u, CREMA);
   }
-  LS = 0; conLS(0);
+  LS = 0; conLS(0); DY = 0;
   ctx.restore();
   return [r];
 }
@@ -1024,6 +1060,8 @@ opciones('estilo', () => pag().estilo, v => {
 const ponerLook = v => { const p = pag(); p.look = v; p.filtro = LOOKS[v].filtro; };
 opciones('look', () => pag().look, ponerLook, Object.entries(LOOKS).map(([c, l]) => [c, l.nombre]));
 opciones('look2', () => pag().look, ponerLook, Object.entries(LOOKS).map(([c, l]) => [c, l.nombre]));
+opciones('sitio', ...dePagina('sitio'), Object.entries(SITIOS));
+opciones('letraMin', ...dePagina('letraMin'), Object.entries(LETRAS_MIN));
 opciones('filtro', ...dePagina('filtro'), Object.entries(FILTROS).map(([c, f]) => [c, f.nombre]));
 opciones('banda', ...dePagina('banda'), Object.entries(BANDAS));
 opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro']]);
@@ -1123,7 +1161,7 @@ $('verZoom').addEventListener('click', () => abrir('zoom'));
 // De la herramienta abierta se enseña un grupo de opciones cada vez; si tiene varios, salen pestañas para pasar de uno a otro.
 function verPanel() {
   const estilo = pag().estilo, todos = [...document.querySelectorAll('#panel .grupo')];
-  const vis = todos.filter(g => g.dataset.h === herramienta && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo);
+  const vis = todos.filter(g => g.dataset.h === herramienta && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look === pag().look));
   if (!vis.some(g => g.dataset.t === ficha)) ficha = vis[0] ? vis[0].dataset.t : '';
   todos.forEach(g => { g.hidden = !(vis.includes(g) && g.dataset.t === ficha); });
   const caja = $('fichas'), donde = caja.scrollLeft;
@@ -1488,7 +1526,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 5';
+const VERSION = '27/12/2026 · 6';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
