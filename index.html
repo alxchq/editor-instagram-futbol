@@ -380,7 +380,7 @@ const TIT = {
   v2:     { f: [F.negra, F.negra], ref: ['BRUNO!', 207], ls: -.03, may: true, y: .215, inter: .98 },
   v3:     { f: [F.nsdc5, F.nsdc5], ref: ['5 MINS', 238], ls: -.01, may: true, y: .228, inter: .92, f2: F.in6, ref2: ['2 GOALS', 203], ls2: -.03 },
   si2:    { f: [F.arx1, F.arx9i], ref: ['THE ODDS', 347], refE: true, ls: -.01, may: true, y: .4, inter: 1.12, escalon: .05 },
-  si4:    { f: [F.negra, F.negra], ref: ['TEN TIMES OVER', 212], ls: -.02, may: true, y: .2 },
+  si4:    { f: [F.negra, F.negra], ref: ['TEN TIMES OVER', 212], ls: -.02, may: true, y: .188 },
   j1:     { f: [F.play4, F.play4], ref: ['MBAPPÉ OUT.', 704], ls: 0, may: true, y: .42, inter: 1.1, f2: F.noto4, ref2: ['Nike\'s next big move in football.', 488], ls2: 0, hueco: .5 },
 };
 
@@ -876,28 +876,28 @@ function cartel(p, W, H, paraGuardar) {
 
   // Tamaño para que la frase de referencia mida «ancho» píxeles (sobre 1080), con la separación de letras «ls».
   const cal = (f, ref, ancho, ls) => { LS = ls; conLS(100); ctx.font = f(100); return 100 * ancho / ctx.measureText(ref).width * u * k; };
-  const tit = TIT[look];
+  const tit = TIT[look], HT = W * 4 / 3; // las alturas medidas desde arriba no dependen del formato
   if (look === 'dostonos') {
     velo(0, H * .52, .85);
-    const t = cal(F.tight, 'a quiet season at Madrid is never the end,', 1020, -.05), an = W - 36 * u;
-    const b1 = encajarRico(p.t1, t, t * .72, 3, an, F.tight, F.tight), b2 = encajarRico(p.t2, t, t * .72, 3, an, F.tight, F.tight);
-    let y = H * .11 - t * .56;
-    if (b1) y = pintarRico(b1, W / 2, y, 'centro', 1.12, F.tight, F.tight, GRIS, BLANCO, 't1') + b1.t * .95;
+    const t = cal(F.tight, 'a quiet season at Madrid is never the end,', 1020, -.035), an = W - 36 * u;
+    const b1 = encajarRico(p.t1, t, t * .72, 3, an, F.tight, F.tight), t2 = cal(F.tight, 'it’s the trigger.', 469, -.035), b2 = encajarRico(p.t2, t2, t2 * .72, 3, an, F.tight, F.tight);
+    let y = HT * .11 - t * .56;
+    if (b1) y = pintarRico(b1, W / 2, y, 'centro', 1.12, F.tight, F.tight, GRIS, BLANCO, 't1') + b1.t * .62;
     if (b2) pintarRico(b2, W / 2, y, 'centro', 1.12, F.tight, F.tight, BLANCO, GRIS, 't2');
     marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
   } else if (look === 'fantasma') {
     velo(0, H * .55, .7);
-    const tg = cal(F.tight, 'surrounded', 624, -.05), ts = cal(F.tight, 'but never outnumbered.', 541, -.05);
+    const tg = cal(F.tight, 'surrounded', 624, -.035), ts = cal(F.tight, 'but never outnumbered.', 541, -.035);
     const bg = encajarRico(p.t1, tg, tg * .45, 2, W * .94, F.tight, F.tight), bs = encajarRico(p.t2, ts, ts * .6, 2, W * .9, F.tight, F.tight);
-    let y = H * .21 - tg * .5;
+    let y = HT * .21 - tg * .5;
     if (bg) { ctx.save(); ctx.shadowColor = 'transparent'; y = pintarRico(bg, W / 2, y, 'centro', 1, F.tight, F.tight, 'rgba(255,255,255,.13)', 'rgba(255,255,255,.3)', 't1') + ts * .55; ctx.restore(); }
     if (bs) pintarRico(bs, W / 2, y, 'centro', 1.1, F.tight, F.tight, BLANCO, GRIS, 't2');
     marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
   } else if (look === 'gigante') {
     velo(0, H * .52, .82);
-    const tg = cal(F.tight, 'finished', 735, -.05), ts = cal(F.tight, 'everyone said he was', 420, -.05);
+    const tg = cal(F.tight, 'finished', 735, -.035), ts = cal(F.tight, 'everyone said he was', 420, -.035);
     const bg = encajarRico(p.t2, tg, 70 * u, 1, W * .9, F.tight, F.tight), bs = encajarRico(p.t1, ts, ts * .6, 2, W * .8, F.tight, F.tight);
-    const x0 = bg ? W / 2 - bg.lineas[0].w / 2 : W * .16, yg = H * .23 - (bg ? bg.t : tg) * .5;
+    const x0 = bg ? W / 2 - bg.lineas[0].w / 2 : W * .16, yg = HT * .23 - (bg ? bg.t : tg) * .5;
     if (bg) {
       const g = ctx.createLinearGradient(0, yg + DY, 0, yg + DY + bg.t); g.addColorStop(.2, 'rgba(255,255,255,.82)'); g.addColorStop(1, 'rgba(255,255,255,.45)');
       pintarRico(bg, W / 2, yg, 'centro', 1, F.tight, F.tight, g, g, 't2');
@@ -910,7 +910,7 @@ function cartel(p, W, H, paraGuardar) {
     const t = cal(tit.refE ? fE : fN, tit.ref[0], tit.ref[1], tit.ls), t2 = tit.ref2 ? cal(f2, tit.ref2[0], tit.ref2[1], tit.ls2 || 0) : t;
     LS = tit.ls; const b1 = encajarRico(p.t1, t, t * .55, 4, W * .92, fN, fE, tit.may);
     LS = tit.ref2 ? tit.ls2 || 0 : tit.ls; const b2 = encajarRico(p.t2, t2, t2 * .55, 3, W * .9, f2, tit.f2 ? f2 : fE, tit.may && !tit.hueco);
-    let y = H * tit.y - t * inter / 2;
+    let y = (tit.y < .35 ? HT : H) * tit.y - t * inter / 2;
     if (b1) {
       LS = tit.ls;
       if (tit.escalon && b1.lineas.length > 1) {
@@ -1608,7 +1608,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 7';
+const VERSION = '27/12/2026 · 8';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
