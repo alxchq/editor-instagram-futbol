@@ -193,6 +193,16 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
       <p id="ayudaLook"></p>
     </div>
     <div class="grupo" data-h="texto" data-t="Estilo" data-solo="cartel"><div class="fila" id="cuentaB"></div><div class="fila" id="look2"></div></div>
+    <div class="grupo" data-h="texto" data-t="Líneas" data-solo="cartel" data-look="dostonos">
+      <div class="fila" id="wLinea"></div>
+      <div class="fila" id="wTono"></div>
+      <div class="fila" id="wTam"></div>
+      <div class="fila" id="wAlin"></div>
+      <p>Elige la línea y cámbiale el tono, el tamaño y el lado. Separación entre líneas:</p>
+      <div class="fila" id="wSep"></div>
+      <p>O empieza por un modelo, que coloca las tres líneas de golpe:</p>
+      <div class="fila" id="wModelo"></div>
+    </div>
     <div class="grupo" data-h="texto" data-t="Posición" data-solo="portada"><div class="fila" id="banda"></div></div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="portada"><div class="fila" id="letra"></div></div>
     <div class="grupo" data-h="texto" data-t="Altura" data-solo="cartel">
@@ -299,12 +309,8 @@ const total = p => PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
 // (ver referencias-estilo/CONCLUSIONES.md, 27/12/2026). En los textos, lo que va entre *asteriscos* se destaca y « / » salta de línea.
 const CUENTAS = ['winthletic', 'futnoire', 'viniivisuals', 'sportsillustratedfc', 'jessicaellyseblack', 'footballasabusiness'];
 const LOOKS = {
-  dostonos: { cuenta: 'winthletic', n: 1, que: 'dos tonos', c1: 'Línea gris', c2: 'Línea blanca', filtro: 'oscuro', t1: 'Línea gris (la que plantea)', t2: 'Línea blanca (la que remata)',
-    ayuda: 'Línea gris y línea blanca del mismo tamaño. Entre *asteriscos*, la palabra cambia de tono. Con « / » saltas de línea. Letra original: parece Helvetica gruesa y muy apretada (de pago). Aquí: Inter Tight.' },
-  fantasma: { cuenta: 'winthletic', n: 2, que: 'palabra de fondo', c1: 'Palabra de fondo', c2: 'Línea blanca', filtro: 'oscuro', t1: 'Palabra de fondo (grande y casi transparente)', t2: 'Línea blanca (la que remata)',
-    ayuda: 'La primera línea sale muy grande y casi transparente; la segunda, pequeña y blanca. Misma letra que winthletic 1.' },
-  gigante: { cuenta: 'winthletic', n: 3, que: 'palabra gigante', c1: 'Línea pequeña', c2: 'Palabra gigante', filtro: 'oscuro', t1: 'Línea pequeña', t2: 'Palabra gigante',
-    ayuda: 'Una línea pequeña y, pegada debajo, una palabra enorme. Mejor una sola palabra corta. Misma letra que winthletic 1.' },
+  dostonos: { cuenta: 'winthletic', n: 1, que: 'texto en tonos', c1: 'Línea 1', c2: 'Línea 2', c3: 'Línea 3', cuerpo: 'Línea 3 (opcional)', filtro: 'oscuro', t1: 'Línea 1', t2: 'Línea 2',
+    ayuda: 'Una sola letra y hasta tres líneas. En la pestaña «Líneas» eliges para cada una el tono (blanco, transparente o degradado), el tamaño y el lado. Entre *asteriscos*, la palabra cambia de tono. Letra original: Helvetica gruesa y apretada (de pago). Aquí: Inter Tight.' },
   cine: { cuenta: 'futnoire', n: 1, que: 'estrecha fina', c1: 'Línea fina', c2: 'Línea gruesa', filtro: 'cine', t1: 'Línea fina', t2: 'Segunda línea, más gruesa (opcional)',
     ayuda: 'Mayúsculas estrechas y finas, arriba. Letra original: parece Bebas Neue fina. Aquí: Oswald fina.' },
   fn2: { cuenta: 'futnoire', n: 2, que: 'ancha gruesa', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
@@ -338,6 +344,18 @@ const LOOKS = {
 };
 for (const l of Object.values(LOOKS)) l.nombre = l.cuenta + ' ' + l.n;
 // Altura del texto en el cartel. «auto» es el sitio propio de cada estilo; las otras lo mueven sin cambiar nada más.
+// winthletic: cada línea lleva su tono, su tamaño y su lado. Los modelos son puntos de partida.
+const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', transp: 'Transparente', fondo: 'Muy transparente', degradado: 'Degradado' };
+const W_TAMS = { p: 'Pequeña', m: 'Mediana', g: 'Grande', x: 'Gigante' };
+const W_ALIN = { izq: 'Izquierda', centro: 'Centro', der: 'Derecha' };
+const W_SEP = { pegadas: 'Pegadas', normal: 'Normal', amplia: 'Amplia' };
+const wl = (tono, tam, alin) => ({ tono, tam, alin });
+const W_MODELOS = {
+  'Dos líneas': { sep: 'amplia', w: [wl('transp', 'm', 'centro'), wl('blanco', 'm', 'centro'), wl('blanco', 'm', 'centro')] },
+  'Palabra de fondo': { sep: 'normal', w: [wl('fondo', 'g', 'centro'), wl('blanco', 'm', 'centro'), wl('transp', 'p', 'centro')] },
+  'Gigante degradada': { sep: 'pegadas', w: [wl('blanco', 'p', 'izq'), wl('degradado', 'x', 'centro'), wl('transp', 'p', 'der')] },
+  'Gigante blanca': { sep: 'pegadas', w: [wl('transp', 'p', 'izq'), wl('suave', 'x', 'centro'), wl('transp', 'p', 'der')] } };
+const W_DEF = W_MODELOS['Dos líneas'].w;
 const SITIOS = { auto: 'La del estilo', arriba: 'Arriba', medio: 'En medio', abajo: 'Abajo' };
 const DESTINO = { arriba: .08, medio: .4, abajo: .66 };
 // Letra del estilo «Título mínimo»: la cuenta de referencia cambia de letra en cada portada.
@@ -404,8 +422,8 @@ const MODELOS = {
   'Historia en dos tonos': { nota: 'Una frase por página: el gris plantea y el blanco remata', paginas: [
     { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'Dudaron de él.', t2: 'El tiempo le dio la razón.' },
     { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'Dijeron que no valía.', t2: 'Hoy nadie lo discute.' },
-    { estilo: 'cartel', look: 'fantasma', filtro: 'oscuro', t1: 'rodeado', t2: 'pero nunca superado.' },
-    { estilo: 'cartel', look: 'gigante', filtro: 'oscuro', t1: 'esto ya es', t2: 'legado' } ] },
+    { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'rodeado', t2: 'pero nunca superado.', sep: 'normal', w: W_MODELOS['Palabra de fondo'].w },
+    { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'esto ya es', t2: 'legado', sep: 'pegadas', w: W_MODELOS['Gigante degradada'].w } ] },
   Homenaje: { nota: 'Foto teñida de azul y un título mínimo', paginas: [
     { estilo: 'cartel', look: 'minimo', filtro: 'noche', t1: 'hey *jude*' },
     { estilo: 'cartel', look: 'cine', filtro: 'cine', t1: 'Una noche más.', t2: 'La de siempre.' } ] },
@@ -452,7 +470,11 @@ function sanear() {
     if (!PLANTILLAS[p.plantilla]) p.plantilla = '1';
     if (!BANDAS[p.banda]) p.banda = 'centro';
     if (p.estilo !== 'portada' && p.estilo !== 'cartel') p.estilo = 'interior';
+    // Los antiguos winthletic 2 y 3 pasan a ser el único winthletic, con sus líneas ya puestas.
+    if (p.look === 'fantasma' || p.look === 'gigante') { const m = W_MODELOS[p.look === 'fantasma' ? 'Palabra de fondo' : 'Gigante degradada']; p.w = m.w; p.sep = m.sep; p.look = 'dostonos'; }
     if (!LOOKS[p.look]) p.look = 'dostonos';
+    if (!Array.isArray(p.w) || p.w.length !== 3 || !p.w.every(o => o && W_TONOS[o.tono] && W_TAMS[o.tam] && W_ALIN[o.alin])) p.w = W_DEF;
+    if (!W_SEP[p.sep]) p.sep = 'amplia';
     if (!FILTROS[p.filtro]) p.filtro = 'ninguno';
     if (!SITIOS[p.sitio]) p.sitio = 'auto';
     if (!LETRAS_MIN[p.letraMin]) p.letraMin = 'normal';
@@ -866,8 +888,8 @@ function cartel(p, W, H, paraGuardar) {
   ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 2 * u;
   const BLANCO = '#ffffff', GRIS = 'rgba(255,255,255,.45)';
   // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
-  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'si3' && look !== 'economica';
-  DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo ? Math.round((DESTINO[p.sitio] - ORIGEN[look]) * H) : 0;
+  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'si3' && look !== 'economica';
+  DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' ? Math.round((DESTINO[p.sitio] - ORIGEN[look]) * H) : 0;
   if (DY && (p.t1.trim() || p.t2.trim())) {
     const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -878,31 +900,49 @@ function cartel(p, W, H, paraGuardar) {
   const cal = (f, ref, ancho, ls) => { LS = ls; conLS(100); ctx.font = f(100); return 100 * ancho / ctx.measureText(ref).width * u * k; };
   const tit = TIT[look], HT = W * 4 / 3; // las alturas medidas desde arriba no dependen del formato
   if (look === 'dostonos') {
-    velo(0, H * .52, .85);
-    const t = cal(F.tight, 'a quiet season at Madrid is never the end,', 1020, -.035), an = W - 36 * u;
-    const b1 = encajarRico(p.t1, t, t * .72, 3, an, F.tight, F.tight), t2 = cal(F.tight, 'it’s the trigger.', 469, -.035), b2 = encajarRico(p.t2, t2, t2 * .72, 3, an, F.tight, F.tight);
-    let y = HT * .11 - t * .56;
-    if (b1) y = pintarRico(b1, W / 2, y, 'centro', 1.12, F.tight, F.tight, GRIS, BLANCO, 't1') + b1.t * .62;
-    if (b2) pintarRico(b2, W / 2, y, 'centro', 1.12, F.tight, F.tight, BLANCO, GRIS, 't2');
-    marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
-  } else if (look === 'fantasma') {
-    velo(0, H * .55, .7);
-    const tg = cal(F.tight, 'surrounded', 624, -.035), ts = cal(F.tight, 'but never outnumbered.', 541, -.035);
-    const bg = encajarRico(p.t1, tg, tg * .45, 2, W * .94, F.tight, F.tight), bs = encajarRico(p.t2, ts, ts * .6, 2, W * .9, F.tight, F.tight);
-    let y = HT * .21 - tg * .5;
-    if (bg) { ctx.save(); ctx.shadowColor = 'transparent'; y = pintarRico(bg, W / 2, y, 'centro', 1, F.tight, F.tight, 'rgba(255,255,255,.13)', 'rgba(255,255,255,.3)', 't1') + ts * .55; ctx.restore(); }
-    if (bs) pintarRico(bs, W / 2, y, 'centro', 1.1, F.tight, F.tight, BLANCO, GRIS, 't2');
-    marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
-  } else if (look === 'gigante') {
-    velo(0, H * .52, .82);
-    const tg = cal(F.tight, 'finished', 735, -.035), ts = cal(F.tight, 'everyone said he was', 420, -.035);
-    const bg = encajarRico(p.t2, tg, 70 * u, 1, W * .9, F.tight, F.tight), bs = encajarRico(p.t1, ts, ts * .6, 2, W * .8, F.tight, F.tight);
-    const x0 = bg ? W / 2 - bg.lineas[0].w / 2 : W * .16, yg = HT * .23 - (bg ? bg.t : tg) * .5;
-    if (bg) {
-      const g = ctx.createLinearGradient(0, yg + DY, 0, yg + DY + bg.t); g.addColorStop(.2, 'rgba(255,255,255,.82)'); g.addColorStop(1, 'rgba(255,255,255,.45)');
-      pintarRico(bg, W / 2, yg, 'centro', 1, F.tight, F.tight, g, g, 't2');
+    DY = 0;
+    const cfg = Array.isArray(p.w) ? p.w : W_DEF, sep = { pegadas: .96, normal: 1.36, amplia: 1.85 }[p.sep] || 1.85;
+    const base = { p: cal(F.tight, 'everyone said he was', 420, -.035), m: cal(F.tight, 'it’s the trigger.', 469, -.035), g: cal(F.tight, 'surrounded', 624, -.035), x: cal(F.tight, 'finished', 735, -.035) };
+    LS = -.035;
+    const filas = [];
+    [[p.t1, 't1'], [p.t2, 't2'], [p.cuerpo, 'cuerpo']].forEach(([tx, campo], i) => {
+      tx = (tx || '').trim(); if (!tx) return;
+      const c = cfg[i]; let max = base[c.tam];
+      // La palabra gigante crece cuando es corta, hasta ocupar casi todo el ancho.
+      if (c.tam === 'x') { conLS(100); ctx.font = F.tight(100); max = Math.min(Math.max(max, 100 * W * .74 / ctx.measureText(tx.replace(/\*/g, '')).width), max * 1.7); }
+      // Primero se intenta en una sola línea, encogiendo; solo si no cabe se parte.
+      let b = encajarRico(tx, max, max * .6, 1, W * .95, F.tight, F.tight);
+      if (b && (b.lineas.length > 1 || b.lineas[0].w > W * .95)) b = encajarRico(tx, max * .85, max * .4, 3, W * .93, F.tight, F.tight);
+      if (b) for (const l of b.lineas) filas.push({ l, t: b.t, c, campo });
+    });
+    if (filas.length) {
+      const BW = Math.max(...filas.map(f => f.l.w));
+      let yc = 0; filas.forEach((f, i) => { if (i) yc += (filas[i - 1].t + f.t) / 2 * (filas[i - 1].campo === f.campo ? 1.08 : sep); f.yc = yc; });
+      const arriba = filas[0].t / 2, altoB = yc + arriba + filas[filas.length - 1].t / 2;
+      const y0 = p.sitio === 'medio' ? H * .45 - altoB / 2 : p.sitio === 'abajo' ? H * .87 - altoB : HT * (p.sitio === 'arriba' ? .05 : p.sep === 'amplia' ? .092 : .15);
+      if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), .82);
+      const fuerte = t => t === 'blanco' || t === 'suave';
+      const pinta = (tk, x, y, t, tono) => {
+        ctx.font = F.tight(t); conLS(t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        if (fuerte(tono)) { ctx.fillStyle = tono === 'blanco' ? BLANCO : 'rgba(238,238,232,.93)'; ctx.fillText(tk.p, x, y); return; }
+        // Tono transparente: primero aclara lo que hay debajo, como un cristal, y encima va un blanco muy flojo.
+        ctx.save(); ctx.shadowColor = 'transparent';
+        ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = `rgba(255,255,255,${tono === 'fondo' ? .45 : .85})`; ctx.fillText(tk.p, x, y);
+        ctx.globalCompositeOperation = 'source-over';
+        if (tono === 'degradado') {
+          const g = ctx.createLinearGradient(0, y - t * .42, 0, y + t * .42); g.addColorStop(0, 'rgba(255,255,255,.66)'); g.addColorStop(1, 'rgba(255,255,255,.24)');
+          ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 12 * u; ctx.shadowOffsetY = 5 * u; ctx.fillStyle = g;
+        } else ctx.fillStyle = `rgba(255,255,255,${tono === 'fondo' ? .1 : .34})`;
+        ctx.fillText(tk.p, x, y); ctx.restore();
+      };
+      // Primero los tonos transparentes y encima los blancos, que a veces pisan a la palabra gigante.
+      for (const pasada of [false, true]) for (const f of filas) {
+        const x0 = f.c.alin === 'centro' ? W / 2 - f.l.w / 2 : f.c.alin === 'izq' ? W / 2 - BW / 2 + (f.l.w < BW * .8 ? BW * .012 : 0) : W / 2 + BW / 2 - f.l.w - (f.l.w < BW * .8 ? BW * .012 : 0);
+        let xx = x0; const y = y0 + arriba + f.yc;
+        for (const tk of f.l.tk) { xx += tk.s; const tono = tk.e ? (fuerte(f.c.tono) ? 'transp' : 'blanco') : f.c.tono; if (fuerte(tono) === pasada) pinta(tk, xx, y, f.t, tono); xx += tk.w; }
+        if (pasada) zt.push({ campo: f.campo, x: x0 - 24, y: y - f.t * .6, w: f.l.w + 48, h: f.t * 1.2 });
+      }
     }
-    if (bs) pintarRico(bs, x0 + 12 * u, yg - alto(bs, 1.06) - (bg ? bg.t * .02 : 0), 'izq', 1.06, F.tight, F.tight, BLANCO, BLANCO, 't1');
     marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
   } else if (tit) {
     velo(0, H * Math.min(.75, tit.y + .3), tit.y > .3 ? .3 : .5);
@@ -1144,6 +1184,14 @@ for (const sufijo of ['', '2']) {
   grupos.push(() => $('look' + sufijo).querySelectorAll('button').forEach(b => { b.hidden = LOOKS[b.dataset.valor].cuenta !== LOOKS[pag().look].cuenta; }));
 }
 opciones('sitio', ...dePagina('sitio'), Object.entries(SITIOS));
+let lineaW = 0;
+const deW = k => [() => (pag().w || W_DEF)[lineaW][k], v => { const p = pag(); p.w = (p.w || W_DEF).map((o, i) => i === lineaW ? { ...o, [k]: v } : { ...o }); }];
+opciones('wLinea', () => String(lineaW), v => { lineaW = +v; }, [['0', 'Línea 1'], ['1', 'Línea 2'], ['2', 'Línea 3']]);
+opciones('wTono', ...deW('tono'), Object.entries(W_TONOS));
+opciones('wTam', ...deW('tam'), Object.entries(W_TAMS));
+opciones('wAlin', ...deW('alin'), Object.entries(W_ALIN));
+opciones('wSep', () => pag().sep || 'amplia', v => { pag().sep = v; }, Object.entries(W_SEP));
+opciones('wModelo', () => '', v => { const p = pag(); p.w = W_MODELOS[v].w.map(o => ({ ...o })); p.sep = W_MODELOS[v].sep; }, iguales(Object.keys(W_MODELOS)));
 opciones('filtro', ...dePagina('filtro'), Object.entries(FILTROS).map(([c, f]) => [c, f.nombre]));
 opciones('banda', ...dePagina('banda'), Object.entries(BANDAS));
 opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro']]);
@@ -1284,7 +1332,7 @@ function refrescar(cambioDePagina) {
   $('crear').setAttribute('aria-label', paginas.length > 1 ? `Crear las ${paginas.length} imágenes` : 'Crear la imagen');
   if (p.estilo === 'cartel') {
     const l = LOOKS[p.look];
-    etiqueta('botonT1', l.c1); etiqueta('botonT2', l.c2); $('botonCuerpo').hidden = !l.cuerpo; if (l.cuerpo) etiqueta('botonCuerpo', 'Párrafo');
+    etiqueta('botonT1', l.c1); etiqueta('botonT2', l.c2); $('botonCuerpo').hidden = !l.cuerpo; if (l.cuerpo) etiqueta('botonCuerpo', l.c3 || 'Párrafo');
     $('ayudaLook').textContent = l.nombre + ': ' + l.ayuda; $('ayudaLook2').textContent = l.nombre + ': ' + l.ayuda; $('botonT2').hidden = !l.t2;
   }
   $('quitarAvatar').hidden = !aspecto.avatar;
@@ -1302,6 +1350,7 @@ const esTexto = el => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INP
 let relojEscribir = 0;
 function editar(campo) {
   campoActivo = campo; clearTimeout(relojEscribir);
+  if (['t1', 't2', 'cuerpo'].includes(campo)) lineaW = ['t1', 't2', 'cuerpo'].indexOf(campo);
   for (const c of ESCRIBIBLES) $(c).hidden = c !== campo;
   const delLook = pag().estilo === 'cartel' && LOOKS[pag().look][campo];
   $('queEscribo').textContent = delLook || NOMBRES[campo]; $('queEscribo').htmlFor = campo;
@@ -1608,7 +1657,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 8';
+const VERSION = '27/12/2026 · 9';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
