@@ -235,7 +235,7 @@ const lienzo = $('lienzo'), ctx = lienzo.getContext('2d');
 const TEXTO = '"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif';
 const DEGRADADO = 110, MARGEN = 44;
 
-const FORMATOS = { '4:5': [1080, 1350], '3:4': [1080, 1440], '1:1': [1080, 1080] };
+const FORMATOS = { '4:5': [1080, 1350], '3:4': [1080, 1440], '1:1': [1080, 1080], '9:16': [1080, 1920] };
 const PLANTILLAS = { '0': [], '1': [1], '1+1': [1, 1], '2': [2], '2+2': [2, 2], '2+1': [2, 1], '1+2': [1, 2], '3+3': [3, 3] };
 const LETRAS = { Oswald: '700 SIZEpx "Oswald"', Anton: '400 SIZEpx "Anton"', Bebas: '400 SIZEpx "Bebas Neue"', Barlow: '800 SIZEpx "Barlow Condensed"' };
 const RESERVA = ', Impact, "Arial Narrow", sans-serif';
@@ -585,19 +585,25 @@ function dibujar(modo = 'vista', p = pag()) {
 // La cuadrícula del perfil enseña 3:4 y corta los lados de lo que sea más ancho (medido el 26/12/2026).
 // Solo se pinta en la vista previa: ni en las miniaturas ni en la imagen guardada.
 const recorteLado = (W, H) => Math.max(0, (W - H * 3 / 4) / 2);
+// Lo más alto que 3:4 (el reel 9:16) pierde arriba y abajo: la cuadrícula enseña el centro (calculado sobre la celda 3:4 medida, no medido en un reel).
+const recorteAlto = (W, H) => Math.max(0, (H - W * 4 / 3) / 2);
 function guiaCuadricula(W, H) {
-  const c = recorteLado(W, H);
-  if (c < 1) return;
+  const c = recorteLado(W, H), a = recorteAlto(W, H);
+  if (c < 1 && a < 1) return;
   ctx.save();
   ctx.fillStyle = 'rgba(255,45,85,.28)';
-  ctx.fillRect(0, 0, c, H); ctx.fillRect(W - c, 0, c, H);
   ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]);
-  ctx.beginPath(); ctx.moveTo(c, 0); ctx.lineTo(c, H); ctx.moveTo(W - c, 0); ctx.lineTo(W - c, H); ctx.stroke();
+  ctx.beginPath();
+  if (c >= 1) { ctx.fillRect(0, 0, c, H); ctx.fillRect(W - c, 0, c, H); ctx.moveTo(c, 0); ctx.lineTo(c, H); ctx.moveTo(W - c, 0); ctx.lineTo(W - c, H); }
+  if (a >= 1) { ctx.fillRect(0, 0, W, a); ctx.fillRect(0, H - a, W, a); ctx.moveTo(0, a); ctx.lineTo(W, a); ctx.moveTo(0, H - a); ctx.lineTo(W, H - a); }
+  ctx.stroke();
   ctx.restore();
 }
 function avisoFormato() {
-  const [W, H] = FORMATOS[aspecto.formato], c = Math.round(recorteLado(W, H));
-  $('avisoFormato').textContent = c
+  const [W, H] = FORMATOS[aspecto.formato], c = Math.round(recorteLado(W, H)), a = Math.round(recorteAlto(W, H));
+  $('avisoFormato').textContent = a
+    ? `${W}×${H}, para subirla como reel. En la cuadrícula del perfil solo se ve el centro: se cortan ${a} px arriba y ${a} abajo, la zona roja de la vista previa. No sale en la imagen guardada.`
+    : c
     ? `${W}×${H}. En la cuadrícula del perfil se cortan ${c} px por cada lado: es la zona roja de la vista previa. No sale en la imagen guardada.`
     : `${W}×${H}. Encaja entera en la cuadrícula del perfil y al abrir la publicación.`;
 }
@@ -647,7 +653,7 @@ opciones('tam', ...deAspecto('tam'), iguales(Object.keys(TAMANOS)));
 opciones('color1', ...deAspecto('color1'), iguales(Object.keys(COLORES)), pintarColor);
 opciones('color2', ...deAspecto('color2'), iguales(['Blanco', 'Dorado', 'Naranja']), pintarColor);
 opciones('hueco', ...deAspecto('hueco'), iguales(['Pegadas', 'Separadas']));
-opciones('formato', ...deAspecto('formato'), [['3:4', 'Vertical 3:4'], ['4:5', 'Vertical 4:5'], ['1:1', 'Cuadrado']]);
+opciones('formato', ...deAspecto('formato'), [['3:4', 'Vertical 3:4'], ['4:5', 'Vertical 4:5'], ['1:1', 'Cuadrado'], ['9:16', 'Reel 9:16']]);
 opciones('firmaDonde', ...deAspecto('firmaDonde'), [['franja', 'Con el texto'], ['esquina', 'En una esquina'], ['no', 'Sin firma']]);
 opciones('firmaIcono', ...deAspecto('firmaIcono'), [['instagram', 'Icono'], ['foto', 'Tu foto'], ['nada', 'Nada']]);
 opciones('firmaEstilo', ...deAspecto('firmaEstilo'), [['limpia', 'Limpia'], ['borde', 'Inclinada con borde']]);
