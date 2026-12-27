@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se parte de un modelo (noticia, pospartido, cita), se ponen fotos propias y texto, y salen imágenes verticales: portadas con franja negra y titular dorado o naranja, y páginas interiores blancas o negras con texto, frase resaltada y foto, y fotos a toda página con el texto encima (dos tonos, palabra gigante, título mínimo, revista) y filtros de color. La firma se puede cambiar, mover o quitar. Collage, plantilla de noticias, creador de imágenes para redes.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,600;1,600&family=IBM+Plex+Mono&family=Inter:wght@300;500;600;700&family=Inter+Tight:wght@800&family=Montserrat:wght@400&family=Newsreader:wght@700&family=Noto+Sans:wght@400&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Playfair+Display:ital,wght@0,400;0,500;1,500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,600;1,600&family=IBM+Plex+Mono&family=Inter:wght@300;500;600;700;900&family=Inter+Tight:wght@800&family=Montserrat:wght@400&family=Newsreader:wght@700&family=Noto+Sans:wght@400&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@200;300;500;700&family=Outfit:wght@300;500&family=Playfair+Display:ital,wght@0,400;0,500;1,500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
 /* Esqueleto de aplicación de móvil: una sola pantalla que no se desplaza. Arriba, lo general (nuevo, deshacer, crear); en el centro, la imagen
    lo más grande que quepa; debajo, las páginas; abajo, la barra de herramientas, que cambia según lo que esté elegido. Cada herramienta abre
@@ -198,10 +198,16 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); borde
       <div class="fila" id="wTono"></div>
       <div class="fila" id="wTam"></div>
       <div class="fila" id="wAlin"></div>
-      <p>Elige la línea y cámbiale el tono, el tamaño y el lado. Separación entre líneas:</p>
-      <div class="fila" id="wSep"></div>
-      <p>O empieza por un modelo, que coloca las tres líneas de golpe:</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Modelos" data-solo="cartel" data-look="dostonos">
       <div class="fila" id="wModelo"></div>
+      <div class="fila" id="wSep"></div>
+      <p>Un modelo coloca las tres líneas de golpe; debajo, la separación entre líneas. Cada línea se puede además arrastrar con el dedo sobre la imagen; al elegir otra vez su lado vuelve a su sitio.</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Letra" data-solo="cartel" data-look="dostonos">
+      <div class="fila"><button type="button" id="ponerLetra">Usar mi archivo de letra</button><button type="button" id="quitarLetra" hidden>Quitar mi letra</button></div>
+      <p>Si tienes el archivo de la letra original (.otf o .ttf), se carga aquí. Se queda en este aparato y no se sube a ningún sitio.</p>
+      <input type="file" id="letraPropia" accept=".otf,.ttf,.woff,.woff2,font/*" hidden>
     </div>
     <div class="grupo" data-h="texto" data-t="Posición" data-solo="portada"><div class="fila" id="banda"></div></div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="portada"><div class="fila" id="letra"></div></div>
@@ -310,7 +316,7 @@ const total = p => PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
 const CUENTAS = ['winthletic', 'futnoire', 'viniivisuals', 'sportsillustratedfc', 'jessicaellyseblack', 'footballasabusiness'];
 const LOOKS = {
   dostonos: { cuenta: 'winthletic', n: 1, que: 'texto en tonos', c1: 'Línea 1', c2: 'Línea 2', c3: 'Línea 3', cuerpo: 'Línea 3 (opcional)', filtro: 'oscuro', t1: 'Línea 1', t2: 'Línea 2',
-    ayuda: 'Una sola letra y hasta tres líneas. En la pestaña «Líneas» eliges para cada una el tono (blanco, transparente o degradado), el tamaño y el lado. Entre *asteriscos*, la palabra cambia de tono. Letra original: Helvetica gruesa y apretada (de pago). Aquí: Inter Tight.' },
+    ayuda: 'Una sola letra y hasta tres líneas. En la pestaña «Líneas» eliges para cada una el tono (blanco, transparente o degradado), el tamaño y el lado. Entre *asteriscos*, la palabra cambia de tono. Letra original: Helvetica gruesa y apretada (de pago). Aquí: Inter 900 apretada, o tu propio archivo de letra.' },
   cine: { cuenta: 'futnoire', n: 1, que: 'estrecha fina', c1: 'Línea fina', c2: 'Línea gruesa', filtro: 'cine', t1: 'Línea fina', t2: 'Segunda línea, más gruesa (opcional)',
     ayuda: 'Mayúsculas estrechas y finas, arriba. Letra original: parece Bebas Neue fina. Aquí: Oswald fina.' },
   fn2: { cuenta: 'futnoire', n: 2, que: 'ancha gruesa', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
@@ -345,13 +351,13 @@ const LOOKS = {
 for (const l of Object.values(LOOKS)) l.nombre = l.cuenta + ' ' + l.n;
 // Altura del texto en el cartel. «auto» es el sitio propio de cada estilo; las otras lo mueven sin cambiar nada más.
 // winthletic: cada línea lleva su tono, su tamaño y su lado. Los modelos son puntos de partida.
-const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', transp: 'Transparente', fondo: 'Muy transparente', degradado: 'Degradado' };
-const W_TAMS = { p: 'Pequeña', m: 'Mediana', g: 'Grande', x: 'Gigante' };
+const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', transp: 'Transparente', fondo: 'Muy transparente', degradado: 'Degradado', degradadoH: 'Degradado de lado' };
+const W_TAMS = { p: 'Pequeña', m: 'Mediana', n: 'Mediana +', g: 'Grande', x: 'Gigante' };
 const W_ALIN = { izq: 'Izquierda', centro: 'Centro', der: 'Derecha' };
 const W_SEP = { pegadas: 'Pegadas', normal: 'Normal', amplia: 'Amplia' };
 const wl = (tono, tam, alin) => ({ tono, tam, alin });
 const W_MODELOS = {
-  'Dos líneas': { sep: 'amplia', w: [wl('transp', 'm', 'centro'), wl('blanco', 'm', 'centro'), wl('blanco', 'm', 'centro')] },
+  'Dos líneas': { sep: 'amplia', w: [wl('transp', 'n', 'centro'), wl('blanco', 'n', 'centro'), wl('blanco', 'n', 'centro')] },
   'Palabra de fondo': { sep: 'normal', w: [wl('fondo', 'g', 'centro'), wl('blanco', 'm', 'centro'), wl('transp', 'p', 'centro')] },
   'Gigante degradada': { sep: 'pegadas', w: [wl('blanco', 'p', 'izq'), wl('degradado', 'x', 'centro'), wl('transp', 'p', 'der')] },
   'Gigante blanca': { sep: 'pegadas', w: [wl('transp', 'p', 'izq'), wl('suave', 'x', 'centro'), wl('transp', 'p', 'der')] } };
@@ -448,6 +454,8 @@ const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '' };
 const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS };
+let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
+F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
 const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', sitio: 'auto', letraMin: 'normal', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
@@ -902,18 +910,18 @@ function cartel(p, W, H, paraGuardar) {
   if (look === 'dostonos') {
     DY = 0;
     const cfg = Array.isArray(p.w) ? p.w : W_DEF, sep = { pegadas: .96, normal: 1.36, amplia: 1.85 }[p.sep] || 1.85;
-    const base = { p: cal(F.tight, 'everyone said he was', 420, -.035), m: cal(F.tight, 'it’s the trigger.', 469, -.035), g: cal(F.tight, 'surrounded', 624, -.035), x: cal(F.tight, 'finished', 735, -.035) };
-    LS = -.035;
+    const base = { p: cal(F.w, 'everyone said he was', 420, -.055), m: cal(F.w, 'but never outnumbered.', 541, -.055), n: cal(F.w, 'it’s the trigger.', 469, -.055), g: cal(F.w, 'surrounded', 624, -.055), x: cal(F.w, 'finished', 735, -.055) };
+    LS = -.055;
     const filas = [];
     [[p.t1, 't1'], [p.t2, 't2'], [p.cuerpo, 'cuerpo']].forEach(([tx, campo], i) => {
       tx = (tx || '').trim(); if (!tx) return;
       const c = cfg[i]; let max = base[c.tam];
       // La palabra gigante crece cuando es corta, hasta ocupar casi todo el ancho.
-      if (c.tam === 'x') { conLS(100); ctx.font = F.tight(100); max = Math.min(Math.max(max, 100 * W * .74 / ctx.measureText(tx.replace(/\*/g, '')).width), max * 1.7); }
+      if (c.tam === 'x') { conLS(100); ctx.font = F.w(100); max = Math.min(Math.max(max, 100 * W * .74 / ctx.measureText(tx.replace(/\*/g, '')).width), max * 1.7); }
       // Primero se intenta en una sola línea, encogiendo; solo si no cabe se parte.
-      let b = encajarRico(tx, max, max * .6, 1, W * .95, F.tight, F.tight);
-      if (b && (b.lineas.length > 1 || b.lineas[0].w > W * .95)) b = encajarRico(tx, max * .85, max * .4, 3, W * .93, F.tight, F.tight);
-      if (b) for (const l of b.lineas) filas.push({ l, t: b.t, c, campo });
+      let b = encajarRico(tx, max, max * .6, 1, W * .95, F.w, F.w);
+      if (b && (b.lineas.length > 1 || b.lineas[0].w > W * .95)) b = encajarRico(tx, max * .85, max * .4, 3, W * .93, F.w, F.w);
+      if (b) for (const l of b.lineas) filas.push({ l, t: b.t, c, campo, i, tx });
     });
     if (filas.length) {
       const BW = Math.max(...filas.map(f => f.l.w));
@@ -922,28 +930,40 @@ function cartel(p, W, H, paraGuardar) {
       const y0 = p.sitio === 'medio' ? H * .45 - altoB / 2 : p.sitio === 'abajo' ? H * .87 - altoB : HT * (p.sitio === 'arriba' ? .05 : p.sep === 'amplia' ? .092 : .15);
       if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), .82);
       const fuerte = t => t === 'blanco' || t === 'suave';
-      const pinta = (tk, x, y, t, tono) => {
-        ctx.font = F.tight(t); conLS(t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const pinta = (tk, x, y, t, tono, xa, xb) => {
+        ctx.font = F.w(t); conLS(t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         if (fuerte(tono)) { ctx.fillStyle = tono === 'blanco' ? BLANCO : 'rgba(238,238,232,.93)'; ctx.fillText(tk.p, x, y); return; }
         // Tono transparente: primero aclara lo que hay debajo, como un cristal, y encima va un blanco muy flojo.
         ctx.save(); ctx.shadowColor = 'transparent';
         ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = `rgba(255,255,255,${tono === 'fondo' ? .45 : .85})`; ctx.fillText(tk.p, x, y);
         ctx.globalCompositeOperation = 'source-over';
-        if (tono === 'degradado') {
-          const g = ctx.createLinearGradient(0, y - t * .42, 0, y + t * .42); g.addColorStop(0, 'rgba(255,255,255,.66)'); g.addColorStop(1, 'rgba(255,255,255,.24)');
+        if (tono === 'degradado' || tono === 'degradadoH') {
+          const g = tono === 'degradado' ? ctx.createLinearGradient(0, y - t * .42, 0, y + t * .42) : ctx.createLinearGradient(xa, y - t * .3, xb, y + t * .3);
+          g.addColorStop(0, `rgba(255,255,255,${tono === 'degradado' ? .66 : .74})`); g.addColorStop(1, `rgba(255,255,255,${tono === 'degradado' ? .24 : .14})`);
           ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 12 * u; ctx.shadowOffsetY = 5 * u; ctx.fillStyle = g;
         } else ctx.fillStyle = `rgba(255,255,255,${tono === 'fondo' ? .1 : .34})`;
         ctx.fillText(tk.p, x, y); ctx.restore();
       };
-      // Primero los tonos transparentes y encima los blancos, que a veces pisan a la palabra gigante.
-      for (const pasada of [false, true]) for (const f of filas) {
-        const x0 = f.c.alin === 'centro' ? W / 2 - f.l.w / 2 : f.c.alin === 'izq' ? W / 2 - BW / 2 + (f.l.w < BW * .8 ? BW * .012 : 0) : W / 2 + BW / 2 - f.l.w - (f.l.w < BW * .8 ? BW * .012 : 0);
-        let xx = x0; const y = y0 + arriba + f.yc;
-        for (const tk of f.l.tk) { xx += tk.s; const tono = tk.e ? (fuerte(f.c.tono) ? 'transp' : 'blanco') : f.c.tono; if (fuerte(tono) === pasada) pinta(tk, xx, y, f.t, tono); xx += tk.w; }
-        if (pasada) zt.push({ campo: f.campo, x: x0 - 24, y: y - f.t * .6, w: f.l.w + 48, h: f.t * 1.2 });
+      // Sitio de cada fila: su lado, lo que se haya arrastrado con el dedo y, si va pegada a una palabra gigante que acaba o empieza en letra con rabo (g, j, p, q, y), se aparta para no quedar debajo.
+      const rabo = /[gjpqy]/;
+      filas.forEach((f, n) => {
+        const corta = f.l.w < BW * .8, m = corta ? BW * .012 : 0;
+        f.x = f.c.alin === 'centro' ? W / 2 - f.l.w / 2 : f.c.alin === 'izq' ? W / 2 - BW / 2 + m : W / 2 + BW / 2 - f.l.w - m;
+        const g = filas[n - 1];
+        if (g && p.sep === 'pegadas' && f.t < g.t * .5 && f.c.alin !== 'centro') {
+          const pal = g.l.tk[f.c.alin === 'der' ? g.l.tk.length - 1 : 0].p, letra = f.c.alin === 'der' ? pal[pal.length - 1] : pal[0];
+          if (rabo.test(letra)) { conLS(g.t); ctx.font = F.w(g.t); const an = ctx.measureText(letra).width + g.t * .02; f.x += f.c.alin === 'der' ? -an : an; }
+        }
+        f.x += (f.c.dx || 0) * W; f.y = y0 + arriba + f.yc + (f.c.dy || 0) * W;
+      });
+      // Se pinta de mayor a menor, y a igual tamaño primero los tonos transparentes: lo pequeño y lo blanco quedan encima.
+      for (const f of [...filas].sort((a, b) => b.t - a.t || fuerte(a.c.tono) - fuerte(b.c.tono))) {
+        let xx = f.x;
+        for (const tk of f.l.tk) { xx += tk.s; pinta(tk, xx, f.y, f.t, tk.e ? (fuerte(f.c.tono) ? 'transp' : 'blanco') : f.c.tono, f.x, f.x + f.l.w); xx += tk.w; }
+        zt.push({ campo: f.campo, linea: f.i, x: f.x - 24, y: f.y - f.t * .6, w: f.l.w + 48, h: f.t * 1.2 });
       }
     }
-    marca(firma, W / 2, H - 58 * u, 'center', F.tight, 26 * u);
+    marca(firma, W / 2, H - 58 * u, 'center', F.w, 26 * u);
   } else if (tit) {
     velo(0, H * Math.min(.75, tit.y + .3), tit.y > .3 ? .3 : .5);
     const [fN, fE] = tit.f, f2 = tit.f2 || fN, inter = tit.inter || 1.2;
@@ -1185,7 +1205,7 @@ for (const sufijo of ['', '2']) {
 }
 opciones('sitio', ...dePagina('sitio'), Object.entries(SITIOS));
 let lineaW = 0;
-const deW = k => [() => (pag().w || W_DEF)[lineaW][k], v => { const p = pag(); p.w = (p.w || W_DEF).map((o, i) => i === lineaW ? { ...o, [k]: v } : { ...o }); }];
+const deW = k => [() => (pag().w || W_DEF)[lineaW][k], v => { const p = pag(); p.w = (p.w || W_DEF).map((o, i) => i === lineaW ? { ...o, [k]: v, ...(k === 'alin' ? { dx: 0, dy: 0 } : {}) } : { ...o }); }];
 opciones('wLinea', () => String(lineaW), v => { lineaW = +v; }, [['0', 'Línea 1'], ['1', 'Línea 2'], ['2', 'Línea 3']]);
 opciones('wTono', ...deW('tono'), Object.entries(W_TONOS));
 opciones('wTam', ...deW('tam'), Object.entries(W_TAMS));
@@ -1478,6 +1498,19 @@ function ponerAvatar(url) {
   img.onerror = () => { avatarImg = null; aspecto.avatar = ''; refrescar(); };
   img.src = url;
 }
+// Letra propia para winthletic: se lee del móvil, se usa aquí y se guarda en el propio aparato para la próxima vez.
+const bdLetra = () => new Promise((ok, no) => { const r = indexedDB.open('editor-letra', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function ponerLetraW(buf, guardar) {
+  try {
+    const copia = buf.slice(0), ff = new FontFace('LetraPropia', buf); await ff.load(); document.fonts.add(ff); letraW = true;
+    if (guardar) try { (await bdLetra()).transaction('a', 'readwrite').objectStore('a').put(copia, 'w'); } catch (err) {}
+  } catch (err) { if (guardar) avisar('Ese archivo no es una letra que se pueda usar. Prueba con un .otf o un .ttf.'); }
+  $('quitarLetra').hidden = !letraW; refrescar();
+}
+$('ponerLetra').addEventListener('click', () => $('letraPropia').click());
+$('letraPropia').addEventListener('change', async e => { const a = e.target.files[0]; e.target.value = ''; if (a) ponerLetraW(await a.arrayBuffer(), true); });
+$('quitarLetra').addEventListener('click', async () => { letraW = false; $('quitarLetra').hidden = true; try { (await bdLetra()).transaction('a', 'readwrite').objectStore('a').delete('w'); } catch (err) {} refrescar(); });
+(async () => { try { const r = (await bdLetra()).transaction('a').objectStore('a').get('w'); r.onsuccess = () => { if (r.result) ponerLetraW(r.result, false); }; } catch (err) {} })();
 $('ponerAvatar').addEventListener('click', () => $('avatar').click());
 $('quitarAvatar').addEventListener('click', () => { aspecto.avatar = ''; if (aspecto.firmaIcono === 'foto') aspecto.firmaIcono = 'instagram'; ponerAvatar(''); });
 $('avatar').addEventListener('change', async e => {
@@ -1492,11 +1525,12 @@ $('avatar').addEventListener('change', async e => {
 
 /* ---------- Tocar, arrastrar y pellizcar en la imagen ---------- */
 // Tocar una foto la elige y cambia la barra de abajo a las herramientas de foto. Tocar un texto abre su casilla. Tocar un hueco vacío abre las fotos.
-const dedos = new Map(); let movido = false, pellizco = null;
+const dedos = new Map(); let movido = false, pellizco = null, arrastre = null;
 const enLienzo = e => { const r = lienzo.getBoundingClientRect(), k = lienzo.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, k }; };
 const dentro = (q, r) => q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h;
 const hueco = q => celdas.findIndex(r => dentro(q, r));
-const textoEn = q => zonasTexto.find(r => dentro(q, r));
+// Si se pisan dos textos (una línea pequeña sobre la palabra gigante), manda el más pequeño.
+const textoEn = q => zonasTexto.filter(r => dentro(q, r)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
 const centroDedos = (a, b) => enLienzo({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
 lienzo.addEventListener('pointerdown', e => {
   soltarTeclado();
@@ -1504,7 +1538,8 @@ lienzo.addEventListener('pointerdown', e => {
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (dedos.size === 1) {
     movido = false;
-    const q = enLienzo(e), i = textoEn(q) ? -1 : hueco(q);
+    const q = enLienzo(e), zona = textoEn(q), i = zona ? -1 : hueco(q);
+    arrastre = zona && zona.linea !== undefined && pag().estilo === 'cartel' ? { i: zona.linea } : null;
     if (i >= 0 && (i !== elegida || (pag().fotos[i] && contexto !== 'foto'))) {
       elegida = i;
       if (pag().fotos[i] && contexto !== 'foto') { contexto = 'foto'; herramienta = ''; }
@@ -1536,6 +1571,12 @@ lienzo.addEventListener('pointermove', e => {
   if (Math.abs(e.clientX - antes.x) + Math.abs(e.clientY - antes.y) < 6 && !movido) return;
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   movido = true;
+  // Una línea de winthletic cogida con el dedo se mueve con él.
+  if (arrastre && dedos.size === 1) {
+    const p = pag(), W = lienzo.width; lineaW = arrastre.i;
+    p.w = (p.w || W_DEF).map((o, n) => n === arrastre.i ? { ...o, dx: (o.dx || 0) + dx / W, dy: (o.dy || 0) + dy / W } : { ...o });
+    dibujar('vista'); return;
+  }
   if (!f || !r) return;
   const q = encuadre(f, r), sx = q.w - r.w, sy = q.h - r.h;
   if (sx > 1) f.px = Math.min(1, Math.max(0, f.px - dx / sx));
@@ -1543,7 +1584,7 @@ lienzo.addEventListener('pointermove', e => {
   dibujar('vista');
 });
 // Al soltar después de mover o pellizcar se apunta el cambio (para deshacer) y se repintan las miniaturas.
-const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; if (!dedos.size && movido) refrescar(); };
+const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; if (!dedos.size) arrastre = null; if (!dedos.size && movido) refrescar(); };
 lienzo.addEventListener('pointerup', soltar);
 lienzo.addEventListener('pointercancel', soltar);
 lienzo.addEventListener('click', e => {
@@ -1657,7 +1698,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '27/12/2026 · 9';
+const VERSION = '27/12/2026 · 10';
 $('version').textContent = 'Versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
