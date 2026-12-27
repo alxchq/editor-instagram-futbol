@@ -87,6 +87,9 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 #resultado figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 #resultado img { max-width: 100%; border-radius: 8px; display: block; }
 #mensaje, #avisoHoja { color: var(--aviso); }
+a.boton { font-weight: 600; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; min-height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+a.boton:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+#ayudaIg { color: var(--suave); font-size: 14px; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -208,6 +211,9 @@ button.pequeno { min-height: 38px; padding: 6px 12px; font-size: 14px; }
     </div>
     <p id="avisoHoja" hidden></p>
     <button type="button" class="principal" id="todas" hidden>Guardar todas</button>
+    <button type="button" id="compartir" hidden>Compartir en Instagram</button>
+    <a class="boton" id="abrirIg" href="https://www.instagram.com/" target="_blank" rel="noopener">Abrir Instagram</a>
+    <p id="ayudaIg">Para publicarlas: guárdalas, abre Instagram, pulsa + y elige «Seleccionar varias». Son las últimas fotos de tu galería.</p>
     <div id="resultado"></div>
     <p id="ayudaGuardar">Si el botón de guardar no aparece o falla, mantén pulsada la imagen y elige guardarla en Fotos.</p>
   </div>
@@ -951,7 +957,7 @@ $('crear').addEventListener('click', async () => {
   if (deEjemplo) avisos.push('Queda texto de ejemplo sin cambiar.');
   avisar(avisos.length ? 'Aviso: ' + avisos.join(' ') : '');
   $('tituloHoja').textContent = creadas.length > 1 ? `${creadas.length} imágenes creadas` : 'Imagen creada';
-  $('todas').textContent = `Guardar las ${creadas.length}`; verTodas();
+  $('todas').textContent = `Guardar las ${creadas.length}`; verTodas(); verCompartir();
   $('hoja').hidden = false; $('hoja').scrollTop = 0; document.body.style.overflow = 'hidden';
   crear.disabled = false;
 });
@@ -970,6 +976,23 @@ $('todas').addEventListener('click', async () => {
   $('todas').disabled = true;
   for (const una of creadas) if (!await guardar(una)) break;
   $('todas').disabled = false;
+});
+
+// Compartir: abre el menú de compartir del móvil con las imágenes, para elegir Instagram. Solo sale donde el móvil lo permite;
+// dentro de la página de Claude suele estar bloqueado y entonces queda el enlace «Abrir Instagram». Nunca publica nada.
+const archivos = () => creadas.map(c => new File([c.blob], c.nombre, { type: 'image/jpeg' }));
+function verCompartir() {
+  let puede = false;
+  try { puede = creadas.length > 0 && !!navigator.canShare?.({ files: archivos() }); } catch { }
+  $('compartir').hidden = !puede;
+}
+$('compartir').addEventListener('click', async () => {
+  try { await navigator.share({ files: archivos() }); avisar(''); }
+  catch (err) {
+    if (err && err.name === 'AbortError') return;
+    $('compartir').hidden = true;
+    avisar('Aquí no se puede compartir directamente. Guarda las imágenes y pulsa «Abrir Instagram».');
+  }
 });
 
 /* ---------- Arranque ---------- */
