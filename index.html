@@ -600,25 +600,27 @@ function guiaCuadricula(W, H) {
   ctx.restore();
   if (a >= 1) guiaReel(W, H);
 }
-// Lo que Instagram pone encima de un reel abierto en el móvil: arriba la cabecera, abajo el nombre, el pie y el audio, y a la derecha los botones.
-// Medidas aproximadas (27/12/2026): no hay cifra oficial y las guías no coinciden; están por lo alto. Pendiente de ajustar con una captura de un reel de Alex.
-const REEL = { arriba: 220, abajo: 400, derecha: 140, botonesDesde: .5 };
+// Lo que Instagram pone encima de un reel abierto en el móvil: arriba la cabecera, abajo el nombre y el pie, y a la derecha los botones.
+// Medido el 27/12/2026 en una captura del móvil de Alex (pantalla 1080×2400, pestaña Reels): el reel ocupa 1080×2167 de pantalla, más alto que 9:16,
+// así que Instagram lo amplía 1,13 y corta unos 62 px de vídeo por cada lado. En píxeles de un 1080×1920: cabecera 121, nombre y pie 319,
+// botones 137 más el corte lateral, desde el 45 % de la altura. Se redondea hacia arriba. En otros móviles cambia.
+const REEL = { arriba: 150, abajo: 340, derecha: 200, lados: 62, botonesDesde: .45 };
 function guiaReel(W, H) {
-  const k = H / 1920, t = REEL.arriba * k, b = REEL.abajo * k, d = REEL.derecha * k, y = H * REEL.botonesDesde;
+  const k = H / 1920, t = REEL.arriba * k, b = REEL.abajo * k, d = REEL.derecha * k, l = REEL.lados * k, y = H * REEL.botonesDesde;
   ctx.save();
   ctx.fillStyle = 'rgba(40,150,255,.30)';
-  ctx.fillRect(0, 0, W, t); ctx.fillRect(0, H - b, W, b); ctx.fillRect(W - d, y, d, H - b - y);
+  ctx.fillRect(0, 0, W, t); ctx.fillRect(0, H - b, W, b);
+  ctx.fillRect(0, t, l, H - b - t); ctx.fillRect(W - l, t, l, y - t); ctx.fillRect(W - d, y, d, H - b - y);
   ctx.strokeStyle = '#2896ff'; ctx.lineWidth = 4; ctx.setLineDash([6, 10]);
   ctx.beginPath();
-  ctx.moveTo(0, t); ctx.lineTo(W, t);
-  ctx.moveTo(0, H - b); ctx.lineTo(W - d, H - b); ctx.lineTo(W - d, y); ctx.lineTo(W, y);
+  ctx.moveTo(l, H - b); ctx.lineTo(l, t); ctx.lineTo(W - l, t); ctx.lineTo(W - l, y); ctx.lineTo(W - d, y); ctx.lineTo(W - d, H - b); ctx.closePath();
   ctx.stroke();
   ctx.restore();
 }
 function avisoFormato() {
   const [W, H] = FORMATOS[aspecto.formato], c = Math.round(recorteLado(W, H)), a = Math.round(recorteAlto(W, H));
   $('avisoFormato').textContent = a
-    ? `${W}×${H}, para subirla como reel. Rojo: lo que no se ve en la cuadrícula del perfil (${a} px arriba y abajo). Azul: lo que Instagram tapa con el nombre, el pie y los botones al abrir el reel en el móvil (aproximado). Nada de esto sale en la imagen guardada.`
+    ? `${W}×${H}, para subirla como reel. Rojo: lo que no se ve en la cuadrícula del perfil (${a} px arriba y abajo). Azul: lo que Instagram tapa o corta al abrir el reel en el móvil (cabecera, nombre, pie, botones y bordes; medido en el móvil de Alex). Nada de esto sale en la imagen guardada.`
     : c
     ? `${W}×${H}. En la cuadrícula del perfil se cortan ${c} px por cada lado: es la zona roja de la vista previa. No sale en la imagen guardada.`
     : `${W}×${H}. Encaja entera en la cuadrícula del perfil y al abrir la publicación.`;
