@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <meta name="claude:search" content="Editor para montar carruseles de fútbol para Instagram desde el móvil. Se parte de un modelo, se ponen fotos propias y texto, y salen imágenes verticales: portadas con franja negra y titular en color, páginas de texto con frase resaltada y fotos a toda página con el texto encima, con filtros de color. Los estilos se eligen en una galería con miniaturas; la firma se cambia, se mueve o se quita. Tiene preferencias de aspecto (tema claro u oscuro, color, tamaño) y de funcionamiento. Collage, plantilla de noticias, creador de imágenes para redes.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bodoni+Moda:opsz,wght@18,400;18,600&family=Bebas+Neue&family=Hanken+Grotesk:wght@400&family=Hubot+Sans:wght@700&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300..900&family=Instrument+Serif&family=Inter+Tight:wght@260;800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@100;400&family=Newsreader:opsz,wght@72,250;72,450;72,600&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@300;500;700&family=Source+Serif+4:opsz,wght@42,400;60,600&family=Zalando+Sans+Expanded:ital,wght@1,200;1,700;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Barlow+Condensed:wght@800&family=Bodoni+Moda:opsz,wght@18,400;18,600&family=Bebas+Neue&family=Hanken+Grotesk:wght@400&family=Hubot+Sans:wght@700&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@300..900&family=Instrument+Serif&family=Inter+Tight:wght@260;800&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@100;400;500&family=Newsreader:opsz,wght@72,250;72,450;72,600&family=Noto+Serif+Display:wdth,wght@62.5..100,300..700&family=Oswald:wght@300;500;700&family=Source+Serif+4:opsz,wght@42,400;60,600&family=Zalando+Sans+Expanded:ital,wght@1,200;1,700;1,900&display=swap">
 <style>
 /* TeX Gyre Heros: la Helvetica gratuita (licencia GUST, se puede enlazar y publicar). La usa viniivisuals. */
 @font-face { font-family: "Heros"; font-weight: 700; font-display: swap; src: url("https://cdn.jsdelivr.net/npm/@typopro/web-te-x-gyre@3.7.5/TypoPRO-TeXGyreHeros-Bold.woff") format("woff"); }
@@ -320,7 +320,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     <div class="grupo" data-h="texto" data-t="Modelos" data-solo="cartel" data-look="dostonos">
       <div class="fila" id="wModelo"></div>
       <div class="fila" id="wSep"></div>
-      <p>Un modelo coloca las tres líneas de golpe; debajo, la separación entre líneas. Cada línea se puede además arrastrar con el dedo sobre la imagen; al elegir otra vez su lado vuelve a su sitio.</p>
+      <p>Un modelo coloca las tres líneas de golpe; debajo, la separación entre líneas. Con el dedo se arrastra cada línea sobre la imagen (al elegir otra vez su lado vuelve a su sitio); en una historia se mueven todas juntas.</p>
     </div>
     <div class="grupo" data-h="texto" data-t="Letra" data-solo="cartel" data-look="dostonos">
       <div class="fila"><button type="button" id="ponerLetra">Usar mi archivo de letra</button><button type="button" id="quitarLetra" hidden>Quitar mi letra</button></div>
@@ -387,7 +387,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     </div>
     <div class="grupo" data-h="texto" data-t="Rótulo" data-solo="cartel" data-look="economica">
       <div class="fila" id="eRot"></div>
-      <p>Lo que pone abajo a la derecha. «1 DE 3» se numera solo. Si escribes otro y acaba en «→», sale la flecha.</p>
+      <p>Lo que pone abajo a la derecha. «1 DE 3» se numera solo. Si escribes otro y acaba en «→», sale la flecha. En una historia no sale «DESLIZA».</p>
     </div>
     <div class="grupo" data-h="texto" data-t="Etiqueta" data-solo="cartel" data-look="noticia">
       <div class="fila apretada" id="nEti"></div>
@@ -407,7 +407,8 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     </div>
     <div class="grupo" data-h="texto" data-t="Altura" data-solo="cartel">
       <div class="fila" id="sitio"></div>
-      <p>Sube o baja el texto de esta página. «La del estilo» lo deja donde lo pone la cuenta de referencia.</p>
+      <div class="fila" id="mCaja"><button type="button" id="mVolver">Devolver el texto a su sitio</button></div>
+      <p>Sube o baja el texto de esta página. «La del estilo» lo deja donde lo pone la cuenta de referencia. También puedes arrastrarlo con el dedo al hueco que deje la foto.</p>
     </div>
     <div class="grupo" data-h="texto" data-t="Tamaño" data-solo="portada cartel"><div class="fila" id="tam"></div></div>
     <div class="grupo" data-h="texto" data-t="Color titular" data-solo="portada"><div class="fila" id="color1"></div></div>
@@ -611,7 +612,7 @@ const W_VIEJOS = { fondo: 'cristal', degradadoH: 'reves' }; // nombres de versio
 const W_RAMPAS = { solido: [[0, 177], [.3, 177], [.42, 207], [.6, 234], [.78, 254], [1, 254]], degradado: [[0, 43], [.3, 43], [.45, 79], [.62, 101], [.78, 120], [1, 120]], reves: [[0, 166], [.5, 102], [1, 45]] };
 const W_TAMS = { p: 'Pequeña', m: 'Mediana', n: 'Mediana +', g: 'Grande', x: 'Gigante' };
 const W_ALIN = { izq: 'Izquierda', centro: 'Centro', der: 'Derecha' };
-const W_SEP = { pegadas: 'Pegadas', normal: 'Normal', amplia: 'Amplia' };
+const W_SEP = { pegadas: 'Pegadas', juntas: 'Juntas', normal: 'Normal', amplia: 'Amplia' };
 const wl = (tono, tam, alin) => ({ tono, tam, alin });
 const W_MODELOS = {
   'Dos líneas': { sep: 'amplia', w: [wl('transp', 'n', 'centro'), wl('blanco', 'n', 'centro'), wl('blanco', 'n', 'centro')] },
@@ -682,11 +683,11 @@ const F = {
   serif: t => `600 ${t}px "Source Serif 4", Georgia, serif`, serif4: t => `400 ${t}px "Source Serif 4", Georgia, serif`,
   mono: t => `400 ${t}px "IBM Plex Mono", ui-monospace, monospace`, arch: t => `700 ${t}px "Archivo", sans-serif`,
   av4: t => `400 ${t}px "URW Gothic", "Century Gothic", "Montserrat", sans-serif`, av6: t => `600 ${t}px "URW Gothic", "Century Gothic", "Montserrat", sans-serif`, av6i: t => `italic 600 ${t}px "URW Gothic", "Century Gothic", "Montserrat", sans-serif`,
-  hub7: t => `700 ${t}px "Hubot Sans", "Archivo", sans-serif`, mont1: t => `100 ${t}px "Montserrat", "Inter", sans-serif`,
+  hub7: t => `700 ${t}px "Hubot Sans", "Archivo", sans-serif`, mont5: t => `500 ${t}px "Montserrat", "Inter", sans-serif`, mont1: t => `100 ${t}px "Montserrat", "Inter", sans-serif`,
   news2: t => `250 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`, news4: t => `450 ${t}px "Newsreader", "Source Serif 4", Georgia, serif`,
   helv: t => `700 ${t}px "Heros", "Helvetica Neue", Helvetica, "Arimo", "Inter", sans-serif`, helvF: t => `260 ${t}px "Inter Tight", "Inter", sans-serif`,
   bod6: t => `600 ${t}px "Bodoni Moda", "Noto Serif Display", Georgia, serif`, bod4: t => `400 ${t}px "Bodoni Moda", "Noto Serif Display", Georgia, serif`,
-  in4: t => `400 ${t}px "Inter", "Archivo", sans-serif`, ar5: t => `500 ${t}px "Archivo", sans-serif`,
+  in5: t => `500 ${t}px "Inter", "Archivo", sans-serif`, in4: t => `400 ${t}px "Inter", "Archivo", sans-serif`, ar5: t => `500 ${t}px "Archivo", sans-serif`,
   in6: t => `600 ${t}px "Inter", "Archivo", sans-serif`,
   in35: t => `350 ${t}px "Inter", "Archivo", sans-serif`, in55: t => `550 ${t}px "Inter", "Archivo", sans-serif`, in8: t => `800 ${t}px "Inter", "Archivo", sans-serif`,
   ar6: t => `600 ${t}px "Archivo", sans-serif`,
@@ -750,6 +751,12 @@ const MODELOS = {
     { estilo: 'cartel', look: 'noticia', nEti: 'Resultado', t2: 'Rival 0-3 Real Madrid', t1: 'Lo que deja el partido', cuerpo: 'Goles o dato del partido.' } ] },
   'Historia · Con marco': { formato: 'historia', nota: 'La foto en un recuadro, sin fundir', paginas: [
     { estilo: 'cartel', look: 'noticia', nFoto: 'marco', nAlto: 'media', t1: 'Aquí va la noticia en una frase', cuerpo: 'Y aquí el dato que la completa.' } ] },
+  'Historia · Texto en el hueco': { formato: 'historia', nota: 'Letra fina donde la foto deje sitio: arrástrala', paginas: [
+    { estilo: 'cartel', look: 'fn3', t1: '«Una frase / muy corta»', t2: 'Quién lo dice, / en una línea.' } ] },
+  'Historia · Gris y blanco': { formato: 'historia', nota: 'El gris plantea y el blanco remata', paginas: [
+    { estilo: 'cartel', look: 'dostonos', sitio: 'abajo', sep: 'juntas', t1: '«La frase empieza', t2: 'y aquí remata»', cuerpo: 'Quién lo ha dicho y dónde', w: [wl('gris', 'g', 'izq'), wl('blanco', 'g', 'izq'), wl('suave', 'p', 'izq')] } ] },
+  'Historia · Crema y rojo': { formato: 'historia', nota: 'Titular con remates en dos colores', paginas: [
+    { estilo: 'cartel', look: 'economica', eRot: 'no', eSub: 'neutro', t1: 'Quién lo hace / *y qué hace*', cuerpo: 'Y aquí el dato que la completa.' } ] },
   'Historia · Desde cero': { formato: 'historia', nota: 'Vacía: pones tú la foto, el texto y el estilo', paginas: [
     { estilo: 'cartel', look: 'noticia', nEti: 'no', nFoto: 'entera' } ] },
 };
@@ -1663,6 +1670,17 @@ function encajarPegadas(filas, fuente, W, centro) {
     for (let i = n + (k ? 1 : -1); filas[i]; i += k ? 1 : -1) filas[i].yc += f.yc - antes;
   }
 }
+// Lo que se ha arrastrado un bloque de texto (siMov, en proporción al ancho). Nunca sale del todo: siempre queda algo de donde cogerlo.
+function arrastrado(p, c, W, H, u) {
+  const m = (p.siMov || [])[0]; if (!m) return { dx: 0, dy: 0 };
+  return { dx: Math.min(W - 150 * u - c.x, Math.max(150 * u - c.x - c.w, m.dx * W)), dy: Math.min(H - 150 * u - c.y, Math.max(150 * u - c.y - c.h, m.dy * W)) };
+}
+// Sombra suave y ovalada debajo de un texto puesto en cualquier sitio de la foto, para que se lea sin que se note un recuadro.
+function apoyo(c, u, a, rgb = '0,0,0') {
+  const rx = c.w / 2 + 230 * u, ry = c.h / 2 + 210 * u, g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  for (const [d, k] of [[0, 1], [.4, .88], [.6, .58], [.8, .2], [1, 0]]) g.addColorStop(d, `rgba(${rgb},${(a * k).toFixed(3)})`);
+  ctx.save(); ctx.shadowColor = 'transparent'; ctx.translate(c.x + c.w / 2, c.y + c.h / 2); ctx.scale(rx, ry); ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+}
 function cartel(p, W, H, paraGuardar) {
   const look = LOOKS[p.look] ? p.look : 'dostonos', k = TAMANOS[p.tam] || TAMANOS[aspecto.tam], u = W / 1080, r = { x: 0, y: 0, w: W, h: H };
   const paginaTexto = look === 'reportaje' && !!p.cuerpo.trim();
@@ -1684,7 +1702,8 @@ function cartel(p, W, H, paraGuardar) {
   // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
   const si = LOOKS[look].cuenta === 'sportsillustratedfc';
   const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'revista';
-  DY = p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
+  const hist = esHistoria(), libre = (HISTORIA.arriba + 40) * u, suelo = H - (HISTORIA.abajo + (conFirma ? 80 : 24)) * u; // en una historia, el texto va entre lo que tapa Instagram
+  DY = !(hist && FN[look]) && p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
   if (DY && (p.t1.trim() || p.t2.trim())) {
     const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1696,59 +1715,67 @@ function cartel(p, W, H, paraGuardar) {
   const HT = W * 4 / 3; // las alturas medidas desde arriba no dependen del formato
   if (look === 'dostonos') {
     DY = 0;
-    const cfg = Array.isArray(p.w) ? p.w : W_DEF, sep = { pegadas: .96, normal: 1.36, amplia: 1.85 }[p.sep] || 1.85;
+    const cfg = Array.isArray(p.w) ? p.w : W_DEF, sep = { pegadas: .96, juntas: 1.02, normal: 1.36, amplia: 1.85 }[p.sep] || 1.85;
     const base = { p: cal(F.w, 'everyone said he was', 420, -.055), m: cal(F.w, 'but never outnumbered.', 541, -.055), n: cal(F.w, 'it’s the trigger.', 469, -.055), g: cal(F.w, 'surrounded', 624, -.055), x: cal(F.w, 'finished', 735, -.055) };
     // Con las líneas pegadas (2026) las letras van menos apretadas y los tamaños son casi fijos: palabra gigante de unos 225 px sin pasar del 74 % del ancho, líneas pequeñas de 40.
     const pegada = p.sep === 'pegadas', lsDe = tam => !pegada ? -.055 : tam === 'x' ? -.03 : -.012;
     if (pegada) { base.p = 40 * u * k; base.m = 56 * u * k; base.x = 225 * u * k; }
-    const filas = [];
-    [[p.t1, 't1'], [p.t2, 't2'], [p.cuerpo, 'cuerpo']].forEach(([tx, campo], i) => {
+    const filas = [], topes = {}, an1 = hist ? W - 144 * u : W * .95, an3 = hist ? an1 : W * .93;
+    const montar = () => [[p.t1, 't1'], [p.t2, 't2'], [p.cuerpo, 'cuerpo']].forEach(([tx, campo], i) => {
       tx = (tx || '').trim(); if (!tx) return;
-      const c = cfg[i]; let max = base[c.tam];
-      LS = lsDe(c.tam);
+      const c = cfg[i], dato = hist && p.sep === 'juntas' && campo === 'cuerpo' && c.tam === 'p', fw = dato ? F.in5 : F.w; let max = base[c.tam] * (dato ? .84 : 1);
+      LS = dato ? -.015 : lsDe(c.tam);
       if (c.tam === 'x') { conLS(100); ctx.font = F.w(100); const cabe = 100 * W * .74 / ctx.measureText(tx.replace(/\*/g, '')).width; max = pegada ? Math.min(max, cabe) : Math.min(Math.max(max, cabe), max * 1.7); }
+      max = Math.min(max, topes[c.tam] || max);
       // Primero se intenta en una sola línea, encogiendo; solo si no cabe se parte.
-      let b = encajarRico(tx, max, max * .6, 1, W * .95, F.w, F.w);
-      if (b && (b.lineas.length > 1 || b.lineas[0].w > W * .95)) b = encajarRico(tx, max * .85, max * .4, 3, W * .93, F.w, F.w);
-      if (b) for (const l of b.lineas) filas.push({ l, t: b.t, c, campo, i, tx, ls: LS });
+      let b = encajarRico(tx, max, max * .6, 1, an1, fw, fw);
+      if (b && (b.lineas.length > 1 || b.lineas[0].w > an1)) b = encajarRico(tx, max * .85, max * .4, 3, an3, fw, fw);
+      if (b) for (const l of b.lineas) filas.push({ l, t: b.t, c, campo, i, tx, ls: LS, fw });
     });
+    montar();
+    // En una historia, las líneas que tienen el mismo tamaño elegido salen iguales: manda la que más haya tenido que encoger.
+    if (hist && filas.some(f => filas.some(o => o.c.tam === f.c.tam && o.t !== f.t))) { for (const f of filas) topes[f.c.tam] = Math.min(topes[f.c.tam] || f.t, f.t); filas.length = 0; montar(); }
     if (filas.length) {
       const BW = Math.max(...filas.map(f => f.l.w));
-      const fuente = f => { LS = f.ls; ctx.font = F.w(f.t); conLS(f.t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; };
+      const fuente = f => { LS = f.ls; ctx.font = f.fw(f.t); conLS(f.t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; };
       // El bloque mide lo que la línea más ancha. La línea que manda (la más ancha; con líneas pegadas, la gigante) lo coloca en la página con su lado:
       // a la izquierda, centrado o a la derecha. Las demás se ponen respecto a los bordes del bloque. Así elegir lado siempre mueve algo.
-      const jefa = pegada ? filas.reduce((a, b) => b.t > a.t ? b : a) : filas.find(f => f.l.w === BW), borde = Math.min(W * .04, (W - BW) / 2);
+      const jefa = pegada ? filas.reduce((a, b) => b.t > a.t ? b : a) : filas.find(f => f.l.w === BW), borde = Math.min(hist ? 72 * u : W * .04, (W - BW) / 2);
       if (p === pag()) jefaW = jefa.i;
       const bx = jefa.c.alin === 'izq' ? borde : jefa.c.alin === 'der' ? W - borde - BW : (W - BW) / 2, centro = bx + BW / 2;
       let yc = 0; filas.forEach((f, i) => {
-        if (i) yc += (filas[i - 1].t + f.t) / 2 * (filas[i - 1].campo === f.campo ? 1.08 : sep); f.yc = yc;
-        const m = f.l.w < BW * .8 ? BW * .012 : 0;
+        if (i) yc += (filas[i - 1].t + f.t) / 2 * (filas[i - 1].campo === f.campo ? 1.08 : hist && p.sep === 'juntas' && f.campo === 'cuerpo' ? 1.24 : sep); f.yc = yc;
+        const m = !hist && f.l.w < BW * .8 ? BW * .012 : 0;
         f.x = f.c.alin === 'centro' ? centro - f.l.w / 2 : f.c.alin === 'izq' ? bx + m : bx + BW - f.l.w - m;
       });
       if (pegada) encajarPegadas(filas, fuente, W, centro);
       const alto0 = Math.min(...filas.map(f => f.yc - f.t / 2)), altoB = Math.max(...filas.map(f => f.yc + f.t / 2)) - alto0, arriba = -alto0;
-      const y0 = p.sitio === 'medio' ? H * .45 - altoB / 2 : p.sitio === 'abajo' ? H * .87 - altoB : HT * (p.sitio === 'arriba' ? .05 : p.sep === 'amplia' ? .092 : .15);
-      if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), filas.some(f => f.c.tono === 'cristal') ? .25 : pegada ? .5 : .82); // en sus páginas de 2026 el fondo no es negro: si se oscurece mucho, lo transparente se queda gris
+      const y0 = p.sitio === 'medio' ? H * .45 - altoB / 2 : hist ? (p.sitio === 'abajo' ? suelo - altoB : libre) : p.sitio === 'abajo' ? H * .87 - altoB : HT * (p.sitio === 'arriba' ? .05 : p.sep === 'amplia' ? .092 : .15);
+      // En una historia el bloque entero se arrastra al hueco que deje la foto; en una publicación, cada línea por su lado.
+      const x0 = Math.min(...filas.map(f => f.x)), mv = hist ? arrastrado(p, { x: x0, y: y0, w: BW, h: altoB }, W, H, u) : { dx: 0, dy: 0 };
+      if (hist && (mv.dx || mv.dy || p.sitio === 'medio')) apoyo({ x: x0 + mv.dx, y: y0 + mv.dy, w: BW, h: altoB }, u, .62);
+      else if (hist && p.sitio === 'abajo') { const a = y0 - 330 * u, g = ctx.createLinearGradient(0, a, 0, H); [[0, 0], [.3, .45], [.45, .68], [.75, .84], [1, .88]].forEach(([d, o]) => g.addColorStop(d, `rgba(0,0,0,${o})`)); ctx.save(); ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillRect(0, a, W, H - a); ctx.restore(); }
+      else if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), filas.some(f => f.c.tono === 'cristal') ? .25 : pegada ? .5 : .82); // en sus páginas de 2026 el fondo no es negro: si se oscurece mucho, lo transparente se queda gris
       const fuerte = t => t === 'blanco' || t === 'suave' || t === 'solido' || t === 'gris';
       // Sombra corta justo debajo de la letra (medida: 5 px abajo, 38 %). Se recorta por dentro para que no ensucie las letras transparentes.
       // La época de las líneas separadas (2025) no lleva sombra.
-      const sombra = (texto, x, y, t) => {
+      const sombra = (texto, x, y, t, fw) => {
         const m = Math.ceil(t * .3 + 20 * u), an = ctx.measureText(texto).width, x0 = Math.floor(x - m), y0 = Math.floor(y - t * .7 - m);
         const o = (sombraW = sombraW || document.createElement('canvas')).getContext('2d');
         // El lienzo auxiliar solo crece: si se le cambia el tamaño cada vez, el navegador pierde la separación entre letras.
         const an2 = Math.ceil(an + 2 * m), al2 = Math.ceil(t * 1.4 + 2 * m);
         if (sombraW.width < an2) sombraW.width = an2; if (sombraW.height < al2) sombraW.height = al2;
         o.save(); o.clearRect(0, 0, sombraW.width, sombraW.height);
-        o.font = F.w(t); if ('letterSpacing' in o) { o.letterSpacing = '0px'; o.letterSpacing = (LS * t).toFixed(2) + 'px'; }
+        o.font = fw(t); if ('letterSpacing' in o) { o.letterSpacing = '0px'; o.letterSpacing = (LS * t).toFixed(2) + 'px'; }
         o.textAlign = 'left'; o.textBaseline = 'middle'; o.fillStyle = '#000';
         o.shadowColor = 'rgba(0,0,0,.42)'; o.shadowBlur = 6 * u; o.shadowOffsetY = 5 * u; letrero(o, texto, x - x0, y - y0);
         o.shadowColor = 'transparent'; o.globalCompositeOperation = 'destination-out'; letrero(o, texto, x - x0, y - y0);
         o.restore(); ctx.drawImage(sombraW, 0, 0, an2, al2, x0, y0, an2, al2);
       };
-      const pinta = (tk, x, y, t, tono, xa, xb) => {
-        ctx.font = F.w(t); conLS(t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const pinta = (tk, x, y, t, tono, xa, xb, fw) => {
+        ctx.font = fw(t); conLS(t); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.save(); ctx.shadowColor = 'transparent';
-        if (p.sep !== 'amplia') sombra(tk.p, x, y, t);
+        if (p.sep !== 'amplia') sombra(tk.p, x, y, t, fw);
         if (tono === 'blanco') ctx.fillStyle = BLANCO;
         else if (tono === 'suave') ctx.fillStyle = 'rgba(255,255,255,.8)';
         else if (tono === 'gris') ctx.fillStyle = 'rgb(165,165,165)';
@@ -1763,15 +1790,16 @@ function cartel(p, W, H, paraGuardar) {
         letrero(ctx, tk.p, x, y); ctx.restore();
       };
       // Sitio de cada fila: su lado más lo que se haya arrastrado con el dedo.
-      for (const f of filas) { f.x += (f.c.dx || 0) * W; f.y = y0 + arriba + f.yc + (f.c.dy || 0) * W; }
+      for (const f of filas) { f.x += (hist ? 0 : (f.c.dx || 0) * W) + mv.dx; f.y = y0 + arriba + f.yc + (hist ? 0 : (f.c.dy || 0) * W) + mv.dy; }
       // Se pinta de mayor a menor, y a igual tamaño primero los tonos transparentes: lo pequeño y lo blanco quedan encima.
       for (const f of [...filas].sort((a, b) => b.t - a.t || fuerte(a.c.tono) - fuerte(b.c.tono))) {
         let xx = f.x; LS = f.ls;
-        for (const tk of f.l.tk) { xx += tk.s; pinta(tk, xx, f.y, f.t, tk.e ? (fuerte(f.c.tono) ? 'transp' : 'blanco') : f.c.tono, f.x, f.x + f.l.w); xx += tk.w; }
-        zt.push({ campo: f.campo, linea: f.i, x: f.x - 24, y: f.y - f.t * .6, w: f.l.w + 48, h: f.t * 1.2 });
+        for (const tk of f.l.tk) { xx += tk.s; pinta(tk, xx, f.y, f.t, tk.e ? (fuerte(f.c.tono) ? 'transp' : 'blanco') : f.c.tono, f.x, f.x + f.l.w, f.fw); xx += tk.w; }
+        zt.push({ campo: f.campo, ...(hist ? { mover: 0 } : { linea: f.i }), x: f.x - 24, y: f.y - f.t * .6, w: f.l.w + 48, h: f.t * 1.2 });
       }
+      if (hist) { const izq = jefa.c.alin === 'izq', der = jefa.c.alin === 'der'; marca(firma, (izq ? x0 : der ? x0 + BW : x0 + BW / 2) + mv.dx, y0 + altoB + mv.dy + 54 * u, izq ? 'left' : der ? 'right' : 'center', F.w, 26 * u, 'rgba(255,255,255,.7)'); }
     }
-    marca(firma, W / 2, H - 58 * u, 'center', F.w, 26 * u);
+    if (!hist || !filas.length) marca(firma, W / 2, hist ? suelo + 60 * u : H - 58 * u, 'center', F.w, 26 * u);
   } else if (look === 'minimo') {
     // viniivisuals: blanco liso, sin sombra ni velo (medido: 253 de 255 en toda la letra y el fondo no cambia a su alrededor). Letras apretadas un 5 %.
     ctx.shadowColor = 'transparent';
@@ -1804,35 +1832,45 @@ function cartel(p, W, H, paraGuardar) {
     }
     LS = .14; LSE = null; EST = 1; marca(firma.toUpperCase(), W / 2, H - 52 * u, 'center', F.negra, 15 * u, 'rgba(255,255,255,.8)');
   } else if (FN[look]) {
-    velo(0, H * .42, .5); ctx.shadowColor = 'transparent';
+    ctx.shadowColor = 'transparent';
     const c = FN[look](p), [fN, fE] = c.f, luz = look === 'fn4' && p.fnLuz === 'si', may = c.may || (look === 'fn4' && p.fnMay === 'si');
     LS = c.ls; LSE = c.lsE ?? null; WS = c.ws;
-    const t = c.t * u * k, an = W * .86;
+    // En una historia se ve de lejos y más rápido: la letra crece y, en las dos finas, la segunda línea pasa a ser un texto pequeño debajo.
+    const t = c.t * u * k * (hist ? { fn3: 1.1, fn5: 1.3, fn2: 1.7, fn4: 1.7 }[look] : 1), an = W * .86, chica = hist && { fn3: F.mont5, fn5: F.news4 }[look];
     // Primero al tamaño exacto medido; si no cabe, encogiendo.
     const caja = (s, max) => { const l = componer(may ? s.trim().toUpperCase() : s.trim(), an, fN, fE, max); return !l.length ? null : l.length <= 4 && l.every(o => o.w <= an) ? { t: max, lineas: l } : encajarRico(s, max, t * .5, 4, an, fN, fE, may); };
-    const b1 = caja(p.t1, t), b2 = caja(p.t2, b1 ? b1.t : t);
+    const b1 = caja(p.t1, t);
+    let b2 = null; if (chica && b1) { LS = -.01; LSE = null; b2 = encajarRico(p.t2, t * (look === 'fn5' ? .54 : .46), t * .3, 4, an, chica, chica); LS = c.ls; LSE = c.lsE ?? null; } else b2 = caja(p.t2, b1 ? b1.t : t);
+    // Del borde de arriba de las letras al último renglón, para colocarlo, moverlo y oscurecer debajo.
+    const bs = [b1, b2].filter(Boolean), cab = bs.length ? bs[0].t * .78 : 0, altoT = bs.reduce((a, b) => a + b.lineas.length * b.t * c.inter, 0), anchoT = Math.max(0, ...bs.flatMap(b => b.lineas.map(l => l.w)));
+    let base = hist ? cab + (p.sitio === 'medio' ? H * .45 - altoT / 2 : p.sitio === 'abajo' ? suelo - altoT : libre) : c.base / 1440 * HT + DY;
+    const caj = { x: (W - anchoT) / 2, y: base - cab, w: anchoT, h: altoT }, mv = bs.length ? arrastrado(p, caj, W, H, u) : { dx: 0, dy: 0 };
+    base += mv.dy; caj.x += mv.dx; caj.y += mv.dy;
+    if (bs.length && (hist || mv.dx || mv.dy)) apoyo(caj, u, .5); else { ctx.shadowColor = 'rgba(0,0,0,.5)'; velo(0, H * .42, .5); ctx.shadowColor = 'transparent'; }
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = ctx.lineCap = 'round';
     const pinta = lejos => {
-      let y = c.base / 1440 * HT + DY;
+      let y = base;
       for (const [campo, b] of [['t1', b1], ['t2', b2]]) {
         if (!b) continue;
-        const y0 = y; let ancho = 0;
+        const y0 = y, peq = b === b2 && !!chica && !!b1; let ancho = 0; LS = peq ? -.01 : c.ls;
         for (const l of b.lineas) {
-          let xx = W / 2 - l.w / 2 - lejos;
+          let xx = W / 2 - l.w / 2 - lejos + mv.dx;
           for (const tk of l.tk) {
-            xx += tk.s; conLS(b.t, tk.e); ctx.font = (tk.e ? fE : fN)(b.t); ctx.fillStyle = ctx.strokeStyle = c.color || BLANCO; ctx.fillText(tk.p, xx, y);
-            if (c.borde) { ctx.lineWidth = b.t * c.borde[tk.e ? 1 : 0]; ctx.strokeText(tk.p, xx, y); }
+            xx += tk.s; conLS(b.t, tk.e); ctx.font = (peq ? chica : tk.e ? fE : fN)(b.t); ctx.fillStyle = ctx.strokeStyle = peq ? 'rgba(255,255,255,.85)' : c.color || BLANCO; ctx.fillText(tk.p, xx, y);
+            if (c.borde && !peq) { ctx.lineWidth = b.t * c.borde[tk.e ? 1 : 0]; ctx.strokeText(tk.p, xx, y); }
             xx += tk.w;
           }
           ancho = Math.max(ancho, l.w); y += b.t * c.inter;
         }
-        zt.push({ campo, x: W / 2 - ancho / 2 - 24, y: y0 - b.t - 8, w: ancho + 48, h: y - y0 + 16 });
+        zt.push({ campo, mover: 0, x: W / 2 - ancho / 2 - 24 + mv.dx, y: y0 - b.t - 8, w: ancho + 48, h: y - y0 + 16 });
       }
     };
     // La luz es un halo blanco pegado a las letras: medido, se apaga a unos 9 px. Se pinta solo el halo, con las letras fuera del lienzo, para no engordarlas.
     if (luz) { ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.55)'; ctx.shadowBlur = t * .3; ctx.shadowOffsetY = 0; ctx.shadowOffsetX = W * 3; pinta(W * 3); ctx.restore(); zt = zt.filter(z => z.campo !== 't1' && z.campo !== 't2'); }
     pinta(0);
-    LSE = null; WS = 1; LS = .14; marca(firma.toUpperCase(), W / 2, H - 52 * u, 'center', F.negra, 15 * u, 'rgba(255,255,255,.8)');
+    LSE = null; WS = 1; LS = .14;
+    if (hist && bs.length) marca(firma.toUpperCase(), caj.x + caj.w / 2, caj.y + caj.h + (chica && b1 && b2 ? 58 : 40) * u, 'center', F.negra, 20 * u, 'rgba(255,255,255,.65)');
+    else marca(firma.toUpperCase(), W / 2, hist ? suelo + 60 * u : H - 52 * u, 'center', F.negra, 15 * u, 'rgba(255,255,255,.8)');
   } else if (si) {
     // sportsillustratedfc: texto blanco limpio, sin oscurecer la foto. Tamaños, separaciones y alturas medidos sobre las capturas (27/12/2026).
     LS = 0;
@@ -1924,7 +1962,8 @@ function cartel(p, W, H, paraGuardar) {
 // un 1,5 % y una línea cada 117,3 px (en la portada clara, 94,8 y 95). Texto pequeño: Archivo 600, 44 px, y hasta 40 para que quepa en una línea. Rótulo: IBM Plex Mono 300 a 22 px, letras separadas un 17 %.
 let ecoUltima = 0; // cuántas palabras caen en la última línea del titular, para el botón «Última línea en color»
 function economica(p, W, H, paraGuardar, k, u) {
-  const claro = p.eFondo === 'claro', TINTA = '#11110f', PAPEL = '#f1ede2', texto = claro ? TINTA : PAPEL, color = eColor(p), x = 57 * u;
+  const claro = p.eFondo === 'claro', TINTA = '#11110f', PAPEL = '#f1ede2', texto = claro ? TINTA : PAPEL, hist = esHistoria(), color = hist && !claro && p.eColor === 'rojo' ? '#f0472f' : eColor(p), piso = hist ? 290 * u : 0; // en una historia todo sube por encima de lo que tapa Instagram
+  let x = (hist ? 72 : 57) * u;
   ctx.save(); ctx.shadowColor = 'transparent';
   // Texto: primero se mide, porque de su altura dependen el oscurecido y, en la clara, hasta dónde llega la foto.
   const t0 = (claro ? 94.8 : 118.5) * u * k, anT = (claro ? 985 : 940) * u;
@@ -1940,13 +1979,19 @@ function economica(p, W, H, paraGuardar, k, u) {
     ctx.font = F.ar6(tC0); const e = Math.min(1, anC / ctx.measureText(sub).width);
     c = !/\n/.test(sub) && e > .9 ? { t: tC0 * e, lineas: [sub] } : encajarParrafos(p.cuerpo, Math.round(tC0), Math.round(26 * u), anC, H * .26, F.ar6, 1.27);
   }
+  // En una historia, un salto de línea es solo un salto; para separar párrafos se deja una línea en blanco.
+  if (c && hist && !/\n\s*\n/.test(sub)) c = { ...c, lineas: c.lineas.filter(l => l) };
   const pC = c ? c.t * 1.27 : 0, altoC = c ? c.lineas.slice(1).reduce((a, l) => a + (l ? pC : c.t * .55), 0) : 0;
   // Líneas base contadas desde abajo.
-  const baseC = H - (claro ? 170 : c && c.lineas.length > 2 ? 98 : 122) * u - altoC;
-  let base = (c ? baseC - (n ? 101 * u * Math.min(1, k) : 0) : H - (claro ? 170 : 143) * u) - Math.max(0, n - 1) * paso;
+  const baseC = H - (claro ? 170 : c && c.lineas.length > 2 ? 98 : 122) * u - altoC - piso - (hist ? 20 * u : 0);
+  let base = (c ? baseC - (n ? 101 * u * Math.min(1, k) : 0) : H - (claro ? 170 : 143) * u - piso) - Math.max(0, n - 1) * paso;
   const sube = t * .75, fin = (c ? baseC + altoC : base + (n - 1) * paso) + t * .22;
-  const mueve = claro || p.sitio === 'auto' || p.sitio === 'abajo' ? 0 : Math.round((p.sitio === 'arriba' ? H * .115 : H * .5 - (fin - base + sube) / 2) - (base - sube));
-  base += mueve; const arriba = base - sube;
+  const mueve0 = claro || p.sitio === 'auto' || p.sitio === 'abajo' ? 0 : Math.round((p.sitio === 'arriba' ? (hist ? (HISTORIA.arriba + 40) * u : H * .115) : H * .5 - (fin - base + sube) / 2) - (base - sube));
+  // Arrastrado con el dedo (solo con la foto entera: en la clara, la foto depende de dónde esté el texto).
+  LS = 0; conLS(1); if (c) ctx.font = F.ar6(c.t);
+  const anB = Math.max(1, ...(b ? b.lineas.map(l => l.w) : []), ...(c ? c.lineas.map(l => ctx.measureText(l).width) : []));
+  const mv = claro || !(b || c) ? { dx: 0, dy: 0 } : arrastrado(p, { x, y: base - sube + mueve0, w: anB, h: fin - base + sube }, W, H, u), suelto = !!(mv.dx || mv.dy), mueve = mueve0 + mv.dy;
+  x += mv.dx; base += mueve; const arriba = base - sube;
 
   // Foto y fondo
   const r = { x: 0, y: 0, w: W, h: claro ? Math.round(Math.max(H * .2, arriba - 65 * u)) : H };
@@ -1960,15 +2005,19 @@ function economica(p, W, H, paraGuardar, k, u) {
   else {
     const fz = { suave: .72, cuenta: 1, fuerte: 1.1 }[p.eVelo] || 1, extra = p.eVelo === 'fuerte' ? .1 : 0;
     capa(0, H * .13, '17,17,15', [[0, .36 * fz], [1, 0]]);
-    if (mueve) {
+    if (suelto) {
+      apoyo({ x, y: arriba, w: anB, h: fin + mueve - arriba }, u, .8 * fz, '17,17,15');
+      if (!hist) capa(H * .84, H, '17,17,15', [[0, 0], [1, .7 * fz]]);
+    } else if (mueve) {
       // Texto arriba o en medio: se oscurece la zona donde cae y, un poco, el pie, por el rótulo.
       const a0 = p.sitio === 'arriba' ? 0 : Math.max(0, arriba - H * .2), a1 = Math.min(H, fin + mueve + H * .2);
       capa(a0, a1, '17,17,15', p.sitio === 'arriba' ? [[0, .85 * fz], [.6, .72 * fz], [1, 0]] : [[0, 0], [.35, .7 * fz], [.65, .7 * fz], [1, 0]]);
       capa(H * .84, H, '17,17,15', [[0, 0], [1, .7 * fz]]);
     } else {
       // El degradado empieza más arriba cuanto más alto llega el texto. Se cuenta desde abajo, para que salga igual en todos los formatos.
+      if (hist) capa(arriba - 330 * u, H, '17,17,15', [[0, 0], [.22, .3 * fz], [.38, .62 * fz], [.55, .84 * fz], [.75, .95 * fz], [1, .98 * fz]]);
       const A = 1350 * u, sh = Math.min(.32, Math.max(0, .45 * ((H - arriba) / A - .258))) + extra, L = .5 + sh, y0 = H - A * L;
-      capa(y0, H, '17,17,15', [[.5, 0], [.55, .1], [.6, .27], [.65, .46], [.7, .67], [.75, .8], [.8, .87], [.85, .92], [.9, .96], [1, .98]].map(([y, a]) => [(y - .5) / L, a * fz]));
+      if (!hist) capa(y0, H, '17,17,15', [[.5, 0], [.55, .1], [.6, .27], [.65, .46], [.7, .67], [.75, .8], [.8, .87], [.85, .92], [.9, .96], [1, .98]].map(([y, a]) => [(y - .5) / L, a * fz]));
     }
   }
 
@@ -1982,18 +2031,18 @@ function economica(p, W, H, paraGuardar, k, u) {
       ancho = Math.max(ancho, l.w); y += paso;
     }
     if (p === pag()) ecoUltima = b.lineas[n - 1].tk.length;
-    zt.push({ campo: 't1', x: x - 24, y: arriba - 12, w: ancho + 48, h: (n - 1) * paso + sube + t * .24 });
+    zt.push({ campo: 't1', ...(claro ? {} : { mover: 0 }), x: x - 24, y: arriba - 12, w: ancho + 48, h: (n - 1) * paso + sube + t * .24 });
   }
   // Texto pequeño
   if (c) {
     LS = 0; conLS(c.t); ctx.font = F.ar6(c.t); ctx.fillStyle = p.eSub === 'color' || (p.eSub !== 'neutro' && !claro) ? color : texto;
     let y = baseC + mueve, ancho = 0;
     c.lineas.forEach((l, i) => { if (i) y += l ? pC : c.t * .55; if (l) { ctx.fillText(l, x, y); ancho = Math.max(ancho, ctx.measureText(l).width); } });
-    zt.push({ campo: 'cuerpo', x: x - 24, y: baseC + mueve - c.t - 6, w: ancho + 48, h: altoC + c.t * 1.4 + 12 });
+    zt.push({ campo: 'cuerpo', ...(claro ? {} : { mover: 0 }), x: x - 24, y: baseC + mueve - c.t - 6, w: ancho + 48, h: altoC + c.t * 1.4 + 12 });
   }
   // Pie: rótulo a la derecha; en la clara, con la firma a la izquierda y una raya fina encima.
-  const firma = textoFirma(), conFirma = firma && aspecto.firmaDonde !== 'no', pie = H - (claro ? 62 : 51) * u;
-  let rot = { desliza: 'DESLIZA →', datos: 'MIRA LOS DATOS →', pagina: `${paginas.indexOf(p) + 1} DE ${paginas.length}${paginas.indexOf(p) < paginas.length - 1 ? ' →' : ''}`, propio: (p.rotulo || '').trim().toUpperCase() }[p.eRot] || '';
+  const firma = textoFirma(), conFirma = firma && aspecto.firmaDonde !== 'no', pie = H - (claro ? 62 : 51) * u - piso;
+  let rot = { desliza: hist ? '' : 'DESLIZA →', datos: 'MIRA LOS DATOS →', pagina: `${paginas.indexOf(p) + 1} DE ${paginas.length}${paginas.indexOf(p) < paginas.length - 1 ? ' →' : ''}`, propio: (p.rotulo || '').trim().toUpperCase() }[p.eRot] || '';
   if (rot) {
     const flecha = /\s*(→|->)$/.test(rot), T = 22 * u, dcha = W - 64 * u; rot = rot.replace(/\s*(→|->)$/, '');
     LS = .17; conLS(T); ctx.font = F.mono3(T); ctx.fillStyle = ctx.strokeStyle = claro ? TINTA : '#f4f2ec';
@@ -2004,9 +2053,9 @@ function economica(p, W, H, paraGuardar, k, u) {
     }
     zt.push({ campo: 'rotulo', x: xr - 24, y: pie - 40 * u, w: dcha - xr + 48, h: 64 * u });
   }
-  if (claro && (rot || conFirma)) { ctx.fillStyle = 'rgba(17,17,15,.1)'; ctx.fillRect(x, H - 112 * u, W - 2 * x, 2 * u); }
+  if (claro && (rot || conFirma)) { ctx.fillStyle = 'rgba(17,17,15,.1)'; ctx.fillRect(x, H - 112 * u - piso, W - 2 * x, 2 * u); }
   if (conFirma) {
-    LS = 0; conLS(1); ctx.font = F.insS(100); const T = (claro ? 27900 : 25000) / ctx.measureText('Football as a Business').width * u * TAMANOS[aspecto.firmaTam], y = claro ? pie : 73 * u;
+    LS = 0; conLS(1); ctx.font = F.insS(100); const T = (claro ? 27900 : 25000) / ctx.measureText('Football as a Business').width * u * TAMANOS[aspecto.firmaTam], y = claro ? pie : !hist ? 73 * u : suelto || mueve ? fin + mueve + 62 * u : pie;
     // Si acaba encima de la foto de la portada clara, va en crema para que se lea.
     firmaCartel(W, H, u, { texto: firma, x, y, alin: 'left', fuente: F.insS, t: T, color: cy => claro && cy < r.h * .8 ? PAPEL : texto, base: 'alphabetic' });
   }
@@ -2379,7 +2428,11 @@ function pintarGaleria(h, i) {
   relojGaleria = setTimeout(() => pintarGaleria(h, i + 1), 20);
 }
 grupos.push(verGaleria);
-opciones('sitio', ...dePagina('sitio'), Object.entries(SITIOS));
+// En estos estilos el texto va en un solo bloque que se arrastra; elegir una altura lo devuelve a su columna.
+const enBloque = p => !!FN[p.look] || p.look === 'economica' && p.eFondo !== 'claro' || p.look === 'dostonos' && esHistoria();
+opciones('sitio', () => pag().sitio, v => { const p = pag(); p.sitio = v; if (enBloque(p)) p.siMov = []; }, Object.entries(SITIOS));
+$('mVolver').addEventListener('click', () => { pag().siMov = []; refrescar(); });
+grupos.push(() => { const p = pag(); $('mCaja').hidden = !enBloque(p); $('mVolver').disabled = !(p.siMov || []).some(Boolean); });
 opciones('jSitio', () => pag().jSitio, v => { const p = pag(); if (p.jSitio !== v) { p.jSitio = v; p.jTam = v === 'abajo' ? 'mediano' : 'grande'; } }, Object.entries(J_SITIO));
 opciones('jTam', ...dePagina('jTam'), Object.entries(J_TAM));
 opciones('jMay', ...dePagina('jMay'), Object.entries(J_MAY));
@@ -3151,6 +3204,8 @@ function verCompartir() {
   try { puede = creadas.length > 0 && !!navigator.canShare?.({ files: archivos() }); } catch { }
   $('compartir').hidden = !puede;
   // Donde se puede compartir, ese es el botón principal y el de guardar pasa a segundo plano.
+  const ay = $('ayudaIg'); ay.dataset.post = ay.dataset.post || ay.innerHTML;
+  if (esHistoria()) ay.textContent = 'Para subirla: guárdala, abre Instagram, pulsa + y elige «Historia». Es la última foto de tu galería.'; else ay.innerHTML = ay.dataset.post;
   $('ayudaIg').hidden = puede; // la ayuda de «guardar y abrir Instagram» solo hace falta donde no se puede compartir
   $('compartir').classList.toggle('principal', puede); $('todas').classList.toggle('principal', !puede); $('todas').classList.toggle('ancho', puede);
 }
@@ -3176,7 +3231,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '28/12/2026 · 23';
+const VERSION = '28/12/2026 · 24';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
