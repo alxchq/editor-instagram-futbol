@@ -422,11 +422,17 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
       <p id="avisoFormato"></p>
     </div>
 
-    <div class="grupo" data-h="firma" data-t="Dónde"><div class="fila" id="firmaDonde"></div><p id="ayudaFirma"></p></div>
+    <div class="grupo" data-h="firma" data-t="Firma"><div class="fila" id="firmaTipo"></div><p class="fijo" id="ayudaTipoFirma"></p></div>
+    <div class="grupo" data-h="firma" data-t="Sitio" data-firma="mia"><div class="fila" id="firmaSitio"></div><div class="fila"><button type="button" id="firmaVolver">Devolverla a su sitio</button></div><p id="ayudaSitioFirma"></p></div>
+    <div class="grupo" data-h="firma" data-t="Transparencia" data-firma="mia"><div class="fila" id="firmaPres"></div><p>«Normal» es la de siempre. Las sutiles dejan ver la foto a través; «Fuerte» no es transparente y lleva más sombra.</p></div>
+    <div class="grupo" data-h="firma" data-t="Color de letra" data-firma="mia"><div class="fila" id="firmaTinta"></div><p>«Automático» mira la foto debajo de la firma: blanca casi siempre y oscura si el fondo es claro, como una camiseta blanca.</p></div>
+    <div class="grupo" data-h="firma" data-t="Detalle" data-firma="mia"><div class="fila" id="firmaDetalle"></div><p>Para piezas especiales: una raya a cada lado o el icono de Instagram delante.</p></div>
+    <div class="grupo" data-h="firma" data-t="Vale para" data-firma="mia"><div class="fila" id="firmaVale"></div><p>Con «Solo esta página», el sitio, la transparencia, el color y el detalle que elijas aquí no cambian las demás.</p></div>
+    <div class="grupo" data-h="firma" data-t="Dónde" data-firma="estilo"><div class="fila" id="firmaDonde"></div><p id="ayudaFirma"></p></div>
     <div class="grupo" data-h="firma" data-t="Texto">
       <div class="fila"><button type="button" data-campo="firma" data-i="escribir">Firma</button></div>
     </div>
-    <div class="grupo" data-h="firma" data-t="Delante">
+    <div class="grupo" data-h="firma" data-t="Delante" data-firma="estilo">
       <div class="fila" id="firmaIcono"></div>
       <div class="fila">
         <button type="button" id="ponerAvatar">Elegir tu foto de perfil</button>
@@ -434,9 +440,9 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
       </div>
       <p id="ayudaIcono"></p>
     </div>
-    <div class="grupo" data-h="firma" data-t="Estilo" data-solo="portada"><div class="fila" id="firmaEstilo"></div></div>
-    <div class="grupo" data-h="firma" data-t="Color" data-solo="portada cartel"><div class="fila" id="firmaColor"></div><p id="ayudaColorFirma"></p></div>
-    <div class="grupo" data-h="firma" data-t="Tamaño"><div class="fila" id="firmaTam"></div></div>
+    <div class="grupo" data-h="firma" data-t="Estilo" data-firma="estilo" data-solo="portada"><div class="fila" id="firmaEstilo"></div></div>
+    <div class="grupo" data-h="firma" data-t="Color" data-firma="estilo" data-solo="portada cartel"><div class="fila" id="firmaColor"></div><p id="ayudaColorFirma"></p></div>
+    <div class="grupo" data-h="firma" data-t="Tamaño" data-firma="estilo"><div class="fila" id="firmaTam"></div></div>
 
     <div class="grupo" data-h="pagina" data-t="Página">
       <div class="fila reparto">
@@ -516,7 +522,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     <h3>Carrusel</h3>
     <div class="bloque">
       <div class="ajuste"><h4>Formato</h4><div class="fila" id="pFormato"></div></div>
-      <div class="ajuste"><h4>Firma</h4><div class="fila" id="pFirmaDonde"></div><div class="fila"><button type="button" id="pFirmaTexto" data-i="escribir">Cambiar el texto</button></div><p>Lo mismo que hay en las herramientas Formato y Firma. Vale para todas las páginas.</p></div>
+      <div class="ajuste"><h4>Firma</h4><div class="fila" id="pFirmaTipo"></div><div class="fila" id="pFirmaDonde"></div><div class="fila"><button type="button" id="pFirmaTexto" data-i="escribir">Cambiar el texto</button></div><p>Lo mismo que hay en las herramientas Formato y Firma. Vale para todas las páginas.</p></div>
     </div>
 
     <h3>Estilos que se enseñan</h3>
@@ -770,11 +776,18 @@ const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '',
                   // En «Foto con texto encima» el icono y el color van aparte: de entrada, como la cuenta de cada estilo (sin icono y con su color).
                   firmaIconoC: 'nada', firmaColorC: 'estilo',
+                  // La firma propia de la cuenta («Mi firma»), igual en todas las páginas. Con firmaTipo «estilo» sale la de cada estilo.
+                  firmaTipo: 'estilo', firmaSitio: 'abajo', firmaPres: 'normal', firmaTinta: 'auto', firmaDetalle: 'nada',
                   // El formato que había antes de empezar una historia, para volver a él con un modelo de publicación.
                   formatoAntes: '' };
+// Opciones de la firma propia. La presencia es la transparencia: alfa de la letra y, aparte, la de su sombra.
+const FP_LISTAS = { firmaSitio: { abajo: 'Abajo', texto: 'Bajo el texto', lado: 'De lado', esquina: 'En una esquina', no: 'Sin firma' }, firmaPres: { muysutil: 'Muy sutil', sutil: 'Sutil', normal: 'Normal', fuerte: 'Fuerte' },
+                    firmaTinta: { auto: 'Automático', blanca: 'Blanca', oscura: 'Oscura', dorada: 'Dorada' }, firmaDetalle: { nada: 'Nada', rayas: 'Dos rayas', icono: 'Icono' } };
+const FP_ALFA = { muysutil: .45, sutil: .65, normal: .9, fuerte: 1 };
 const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS,
-                  firmaIconoC: { instagram: 1, foto: 1, nada: 1 }, firmaColorC: { estilo: 1, ...COLORES } };
+                  firmaIconoC: { instagram: 1, foto: 1, nada: 1 }, firmaColorC: { estilo: 1, ...COLORES },
+                  firmaTipo: { estilo: 1, mia: 1, grande: 1 }, ...FP_LISTAS };
 /* ---------- Preferencias ---------- */
 // Cómo se ve y cómo se comporta el editor. Se guardan en este aparato, aparte del carrusel, y no entran en deshacer.
 const PREFS = {
@@ -841,7 +854,7 @@ function leerGuardado() {
   } catch (e) { return {}; }
 }
 function sanear() {
-  const base = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', firmaIconoC: 'nada', firmaColorC: 'estilo' };
+  const base = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', firmaIconoC: 'nada', firmaColorC: 'estilo', firmaTipo: 'estilo', firmaSitio: 'abajo', firmaPres: 'normal', firmaTinta: 'auto', firmaDetalle: 'nada' };
   for (const k of Object.keys(VALIDOS)) if (!VALIDOS[k][aspecto[k]]) aspecto[k] = base[k];
   for (const p of paginas) {
     if (!PLANTILLAS[p.plantilla]) p.plantilla = '1';
@@ -894,6 +907,8 @@ function sanear() {
     if (!E_SUB[p.eSub]) p.eSub = 'auto';
     if (!E_ROT[p.eRot]) p.eRot = 'desliza';
     for (const k of Object.keys(N_BASE)) if (!Object.hasOwn(N_LISTAS[k], p[k])) p[k] = N_BASE[k];
+    if (p.fSolo && (typeof p.fSolo !== 'object' || !Object.keys(FP_LISTAS).every(k => Object.hasOwn(FP_LISTAS[k], p.fSolo[k])))) delete p.fSolo;
+    if (p.fMov && !(isFinite(p.fMov.dx) && isFinite(p.fMov.dy))) delete p.fMov;
     if (p.estilo === 'cartel') p.plantilla = '1';
     if (p.fondo !== 'negro') p.fondo = 'blanco';
     for (const c of CAMPOS) if (typeof p[c] !== 'string') p[c] = '';
@@ -966,7 +981,94 @@ function redondeado(x, y, w, h, r) {
 }
 
 /* ---------- Firma ---------- */
-const textoFirma = () => aspecto.firma.trim();
+// Con la firma propia, los estilos se dibujan como si no llevaran ninguna y ella se pinta al final, encima de todo (firmaPropia).
+const conPropia = () => aspecto.firmaTipo !== 'estilo';
+const textoFirma = () => conPropia() ? '' : aspecto.firma.trim();
+// Cada ajuste de la firma propia vale para todas las páginas, salvo en las que llevan los suyos (p.fSolo).
+const deFP = (p, k) => p.fSolo ? p.fSolo[k] : aspecto[k];
+const propiaAbajo = p => conPropia() && !!aspecto.firma.trim() && ['abajo', 'texto', 'esquina'].includes(deFP(p, 'firmaSitio'));
+// La firma de la cuenta (Alex, 29/12/2026): Inter 700 en mayúsculas, separación .14, con sombra. «mia» es el punto medio entre la que salía en futnoire
+// y viniivisuals (15 px, 80 %) y la de prueba (26 px, 95 %), que se guarda como «grande».
+const FP_TIPOS = { mia: { t: 20, alfa: 1, sombra: .5, borr: 8 }, grande: { t: 26, alfa: 1.055, sombra: .55, borr: 10 } };
+const FP_CLARO = .6; // luz del fondo (0 a 1) desde la que cuenta como claro
+// Luz de lo que hay debajo de la firma, por trozos: [la del más oscuro, la del más claro]. Así se distingue una camiseta blanca entera de una firma a caballo entre la camiseta y el fondo.
+function luzDebajo(x, y, w, h) {
+  const x0 = Math.max(0, Math.round(x)), y0 = Math.max(0, Math.round(y)), an = Math.min(lienzo.width, Math.round(x + w)) - x0, al = Math.min(lienzo.height, Math.round(y + h)) - y0;
+  if (an < 1 || al < 1) return [0, 0];
+  const d = ctx.getImageData(x0, y0, an, al).data, N = 6, suma = Array(N).fill(0), n = Array(N).fill(0), largo = Math.max(an, al);
+  for (let j = 0; j < al; j += 2) for (let i = 0; i < an; i += 2) {
+    const q = (j * an + i) * 4, c = Math.floor((an > al ? i : j) * N / largo);
+    suma[c] += (d[q] * .2126 + d[q + 1] * .7152 + d[q + 2] * .0722) / 255; n[c]++;
+  }
+  const l = suma.map((v, i) => n[i] ? v / n[i] : null).filter(v => v !== null);
+  return [Math.min(...l), Math.max(...l)];
+}
+function firmaPropia(p, W, H) {
+  const texto = aspecto.firma.trim().toUpperCase(), sitio = deFP(p, 'firmaSitio');
+  if (!conPropia() || !texto || sitio === 'no') return;
+  const u = W / 1080, c = FP_TIPOS[aspecto.firmaTipo], t = c.t * u, det = deFP(p, 'firmaDetalle'), pres = deFP(p, 'firmaPres'), tinta = deFP(p, 'firmaTinta');
+  ctx.save(); ctx.shadowColor = 'transparent';
+  LS = .14; conLS(t); ctx.font = F.negra(t);
+  // Detrás de la última letra queda su separación: no cuenta para centrar.
+  const an = ctx.measureText(texto).width - .14 * t, ico = det === 'icono' ? t * 1.25 : 0, raya = det === 'rayas' ? t * 1.3 : 0, sep = ico ? t * .45 : raya ? t * .7 : 0;
+  const todo = an + ico + (raya ? 2 * (raya + sep) : sep), alto = t * 1.5, hist = esHistoria(), reel = aspecto.formato === '9:16';
+  // Abajo, a 96 px del borde: quien resube la imagen no la quita sin perder un trozo de foto. En historias y reels, justo encima de lo que tapa Instagram.
+  // En «Dos colores» comparte renglón con el rótulo del pie.
+  const pieEco = p.estilo === 'cartel' && p.look === 'economica' && !hist && !reel;
+  const fila = H - (hist ? HISTORIA.abajo + 30 : reel ? REEL.abajo + 40 : pieEco ? p.eFondo === 'claro' ? 69 : 58 : 96) * u, m = (reel ? REEL.derecha + 20 : 70) * u;
+  const textos = zt.filter(z => z.campo !== 'firma'), ocupa = (cx, cy, w = todo, h = alto) => textos.some(z => z.x + 24 < cx + w / 2 + 16 * u && z.x + z.w - 24 > cx - w / 2 - 16 * u && z.y < cy + h / 2 + 6 * u && z.y + z.h > cy - h / 2 - 6 * u);
+  let cx = W / 2, cy = fila, giro = false;
+  const izq = m + todo / 2, der = W - m - todo / 2, tope = H - 34 * u;
+  // Debajo del último texto y con su misma alineación. null si no cabe.
+  const bajoTexto = () => {
+    const con = textos.filter(z => z.campo !== 'rotulo'), z = con.sort((a, b) => b.y + b.h - a.y - a.h)[0]; if (!z) return null;
+    const zc = z.x + z.w / 2, y = z.y + z.h + 34 * u, x = Math.abs(zc - W / 2) < 60 * u ? W / 2 : Math.min(W - 40 * u - todo / 2, z.x + 24 + todo / 2);
+    return y > (hist ? fila : tope) || ocupa(x, y) ? null : [x, y];
+  };
+  const enFila = orden => { const x = orden.find(x => !ocupa(x, fila)); return x === undefined ? null : [x, fila]; };
+  if (sitio === 'lado') {
+    giro = true; cy = H / 2; const d = W - 64 * u, i = 64 * u;
+    cx = ocupa(d, cy, alto, todo) && !ocupa(i, cy, alto, todo) ? i : d;
+  } else {
+    // Si su sitio está ocupado por un texto prueba siempre en el mismo orden, para que no cambie sin motivo de una página a otra.
+    const fl = () => enFila(sitio === 'esquina' ? [der, izq] : [W / 2, der, izq]);
+    // Con un texto a la izquierda justo encima, se alinea con él en vez de quedar suelta en el centro.
+    const vecino = textos.find(z => z.campo !== 'rotulo' && z.y + z.h < fila && z.y + z.h > fila - 125 * u && z.x + z.w / 2 < W / 2 - 60 * u && z.x < W * .2);
+    if (vecino && sitio === 'abajo' && !ocupa(vecino.x + 24 + todo / 2, fila)) cx = vecino.x + 24 + todo / 2;
+    else {
+    const q = (sitio === 'texto' ? bajoTexto() || fl() : fl() || bajoTexto()) || [W / 2, tope];
+    [cx, cy] = q;
+    }
+  }
+  if (p.fMov) {
+    const a = (giro ? alto : todo) / 2 + 12 * u, b = (giro ? todo : alto) / 2 + 12 * u;
+    cx = Math.min(W - a, Math.max(a, cx + p.fMov.dx * W)); cy = Math.min(H - b, Math.max(b, cy + p.fMov.dy * W));
+  }
+  const w = giro ? alto : todo, h = giro ? todo : alto;
+  const [luz0, luz1] = luzDebajo(cx - w / 2, cy - h / 2, w, h), oscura = tinta === 'oscura' || tinta === 'auto' && luz0 > FP_CLARO;
+  const alfa = Math.min(1, FP_ALFA[pres] * c.alfa), color = tinta === 'dorada' ? '#e6c15a' : oscura ? '#111111' : '#ffffff';
+  ctx.translate(cx, cy); if (giro) ctx.rotate(-Math.PI / 2);
+  // La transparencia se aplica a la letra con su sombra: la sutil lleva también la sombra más floja.
+  ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.shadowColor = oscura ? 'rgba(255,255,255,.5)' : `rgba(0,0,0,${pres === 'fuerte' ? .7 : c.sombra})`; ctx.shadowBlur = c.borr * u; ctx.shadowOffsetY = oscura ? 0 : u;
+  const x0 = -todo / 2, xt = x0 + (raya || ico) + sep;
+  const pinta = (dx, a) => {
+    ctx.globalAlpha = a; ctx.fillText(texto, xt + dx, t * .36);
+    if (ico) iconoIg(x0 + dx, 0, ico, color, t * .11, t * .06, t * .075);
+    if (raya) { const g = 1.6 * u * c.t / 20; ctx.globalAlpha = a * .7; ctx.fillStyle = color; ctx.fillRect(x0 + dx, -g / 2, raya, g); ctx.fillRect(-x0 - raya + dx, -g / 2, raya, g); }
+  };
+  // Letra clara con parte del fondo claro (o al revés): se refuerza solo la sombra, pintada con las letras fuera del lienzo para no engordarlas.
+  const falta = oscura ? Math.max(0, .55 - luz0) : Math.max(0, luz1 - .42);
+  if (falta) {
+    ctx.save(); ctx.shadowColor = oscura ? '#ffffff' : '#000000'; ctx.shadowBlur = 16 * u * c.t / 20;
+    const lejos = W * 3; ctx.shadowOffsetX = giro ? 0 : lejos; ctx.shadowOffsetY = giro ? lejos : 0;
+    for (let i = 0; i < 2; i++) pinta(giro ? lejos : -lejos, alfa * Math.min(.85, falta * 2.2));
+    ctx.restore();
+  }
+  pinta(0, alfa);
+  LS = 0; conLS(0); ctx.restore();
+  zt.push({ campo: 'firma', propia: 1, x: cx - w / 2 - 24, y: cy - h / 2 - 16, w: w + 48, h: h + 32 });
+}
 const hayIcono = () => aspecto.firmaIcono === 'instagram' || (aspecto.firmaIcono === 'foto' && avatarImg);
 function medirFirma(t) {
   ctx.font = fuenteTitular(t);
@@ -1393,6 +1495,8 @@ function portada(p, W, H, paraGuardar) {
   const tFirma = Math.round(36 * kf);
   const bloques = [[b1, COLORES[aspecto.color1], 1.16, 't1'], [b2, COLORES[aspecto.color2], 1.22, 't2']].filter(b => b[0]);
   if (enFranja) bloques.push([{ t: tFirma, lineas: [firma] }, null, 1.7, 'firma']);
+  // La firma propia va dentro de la franja cuando la franja está abajo: se le deja sitio.
+  if (propiaAbajo(p) && p.banda === 'abajo' && bloques.length) bloques.push([{ t: FP_TIPOS[aspecto.firmaTipo].t, lineas: [''] }, null, 2.6, 'hueco']);
   let altoBanda = 0;
   for (const [b, , inter] of bloques) altoBanda += b.lineas.length * b.t * inter;
   if (altoBanda) altoBanda = Math.round(altoBanda + 40);
@@ -1420,6 +1524,7 @@ function portada(p, W, H, paraGuardar) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     let y = yBanda + 20;
     for (const [b, colores, inter, campo] of bloques) {
+      if (campo === 'hueco') continue;
       const esFirma = campo === 'firma';
       zt.push({ campo, x: 0, y, w: W, h: b.lineas.length * b.t * inter });
       ctx.font = fuenteTitular(b.t);
@@ -1702,7 +1807,7 @@ function cartel(p, W, H, paraGuardar) {
   // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
   const si = LOOKS[look].cuenta === 'sportsillustratedfc';
   const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'revista';
-  const hist = esHistoria(), libre = (HISTORIA.arriba + 40) * u, suelo = H - (HISTORIA.abajo + (conFirma ? 80 : 24)) * u; // en una historia, el texto va entre lo que tapa Instagram
+  const hist = esHistoria(), libre = (HISTORIA.arriba + 40) * u, suelo = H - (HISTORIA.abajo + (conFirma || propiaAbajo(p) ? 80 : 24)) * u; // en una historia, el texto va entre lo que tapa Instagram
   DY = !(hist && FN[look]) && p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
   if (DY && (p.t1.trim() || p.t2.trim())) {
     const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
@@ -2104,7 +2209,7 @@ function noticia(p, W, H, paraGuardar, k, u) {
   const hayTexto = piezas.length > 0, firma = textoFirma(), conFirma = firma && aspecto.firmaDonde !== 'no', enSitio = conFirma && aspecto.firmaDonde !== 'esquina', tF = 28 * u * TAMANOS[aspecto.firmaTam];
   if (enSitio) { if (hayTexto) piezas[piezas.length - 1].aire = 38 * u; piezas.push({ que: 'firma', h: tF * 1.15, aire: 0 }); }
   if (piezas.length) piezas[piezas.length - 1].aire = 0;
-  const alto = piezas.reduce((a, q) => a + q.h + q.aire, 0), pie = H - (historia ? HISTORIA.abajo : 76) * u, cab = (historia ? HISTORIA.arriba : 76) * u;
+  const alto = piezas.reduce((a, q) => a + q.h + q.aire, 0), pie = H - (historia ? HISTORIA.abajo + (propiaAbajo(p) ? 80 : 0) : propiaAbajo(p) ? 150 : 76) * u, cab = (historia ? HISTORIA.arriba : 76) * u;
   const mov = (p.siMov || [])[0] || { dx: 0, dy: 0 }, anB = b ? Math.max(...b.lineas.map(l => l.w)) : an / 3, x0 = centro ? x - anB / 2 : x, dx = Math.min(W - 150 * u - x0, Math.max(150 * u - x0 - anB, mov.dx * W));
   // Arrastrado con el dedo, el bloque nunca sale del todo: siempre queda algo de donde cogerlo.
   const y0 = Math.min(H - 150 * u, Math.max(150 * u - alto, (p.sitio === 'arriba' ? cab : p.sitio === 'medio' ? (H - alto) / 2 : pie - alto) + mov.dy * W));
@@ -2193,6 +2298,7 @@ function dibujar(modo = 'vista', p = pag()) {
   if (modo === 'vista') { avisoFormato(); document.documentElement.style.setProperty('--prop', (W / H).toFixed(4)); }
   ctx.shadowColor = 'transparent'; zt = [];
   const rects = (p.estilo === 'portada' ? portada : p.estilo === 'cartel' ? cartel : interior)(p, W, H, modo === 'guardar');
+  firmaPropia(p, W, H);
   if (modo === 'vista') {
     celdas = rects; zonasTexto = zt;
     // Sale mientras la página no tiene foto, o con la herramienta Texto abierta: una página solo de foto no la lleva encima.
@@ -2409,7 +2515,7 @@ function verGaleria() {
   // Aquí, solo la primera frase de la explicación; entera sale en Texto, junto a las casillas.
   $('ayudaLook2').textContent = `${e.nombre} (${e.de}). ${(e.ayuda.match(/^.*?[.!?»](?=\s|$)/) || [e.ayuda])[0]}` + (p.estilo === 'cartel' ? ' Cada estilo trae su filtro de foto; se cambia en Filtros.' : '');
   if (herramienta !== 'estilo' || contexto !== 'pagina') return;
-  const h = JSON.stringify([aspecto.formato, aspecto.firma, aspecto.firmaDonde, { ...p, estilo: 0, look: 0, filtro: 0, fInt: 0, dibujo: 0, tras: 0, t2Antes: 0, rico: 0, fotos: p.fotos.map(f => f && [f.id, f.zoom, f.px, f.py, !!f.entera, f.aire || 0]) }]);
+  const h = JSON.stringify([aspecto.formato, aspecto.firma, aspecto.firmaDonde, aspecto.firmaTipo, ...Object.keys(FP_LISTAS).map(k => aspecto[k]), { ...p, estilo: 0, look: 0, filtro: 0, fInt: 0, dibujo: 0, tras: 0, t2Antes: 0, rico: 0, fotos: p.fotos.map(f => f && [f.id, f.zoom, f.px, f.py, !!f.entera, f.aire || 0]) }]);
   if (h === galeriaHuella) return;
   galeriaHuella = h; clearTimeout(relojGaleria); relojGaleria = setTimeout(() => pintarGaleria(h, 0), 150);
 }
@@ -2543,6 +2649,15 @@ opciones('color1', ...deAspecto('color1'), iguales(Object.keys(COLORES)), pintar
 opciones('color2', ...deAspecto('color2'), iguales(['Blanco', 'Dorado', 'Naranja']), pintarColor);
 opciones('hueco', ...deAspecto('hueco'), iguales(['Pegadas', 'Separadas']));
 opciones('formato', ...deAspecto('formato'), [['3:4', 'Vertical 3:4'], ['4:5', 'Vertical 4:5'], ['1:1', 'Cuadrado'], ['9:16', 'Reel 9:16'], ['historia', 'Historia 9:16']]);
+opciones('firmaTipo', ...deAspecto('firmaTipo'), [['estilo', 'La de cada estilo'], ['mia', 'Mi firma'], ['grande', 'Mi firma, grande']]);
+for (const k of Object.keys(FP_LISTAS)) opciones(k, () => deFP(pag(), k), v => { const p = pag(); if (p.fSolo) p.fSolo = { ...p.fSolo, [k]: v }; else aspecto[k] = v; if (k === 'firmaSitio') { if (p.fSolo) delete p.fMov; else for (const q of paginas) if (!q.fSolo) delete q.fMov; } }, Object.entries(FP_LISTAS[k]));
+opciones('firmaVale', () => pag().fSolo ? 'esta' : 'todas', v => { const p = pag(); if (v === 'todas') delete p.fSolo; else if (!p.fSolo) p.fSolo = Object.fromEntries(Object.keys(FP_LISTAS).map(k => [k, aspecto[k]])); }, [['todas', 'Todas las páginas'], ['esta', 'Solo esta página']]);
+$('firmaVolver').addEventListener('click', () => { delete pag().fMov; refrescar(); });
+grupos.push(() => {
+  $('firmaVolver').hidden = !pag().fMov; $('pFirmaDonde').hidden = conPropia();
+  $('ayudaTipoFirma').textContent = conPropia() ? `Letra Inter negrita, en mayúsculas y separada, a ${FP_TIPOS[aspecto.firmaTipo].t} px sobre 1080, con sombra suave. Igual en todos los estilos.` : 'Cada estilo lleva la firma de su cuenta de referencia, con su letra y en su sitio.';
+  $('ayudaSitioFirma').textContent = { abajo: 'Centrada, o alineada con el texto que tenga justo encima. Va algo por encima del borde para que no se pueda recortar sin perder foto. Si hay un texto ahí, pasa a un lado.', texto: 'Pegada al texto, con su alineación. Es la que menos se recorta.', lado: 'En vertical, a media altura del borde derecho.', esquina: 'Abajo a la derecha; a la izquierda si hay texto.', no: 'Esta firma no sale.' }[deFP(pag(), 'firmaSitio')] + (deFP(pag(), 'firmaSitio') === 'no' ? '' : ' También puedes arrastrarla con el dedo: se mueve solo en esta página.');
+});
 opciones('firmaDonde', ...deAspecto('firmaDonde'), [['franja', 'Con el texto'], ['esquina', 'En una esquina'], ['no', 'Sin firma']]);
 // El icono y el color de la firma se guardan aparte para «Foto con texto encima» (firmaIconoC, firmaColorC): ahí cada estilo trae los suyos.
 const claveFirma = k => pag().estilo === 'cartel' ? k + 'C' : k;
@@ -2580,6 +2695,7 @@ opciones('pAcento', ...dePref('acento'), Object.entries(PREFS.acento), (b, valor
 opciones('pModelo', ...dePref('modelo'), iguales(Object.keys(MODELOS)));
 opciones('pFiltro', ...dePref('filtro'), [['estilo', 'El de cada estilo'], ...Object.entries(FILTROS).map(([c, f]) => [c, f.nombre])]);
 opciones('pFormato', ...deAspecto('formato'), [['3:4', 'Vertical 3:4'], ['4:5', 'Vertical 4:5'], ['1:1', 'Cuadrado'], ['9:16', 'Reel 9:16'], ['historia', 'Historia 9:16']]);
+opciones('pFirmaTipo', ...deAspecto('firmaTipo'), [['estilo', 'La de cada estilo'], ['mia', 'Mi firma'], ['grande', 'Mi firma, grande']]);
 opciones('pFirmaDonde', ...deAspecto('firmaDonde'), [['franja', 'En su sitio'], ['esquina', 'En una esquina'], ['no', 'Sin firma']]);
 for (const e of ESTILOS) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.valor = e.clave; b.textContent = e.nombre + ' · ' + e.de;
@@ -2692,7 +2808,7 @@ function verPanel() {
   const estilo = pag().estilo, todos = [...document.querySelectorAll('#panel .grupo')];
   // Con párrafo, la página 3 de sportsillustratedfc es una página de texto: la frase pasa a ser el pie y no se coloca ni se engorda.
   const deTexto = estilo === 'cartel' && pag().look === 'reportaje' && !!pag().cuerpo.trim();
-  const vis = todos.filter(g => herramientaDe(g) === herramienta && !(deTexto && g.dataset.h === 'texto' && ['Líneas', 'Grosor', 'Altura'].includes(g.dataset.t)) && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gJugador' && pag().dibujo === 'no' && pag().tras === 'normal'));
+  const vis = todos.filter(g => herramientaDe(g) === herramienta && (!g.dataset.firma || (g.dataset.firma === 'estilo') !== conPropia()) && !(deTexto && g.dataset.h === 'texto' && ['Líneas', 'Grosor', 'Altura'].includes(g.dataset.t)) && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gJugador' && pag().dibujo === 'no' && pag().tras === 'normal'));
   if (!vis.some(g => g.dataset.t === ficha)) ficha = vis[0] ? vis[0].dataset.t : '';
   todos.forEach(g => { g.hidden = !(vis.includes(g) && g.dataset.t === ficha); });
   const caja = $('fichas'), donde = caja.scrollLeft;
@@ -3050,7 +3166,7 @@ lienzo.addEventListener('pointerdown', e => {
   if (dedos.size === 1) {
     movido = false;
     const q = enLienzo(e), zona = textoEn(q), i = zona ? -1 : hueco(q);
-    arrastre = !zona || pag().estilo !== 'cartel' ? null : zona.linea !== undefined ? { i: zona.linea } : zona.mover !== undefined ? { si: zona.mover } : null;
+    arrastre = zona && zona.propia ? { firma: 1 } : !zona || pag().estilo !== 'cartel' ? null : zona.linea !== undefined ? { i: zona.linea } : zona.mover !== undefined ? { si: zona.mover } : null;
     if (i >= 0 && (i !== elegida || (pag().fotos[i] && contexto !== 'foto'))) {
       elegida = i;
       if (pag().fotos[i] && contexto !== 'foto') { contexto = 'foto'; herramienta = ''; }
@@ -3086,6 +3202,14 @@ lienzo.addEventListener('pointermove', e => {
   if (Math.abs(e.clientX - antes.x) + Math.abs(e.clientY - antes.y) < 6 && !movido) return;
   dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   movido = true;
+  // La firma propia se arrastra solo en esta página.
+  if (arrastre && arrastre.firma && dedos.size === 1) {
+    const p = pag(), W = lienzo.width, m = p.fMov || { dx: 0, dy: 0 }, z = zonasTexto.find(z => z.propia);
+    // Parada en un borde, no acumula recorrido: al volver, sigue al dedo.
+    const cabe = (pos, tam, lado, d) => !(pos <= 0 && d < 0 || pos + tam >= lado && d > 0);
+    p.fMov = { dx: m.dx + (z && cabe(z.x, z.w, W, dx) ? dx / W : 0), dy: m.dy + (z && cabe(z.y, z.h, lienzo.height, dy) ? dy / W : 0) };
+    dibujar('vista'); return;
+  }
   // Una línea de winthletic cogida con el dedo se mueve con él.
   if (arrastre && arrastre.si !== undefined && dedos.size === 1) {
     const p = pag(), W = lienzo.width, mov = [...(p.siMov || [])], m = mov[arrastre.si] || { dx: 0, dy: 0 };
@@ -3246,7 +3370,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '28/12/2026 · 25';
+const VERSION = '29/12/2026 · 26';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
