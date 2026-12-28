@@ -1003,6 +1003,7 @@ function luzDebajo(x, y, w, h) {
   const l = suma.map((v, i) => n[i] ? v / n[i] : null).filter(v => v !== null);
   return [Math.min(...l), Math.max(...l)];
 }
+let luzVista = null;
 function firmaPropia(p, W, H) {
   const texto = aspecto.firma.trim().toUpperCase(), sitio = deFP(p, 'firmaSitio');
   if (!conPropia() || !texto || sitio === 'no') return;
@@ -1015,8 +1016,10 @@ function firmaPropia(p, W, H) {
   // Abajo, a 96 px del borde: quien resube la imagen no la quita sin perder un trozo de foto. En historias y reels, justo encima de lo que tapa Instagram.
   // En «Dos colores» comparte renglón con el rótulo del pie.
   const pieEco = p.estilo === 'cartel' && p.look === 'economica' && !hist && !reel;
-  const fila = H - (hist ? HISTORIA.abajo + 30 : reel ? REEL.abajo + 40 : pieEco ? p.eFondo === 'claro' ? 69 : 58 : 96) * u, m = (reel ? REEL.derecha + 20 : 70) * u;
-  const textos = zt.filter(z => z.campo !== 'firma'), ocupa = (cx, cy, w = todo, h = alto) => textos.some(z => z.x + 24 < cx + w / 2 + 16 * u && z.x + z.w - 24 > cx - w / 2 - 16 * u && z.y < cy + h / 2 + 6 * u && z.y + z.h > cy - h / 2 - 6 * u);
+  // En una portada con la franja abajo va dentro de la franja, en el hueco que se le ha dejado bajo el texto.
+  const enFranja = p.estilo === 'portada' && p.banda === 'abajo' && !!(p.t1.trim() || p.t2.trim()) && sitio !== 'lado';
+  const fila = H - (enFranja ? 42 : hist ? HISTORIA.abajo + 30 : reel ? REEL.abajo + 40 : pieEco ? p.eFondo === 'claro' ? 69 : 58 : 96) * u, m = (reel ? REEL.derecha + 20 : 70) * u;
+  const textos = enFranja ? [] : zt.filter(z => z.campo !== 'firma'), ocupa = (cx, cy, w = todo, h = alto) => textos.some(z => z.x + 24 < cx + w / 2 + 16 * u && z.x + z.w - 24 > cx - w / 2 - 16 * u && z.y < cy + h / 2 + 6 * u && z.y + z.h > cy - h / 2 - 6 * u);
   let cx = W / 2, cy = fila, giro = false;
   const izq = m + todo / 2, der = W - m - todo / 2, tope = H - 34 * u;
   // Debajo del último texto y con su misma alineación. null si no cabe.
@@ -1045,7 +1048,9 @@ function firmaPropia(p, W, H) {
     cx = Math.min(W - a, Math.max(a, cx + p.fMov.dx * W)); cy = Math.min(H - b, Math.max(b, cy + p.fMov.dy * W));
   }
   const w = giro ? alto : todo, h = giro ? todo : alto;
-  const [luz0, luz1] = luzDebajo(cx - w / 2, cy - h / 2, w, h), oscura = tinta === 'oscura' || tinta === 'auto' && luz0 > FP_CLARO;
+  // Con el dedo arrastrando no se vuelve a mirar el fondo, que en el móvil es lento: se mira al soltar.
+  if (!luzVista || !(dedos.size && movido)) luzVista = luzDebajo(cx - w / 2, cy - h / 2, w, h);
+  const [luz0, luz1] = luzVista, oscura = tinta === 'oscura' || tinta === 'auto' && luz0 > FP_CLARO;
   const alfa = Math.min(1, FP_ALFA[pres] * c.alfa), color = tinta === 'dorada' ? '#e6c15a' : oscura ? '#111111' : '#ffffff';
   ctx.translate(cx, cy); if (giro) ctx.rotate(-Math.PI / 2);
   // La transparencia se aplica a la letra con su sombra: la sutil lleva también la sombra más floja.
@@ -1067,7 +1072,7 @@ function firmaPropia(p, W, H) {
   }
   pinta(0, alfa);
   LS = 0; conLS(0); ctx.restore();
-  zt.push({ campo: 'firma', propia: 1, x: cx - w / 2 - 24, y: cy - h / 2 - 16, w: w + 48, h: h + 32 });
+  zt.push({ campo: 'firma', propia: 1, x: cx - w / 2 - 28, y: cy - h / 2 - 28, w: w + 56, h: h + 56 });
 }
 const hayIcono = () => aspecto.firmaIcono === 'instagram' || (aspecto.firmaIcono === 'foto' && avatarImg);
 function medirFirma(t) {
