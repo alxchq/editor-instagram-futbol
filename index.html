@@ -2547,7 +2547,7 @@ opciones('firmaDonde', ...deAspecto('firmaDonde'), [['franja', 'Con el texto'], 
 // El icono y el color de la firma se guardan aparte para «Foto con texto encima» (firmaIconoC, firmaColorC): ahí cada estilo trae los suyos.
 const claveFirma = k => pag().estilo === 'cartel' ? k + 'C' : k;
 const deFirma = k => [() => aspecto[claveFirma(k)], v => { aspecto[claveFirma(k)] = v; }];
-opciones('firmaIcono', () => aspecto[claveFirma('firmaIcono')], v => { aspecto[claveFirma('firmaIcono')] = v; if (v === 'foto' && !avatarImg) $('avatar').click(); }, [['instagram', 'Icono'], ['foto', 'Tu foto'], ['nada', 'Nada']]);
+opciones('firmaIcono', () => aspecto[claveFirma('firmaIcono')], v => { aspecto[claveFirma('firmaIcono')] = v; if (v === 'foto' && !avatarImg) abrirFotos('avatar'); }, [['instagram', 'Icono'], ['foto', 'Tu foto'], ['nada', 'Nada']]);
 opciones('firmaEstilo', ...deAspecto('firmaEstilo'), [['limpia', 'Limpia'], ['borde', 'Inclinada con borde']]);
 opciones('firmaColor', ...deFirma('firmaColor'), [['estilo', 'El del estilo'], ...iguales(['Blanco', 'Dorado', 'Naranja'])], (b, valor, nombre) => valor === 'estilo' ? b.textContent = nombre : pintarColor(b, valor));
 // Los nombres y las ayudas de la firma dicen lo que pasa en el tipo de página que se está viendo.
@@ -2872,6 +2872,20 @@ $('nuevo').addEventListener('click', () => {
 });
 
 /* ---------- Fotos ---------- */
+// Todos los botones que abren la galería pasan por aquí. Un doble toque pedía el selector dos veces, y en Android se pueden abrir los dos: al elegir la foto
+// en uno aparece el otro y hay que elegirla otra vez (aviso de Alex, 28/12/2026). El segundo toque se ignora hasta que se elige, se cancela
+// o se vuelve a la página; pasados 2,5 s también vale, para que el botón nunca se quede bloqueado.
+// «esperandoFoto» sigue puesto hasta que la foto está en la página: mientras tanto, la copia web no se recarga sola para actualizarse.
+let selectorAbierto = 0, esperandoFoto = false;
+function abrirFotos(id) {
+  if (selectorAbierto && Date.now() - selectorAbierto < 2500) return;
+  selectorAbierto = Date.now(); esperandoFoto = true; $(id).click();
+}
+for (const id of ['una', 'muchas', 'avatar']) {
+  $(id).addEventListener('change', e => { selectorAbierto = 0; if (!e.target.files.length) esperandoFoto = false; });
+  $(id).addEventListener('cancel', () => { selectorAbierto = 0; esperandoFoto = false; });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) selectorAbierto = 0; });
 function cargar(archivo) {
   return new Promise((bien, mal) => {
     const img = new Image();
@@ -2930,7 +2944,7 @@ async function repartir(archivos, primero) {
     if (!libres.length) { sobran++; continue; }
     try { const f = await cargar(archivo); p.fotos[libres.shift()] = f; nuevas.push(f); } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
   }
-  refrescar();
+  esperandoFoto = false; refrescar();
   const peor = Math.max(1, ...nuevas.map(f => { const i = p.fotos.indexOf(f); return i >= 0 && celdas[i] ? ampliada(f, celdas[i]) : 1; }));
   if (sobran) avisar(`No quedaban huecos para ${sobran} foto${sobran > 1 ? 's' : ''}. Elige una plantilla con más huecos o quita alguna.`);
   else if (peor > AMPLIA_MAX && p === pag()) avisar(`Foto pequeña: aquí se amplía ${veces(peor)} veces y puede verse borrosa. Si tienes una más grande, mejor.`);
@@ -2954,9 +2968,9 @@ $('muchas').addEventListener('change', e => {
   if (!p.fotos.some(Boolean) && a.length !== total(p)) p.plantilla = plantillaPara(p, a.length);
   repartir(a);
 });
-$('varias').addEventListener('click', () => $('muchas').click());
-$('cambiar').addEventListener('click', () => $('una').click());
-$('fotoCartel').addEventListener('click', () => { elegida = 0; $('una').click(); });
+$('varias').addEventListener('click', () => abrirFotos('muchas'));
+$('cambiar').addEventListener('click', () => abrirFotos('una'));
+$('fotoCartel').addEventListener('click', () => { elegida = 0; abrirFotos('una'); });
 $('quitar').addEventListener('click', () => { pag().fotos[elegida] = undefined; refrescar(); });
 $('entera').addEventListener('click', () => { const f = pag().fotos[elegida]; if (f) { f.entera = !f.entera; f.aire = 0; f.zoom = 1; f.px = f.py = .5; refrescar(); } });
 // Imágenes pegadas (copiadas en otra aplicación) o soltadas encima: van al hueco elegido o al primero libre.
@@ -3002,7 +3016,7 @@ $('ponerLetra').addEventListener('click', () => $('letraPropia').click());
 $('letraPropia').addEventListener('change', async e => { const a = e.target.files[0]; e.target.value = ''; if (a) ponerLetraW(await a.arrayBuffer(), true); });
 $('quitarLetra').addEventListener('click', async () => { letraW = false; $('quitarLetra').hidden = true; try { (await bdLetra()).transaction('a', 'readwrite').objectStore('a').delete('w'); } catch (err) {} refrescar(); });
 (async () => { try { const r = (await bdLetra()).transaction('a').objectStore('a').get('w'); r.onsuccess = () => { if (r.result) ponerLetraW(r.result, false); }; } catch (err) {} })();
-$('ponerAvatar').addEventListener('click', () => $('avatar').click());
+$('ponerAvatar').addEventListener('click', () => abrirFotos('avatar'));
 $('quitarAvatar').addEventListener('click', () => { aspecto.avatar = ''; if (aspecto.firmaIcono === 'foto') aspecto.firmaIcono = 'instagram'; if (aspecto.firmaIconoC === 'foto') aspecto.firmaIconoC = 'nada'; ponerAvatar(''); });
 $('avatar').addEventListener('change', async e => {
   const archivo = e.target.files[0]; e.target.value = ''; if (!archivo) return;
@@ -3012,6 +3026,7 @@ $('avatar').addEventListener('change', async e => {
     c.getContext('2d').drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 160, 160);
     aspecto.avatar = c.toDataURL('image/jpeg', .85); aspecto[claveFirma('firmaIcono')] = 'foto'; ponerAvatar(aspecto.avatar);
   } catch (err) { avisar(err.message + '. Prueba con otra foto.'); }
+  esperandoFoto = false;
 });
 
 /* ---------- Tocar, arrastrar y pellizcar en la imagen ---------- */
@@ -3098,7 +3113,7 @@ lienzo.addEventListener('click', e => {
   const q = enLienzo(e), t = textoEn(q);
   if (t) { contexto = 'pagina'; if (t.campo === 'firma') abrir('firma', true); else if (t.campo === 'rotulo') { const n = pag().look === 'noticia'; herramienta = 'texto'; ficha = n ? 'Etiqueta' : 'Rótulo'; refrescar(); if (n) editar('rotulo'); } else { herramienta = 'texto'; ficha = 'Escribir'; refrescar(); editar(t.campo); } return; }
   const i = hueco(q);
-  if (i >= 0 && !pag().fotos[i]) { elegida = i; refrescar(); $('una').click(); }
+  if (i >= 0 && !pag().fotos[i]) { elegida = i; refrescar(); abrirFotos('una'); }
   else if (i < 0 && contexto === 'foto') { contexto = 'pagina'; refrescar(); }
 });
 $('zoom').addEventListener('change', () => refrescar());
@@ -3231,10 +3246,10 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '28/12/2026 · 24';
+const VERSION = '28/12/2026 · 25';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
-// se mira la que hay publicada: si es otra y no hay fotos puestas, se carga sola; si las hay, sale un botón para no perder el trabajo.
+// se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
 if (!window.claude && location.protocol.startsWith('http')) {
   const mirar = async () => {
     try {
@@ -3243,7 +3258,7 @@ if (!window.claude && location.protocol.startsWith('http')) {
       if (!nueva || nueva === VERSION || $('hayNueva')) return;
       const ir = () => location.replace(location.pathname + '?v=' + encodeURIComponent(nueva));
       let intentada = null; try { intentada = sessionStorage.getItem('version-intentada'); } catch (e) {}
-      if (intentada !== nueva && !paginas.some(p => p.fotos.some(Boolean))) { try { sessionStorage.setItem('version-intentada', nueva); } catch (e) {} ir(); return; }
+      if (intentada !== nueva && !esperandoFoto && !paginas.some(p => p.fotos.some(Boolean))) { try { sessionStorage.setItem('version-intentada', nueva); } catch (e) {} ir(); return; }
       const b = document.createElement('button');
       b.type = 'button'; b.id = 'hayNueva'; b.textContent = 'Hay una versión nueva del editor. Toca para cargarla (las fotos puestas se pierden).';
       b.addEventListener('click', ir);
