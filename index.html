@@ -1904,7 +1904,10 @@ function arrastrado(p, c, W, H, u) {
   return { dx: Math.min(W - 150 * u - c.x, Math.max(150 * u - c.x - c.w, m.dx * W)), dy: Math.min(H - 150 * u - c.y, Math.max(150 * u - c.y - c.h, m.dy * W)) };
 }
 // Sombra suave y ovalada debajo de un texto puesto en cualquier sitio de la foto, para que se lea sin que se note un recuadro.
+// SOMBRA la suaviza en todos los estilos a la vez: Alex la quiso entre la mitad y la de antes (1), 29/12/2026.
+const SOMBRA = .68;
 function apoyo(c, u, a, rgb = '0,0,0') {
+  a *= SOMBRA;
   const rx = c.w / 2 + 230 * u, ry = c.h / 2 + 210 * u, g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
   for (const [d, k] of [[0, 1], [.4, .88], [.6, .58], [.8, .2], [1, 0]]) g.addColorStop(d, `rgba(${rgb},${(a * k).toFixed(3)})`);
   ctx.save(); ctx.shadowColor = 'transparent'; ctx.translate(c.x + c.w / 2, c.y + c.h / 2); ctx.scale(rx, ry); ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
@@ -3587,7 +3590,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 34';
+const VERSION = '29/12/2026 · 35';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
