@@ -551,7 +551,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     <h3>Estilos que se enseñan</h3>
     <div class="bloque">
       <div class="ajuste"><div class="fila" id="pEstilos"></div><p>Toca un estilo para quitarlo de la galería o devolverlo. Las páginas que ya lo usan no cambian.</p></div>
-      <div class="ajuste"><h4>Opciones archivadas</h4><div class="fila" id="pArchivo"></div><p>Las que apartaste sin borrarlas: los filtros Azul y oro, Recuerdo y «Película 1», las líneas diagonales, la nota oscura y, en Noticia, la foto a toda la página y la letra recta. «A la vista» las devuelve a sus listas.</p></div>
+      <div class="ajuste"><h4>Opciones archivadas</h4><div class="fila" id="pArchivo"></div><p>Las que apartaste sin borrarlas: los filtros Azul y oro, Recuerdo y «Película 1», las líneas diagonales, la nota oscura, el estilo Reportaje (frase abajo a la izquierda) y, en Noticia, la foto a toda la página y la letra recta. «A la vista» las devuelve a sus listas.</p></div>
     </div>
 
     <button type="button" class="ancho" id="pReset">Volver a las preferencias de fábrica</button>
@@ -726,7 +726,7 @@ const efectoDe = f => ({ dibujo: (FILTROS[f] || {}).dibujo || 'no', tras: (FILTR
 // Al cambiar de filtro, los efectos que traía puestos el anterior se cambian por los del nuevo; los que eligió Alex se quedan.
 function ponerFiltro(p, v) { const a = efectoDe(p.filtro), b = efectoDe(v); if (p.dibujo === a.dibujo) p.dibujo = b.dibujo; if (p.tras === a.tras) p.tras = b.tras; p.filtro = v; p.fInt = 100; }
 // Archivo (Alex, 29/12/2026): opciones que no salen a la vista pero siguen funcionando. Se enseñan en Preferencias; si la página usa una, sale igual.
-const ARCHIVO = { dibujo: ['diagonales'], filtro: ['azuloro', 'recuerdo', 'pelicula1'], pFiltro: ['azuloro', 'recuerdo', 'pelicula1'], qTema: ['oscuro'], nFoto: ['entera'], nLetra: ['recta'] };
+const ARCHIVO = { dibujo: ['diagonales'], filtro: ['azuloro', 'recuerdo', 'pelicula1'], pFiltro: ['azuloro', 'recuerdo', 'pelicula1'], qTema: ['oscuro'], nFoto: ['entera'], nLetra: ['recta'], look: ['reportaje'] };
 const F = {
   tight: t => `800 ${t}px "Inter Tight", "Archivo", sans-serif`,
   fina: t => `300 ${t}px "Inter", "Archivo", sans-serif`, media: t => `500 ${t}px "Inter", "Archivo", sans-serif`, negra: t => `700 ${t}px "Inter", "Archivo", sans-serif`,
@@ -791,9 +791,9 @@ const MODELOS = {
     { estilo: 'cartel', look: 'economica', t1: '¿Puede el Madrid / *pagar ese fichaje?*' },
     { estilo: 'cartel', look: 'economica', eFondo: 'claro', eRot: 'pagina', t1: 'La respuesta, / *en una frase*', cuerpo: 'El dato que la sostiene.' } ] },
   Reportaje: { nota: 'Frase fina en la portada y fotos con el mismo tono', paginas: [
-    { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula', t1: 'Cuando *Kroos* / mandaba en el Bernabéu' },
-    { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula' },
-    { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula' } ] },
+    { estilo: 'cartel', look: 'si2', filtro: 'pelicula', t1: 'Cuando *Kroos* / mandaba en el Bernabéu' },
+    { estilo: 'cartel', look: 'si2', filtro: 'pelicula' },
+    { estilo: 'cartel', look: 'si2', filtro: 'pelicula' } ] },
   'Nota del móvil': { nota: 'Tu opinión, como una nota del iPhone', paginas: [
     { estilo: 'cartel', look: 'nota', t1: 'Lo que pienso de esto', cuerpo: 'Aquí va tu opinión, escrita como la escribirías en el móvil.\n\n*Aquí la frase con la que quieres que se queden.*\n\nDespués, el motivo. Y para acabar, una pregunta a quien te lee.' } ] },
   'Historia · Noticia': { formato: 'historia', nota: 'Foto fundida, titular y un dato', paginas: [
@@ -2674,11 +2674,12 @@ const ESTILOS = [
   ...Object.entries(LOOKS).map(([clave, l]) => ({ clave, nombre: NOMBRE_LOOK[clave] || l.que, de: l.nombre, ayuda: l.ayuda })) ];
 const claveEstilo = p => p.estilo === 'cartel' ? p.look : p.estilo;
 const ocultos = () => prefs.ocultos.split(',').filter(Boolean);
+const archivado = clave => prefs.archivo !== 'si' && ARCHIVO.look.includes(clave);
 // La galería: una tarjeta por estilo, con la página de ahora dibujada en ese estilo. Las miniaturas se pintan de una en una
 // para no frenar el móvil, y solo se repiten cuando cambian el texto, la foto o los ajustes.
 let galeriaDe = '', galeriaHuella = '', relojGaleria = 0;
 function verGaleria() {
-  const p = pag(), yo = claveEstilo(p), fuera = ocultos(), lista = ESTILOS.filter(e => e.clave === yo || !fuera.includes(e.clave)), caja = $('galeria');
+  const p = pag(), yo = claveEstilo(p), fuera = ocultos(), lista = ESTILOS.filter(e => e.clave === yo || !fuera.includes(e.clave) && !archivado(e.clave)), caja = $('galeria');
   const clave = lista.map(e => e.clave).join();
   if (clave !== galeriaDe) {
     galeriaDe = clave; galeriaHuella = ''; caja.textContent = '';
@@ -2913,7 +2914,7 @@ for (const e of ESTILOS) {
   b.addEventListener('click', () => { const o = ocultos(); prefs.ocultos = (o.includes(e.clave) ? o.filter(x => x !== e.clave) : [...o, e.clave]).join(); aplicarPrefs(); refrescar(); });
   $('pEstilos').appendChild(b);
 }
-grupos.push(() => { const o = ocultos(); $('pEstilos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !o.includes(b.dataset.valor))); });
+grupos.push(() => { const o = ocultos(); $('pEstilos').querySelectorAll('button').forEach(b => { b.hidden = archivado(b.dataset.valor); b.setAttribute('aria-pressed', !o.includes(b.dataset.valor)); }); });
 const verNombre = () => { $('pNombreVer').textContent = `Cada imagen se guarda como ${prefs.nombre}-fecha-hora-página.jpg. Solo letras sin tilde, números y guiones.`; };
 $('pNombre').addEventListener('input', e => { prefs.nombre = nombreLimpio(e.target.value) || PREF_BASE.nombre; aplicarPrefs(); verNombre(); });
 $('pNombre').addEventListener('blur', e => { e.target.value = prefs.nombre; });
@@ -3586,7 +3587,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 32';
+const VERSION = '29/12/2026 · 33';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
