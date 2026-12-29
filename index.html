@@ -1893,7 +1893,7 @@ function encajarPegadas(filas, fuente, W, centro) {
     const r = colocar(f, estorbos[k]), antes = f.yc;
     if (r) { f.x = r.x; if (r.e < 1) { f.t *= r.e; f.l = { ...f.l, w: f.l.w * r.e, tk: f.l.tk.map(t => ({ ...t, w: t.w * r.e, s: t.s * r.e })) }; } if (r.tk) { f.l = { ...f.l, tk: r.tk, w: r.tk.reduce((s, t) => s + t.s + t.w, 0) }; } }
     fuente(f); const mx = ctx.measureText('x'), mt = ctx.measureText(f.tx.replace(/\*/g, ''));
-    f.yc = k ? (r ? base : suelo) + aire + mt.actualBoundingBoxAscent : (r ? xTop : techo) - aire - mx.actualBoundingBoxDescent;
+    f.yc = k ? (r ? base : suelo) + aire + mt.actualBoundingBoxAscent : (r ? xTop : techo) - Math.max(aire + mx.actualBoundingBoxDescent, u * .03 + mt.actualBoundingBoxDescent); // los rabos (g, j, y) no llegan a tocar la gigante
     // Las líneas que haya más allá se mueven con ella.
     for (let i = n + (k ? 1 : -1); filas[i]; i += k ? 1 : -1) filas[i].yc += f.yc - antes;
   }
@@ -3587,7 +3587,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 33';
+const VERSION = '29/12/2026 · 34';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
