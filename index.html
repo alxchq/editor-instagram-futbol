@@ -852,7 +852,7 @@ function leerGuardado() {
     // 26/12/2026: el arranque pasa a 3:4, que es lo que enseña la cuadrícula del perfil. Se aplica una sola vez a quien tenía 4:5 guardado.
     if (!localStorage.getItem('editor-arranque-34')) { aspecto.formato = '3:4'; localStorage.setItem('editor-arranque-34', '1'); }
     // 29/12/2026: la firma propia pasa a ser la de entrada. Se aplica una sola vez a lo que ya estuviera guardado.
-    if (!localStorage.getItem('editor-firma-propia')) { aspecto.firmaTipo = 'mia'; aspecto.firmaSitio = aspecto.firmaPres = 'auto'; localStorage.setItem('editor-firma-propia', '1'); }
+    if (!localStorage.getItem('editor-firma-propia')) { if (aspecto.firmaTipo !== 'grande') aspecto.firmaTipo = 'mia'; aspecto.firmaSitio = aspecto.firmaPres = 'auto'; localStorage.setItem('editor-firma-propia', '1'); }
     return g;
   } catch (e) { return {}; }
 }
@@ -910,7 +910,7 @@ function sanear() {
     if (!E_SUB[p.eSub]) p.eSub = 'auto';
     if (!E_ROT[p.eRot]) p.eRot = 'desliza';
     for (const k of Object.keys(N_BASE)) if (!Object.hasOwn(N_LISTAS[k], p[k])) p[k] = N_BASE[k];
-    if (p.fSolo && !Object.hasOwn(FP_LISTAS.firmaPres, p.fSolo.firmaPres)) p.fSolo = { ...p.fSolo, firmaPres: { muysutil: '45', sutil: '65', fuerte: '100' }[p.fSolo.firmaPres] || 'auto' }; // nombres de la versión 26
+    if (p.fSolo && !Object.hasOwn(FP_LISTAS.firmaPres, p.fSolo.firmaPres)) p.fSolo = { ...p.fSolo, firmaPres: { muysutil: '45', sutil: '65', normal: '90', fuerte: '100' }[p.fSolo.firmaPres] || 'auto' }; // nombres de la versión 26
     if (p.fSolo && (typeof p.fSolo !== 'object' || !Object.keys(FP_LISTAS).every(k => Object.hasOwn(FP_LISTAS[k], p.fSolo[k])))) delete p.fSolo;
     if (p.fMov && !(isFinite(p.fMov.dx) && isFinite(p.fMov.dy))) delete p.fMov;
     if (p.estilo === 'cartel') p.plantilla = '1';
