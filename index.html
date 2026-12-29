@@ -551,7 +551,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     <h3>Estilos que se enseñan</h3>
     <div class="bloque">
       <div class="ajuste"><div class="fila" id="pEstilos"></div><p>Toca un estilo para quitarlo de la galería o devolverlo. Las páginas que ya lo usan no cambian.</p></div>
-      <div class="ajuste"><h4>Opciones archivadas</h4><div class="fila" id="pArchivo"></div><p>Las que apartaste sin borrarlas: los filtros Azul y oro, Recuerdo y «Película 1», las líneas diagonales y la nota oscura. «A la vista» las devuelve a sus listas.</p></div>
+      <div class="ajuste"><h4>Opciones archivadas</h4><div class="fila" id="pArchivo"></div><p>Las que apartaste sin borrarlas: los filtros Azul y oro, Recuerdo y «Película 1», las líneas diagonales, la nota oscura y, en Noticia, la foto a toda la página y la letra recta. «A la vista» las devuelve a sus listas.</p></div>
     </div>
 
     <button type="button" class="ancho" id="pReset">Volver a las preferencias de fábrica</button>
@@ -583,6 +583,10 @@ const DEGRADADO = 110, MARGEN = 44;
 
 const FORMATOS = { '4:5': [1080, 1350], '3:4': [1080, 1440], '1:1': [1080, 1080], '9:16': [1080, 1920], historia: [1080, 1920] };
 const esHistoria = () => aspecto.formato === 'historia';
+// Historia y reel llenan la pantalla del móvil: el texto va entre lo que Instagram tapa por arriba y por abajo (píxeles de 1080 × 1920).
+// En el reel, arriba manda además la cuadrícula, que corta 240, y en la mitad de abajo los botones tapan la derecha: ahí el texto acaba en x = 880.
+const zonaAlta = () => esHistoria() ? HISTORIA : aspecto.formato === '9:16' ? { arriba: 240, abajo: REEL.abajo, reel: true } : null;
+const REEL_X = 880;
 const PLANTILLAS = { '0': [], '1': [1], '1+1': [1, 1], '2': [2], '2+2': [2, 2], '2+1': [2, 1], '1+2': [1, 2], '3+3': [3, 3] };
 const LETRAS = { Oswald: '700 SIZEpx "Oswald"', Anton: '400 SIZEpx "Anton"', Bebas: '400 SIZEpx "Bebas Neue"', Barlow: '800 SIZEpx "Barlow Condensed"' };
 const RESERVA = ', Impact, "Arial Narrow", sans-serif';
@@ -722,7 +726,7 @@ const efectoDe = f => ({ dibujo: (FILTROS[f] || {}).dibujo || 'no', tras: (FILTR
 // Al cambiar de filtro, los efectos que traía puestos el anterior se cambian por los del nuevo; los que eligió Alex se quedan.
 function ponerFiltro(p, v) { const a = efectoDe(p.filtro), b = efectoDe(v); if (p.dibujo === a.dibujo) p.dibujo = b.dibujo; if (p.tras === a.tras) p.tras = b.tras; p.filtro = v; p.fInt = 100; }
 // Archivo (Alex, 29/12/2026): opciones que no salen a la vista pero siguen funcionando. Se enseñan en Preferencias; si la página usa una, sale igual.
-const ARCHIVO = { dibujo: ['diagonales'], filtro: ['azuloro', 'recuerdo', 'pelicula1'], pFiltro: ['azuloro', 'recuerdo', 'pelicula1'], qTema: ['oscuro'] };
+const ARCHIVO = { dibujo: ['diagonales'], filtro: ['azuloro', 'recuerdo', 'pelicula1'], pFiltro: ['azuloro', 'recuerdo', 'pelicula1'], qTema: ['oscuro'], nFoto: ['entera'], nLetra: ['recta'] };
 const F = {
   tight: t => `800 ${t}px "Inter Tight", "Archivo", sans-serif`,
   fina: t => `300 ${t}px "Inter", "Archivo", sans-serif`, media: t => `500 ${t}px "Inter", "Archivo", sans-serif`, negra: t => `700 ${t}px "Inter", "Archivo", sans-serif`,
@@ -807,7 +811,7 @@ const MODELOS = {
   'Historia · Crema y rojo': { formato: 'historia', nota: 'Titular con remates en dos colores', paginas: [
     { estilo: 'cartel', look: 'economica', eRot: 'no', eSub: 'neutro', t1: 'Quién lo hace / *y qué hace*', cuerpo: 'Y aquí el dato que la completa.' } ] },
   'Historia · Desde cero': { formato: 'historia', nota: 'Vacía: pones tú la foto, el texto y el estilo', paginas: [
-    { estilo: 'cartel', look: 'noticia', nEti: 'no', nFoto: 'entera' } ] },
+    { estilo: 'cartel', look: 'noticia', nEti: 'no' } ] },
 };
 // Textos de ejemplo de los modelos: al tocar la casilla se seleccionan enteros para escribir encima, y se avisa si se quedan al crear.
 const CAMPOS = ['t1', 't2', 'cuerpo', 'pastilla', 'rotulo'];
@@ -1042,7 +1046,7 @@ const deFP = (p, k) => p.fSolo ? p.fSolo[k] : aspecto[k];
 // Lo decide el estilo y no lo escrito, para que no salte al cambiar una palabra. En las historias, siempre abajo, alineada con el texto.
 const textoAbajoIzq = p => p.estilo === 'cartel' && (p.look === 'revista' ? p.jSitio === 'abajo' : p.look === 'economica' ? p.eFondo === 'claro' || !['arriba', 'medio'].includes(p.sitio)
   : p.look === 'noticia' ? p.nAlin === 'izq' && !['arriba', 'medio'].includes(p.sitio) : p.look === 'reportaje' && p.t1.trim() !== '');
-const sitioFP = p => { const s = deFP(p, 'firmaSitio'); return s !== 'auto' ? s : !esHistoria() && textoAbajoIzq(p) ? 'esquina' : 'abajo'; };
+const sitioFP = p => { const s = deFP(p, 'firmaSitio'); return s !== 'auto' ? s : !zonaAlta() && textoAbajoIzq(p) ? 'esquina' : 'abajo'; };
 const opacidadFP = p => { const o = deFP(p, 'firmaPres'); return o === 'auto' ? FP_AUTO[esHistoria() ? 'historia' : 'normal'] : +o; };
 const propiaAbajo = p => conPropia() && !!aspecto.firma.trim() && ['abajo', 'texto', 'esquina'].includes(sitioFP(p));
 
@@ -1080,12 +1084,12 @@ function firmaPropia(p, W, H) {
   const fila = H - (enFranja ? 42 : hist ? HISTORIA.abajo + 30 : reel ? REEL.abajo + 40 : pieEco ? p.eFondo === 'claro' ? 69 : 58 : 96) * u, m = (reel ? REEL.derecha + 20 : pieEco ? 62 : 70) * u;
   const textos = enFranja ? [] : zt.filter(z => z.campo !== 'firma'), ocupa = (cx, cy, w = todo, h = alto) => textos.some(z => z.x + 24 < cx + w / 2 + 16 * u && z.x + z.w - 24 > cx - w / 2 - 16 * u && z.y < cy + h / 2 + 6 * u && z.y + z.h > cy - h / 2 - 6 * u);
   let cx = W / 2, cy = fila, giro = false;
-  const izq = m + todo / 2, der = W - m - todo / 2, tope = H - 34 * u;
+  const izq = (reel ? 72 * u : m) + todo / 2, der = W - m - todo / 2, tope = H - 34 * u;
   // Debajo del último texto y con su misma alineación. null si no cabe.
   const bajoTexto = () => {
     const con = textos.filter(z => z.campo !== 'rotulo'), z = con.sort((a, b) => b.y + b.h - a.y - a.h)[0]; if (!z) return null;
     const zc = z.x + z.w / 2, y = z.y + z.h + 34 * u, x = Math.abs(zc - W / 2) < 60 * u ? W / 2 : Math.min(W - 40 * u - todo / 2, z.x + 24 + todo / 2);
-    return y > (hist ? fila : tope) || ocupa(x, y) ? null : [x, y];
+    return y > (hist || reel ? fila : tope) || ocupa(x, y) ? null : [x, y];
   };
   const enFila = orden => { const x = orden.find(x => !ocupa(x, fila)); return x === undefined ? null : [x, fila]; };
   if (sitio === 'lado') {
@@ -1164,8 +1168,8 @@ function firmaCartel(W, H, u, b) {
   let { x, y, alin } = b;
   if (aspecto.firmaDonde === 'esquina') {
     const mx = 56 * u, alto = Math.max(t, s), lado = alin === 'left' ? 0 : alin === 'right' ? 1 : -1, arriba = y < H / 2;
-    const pie = H - (esHistoria() ? HISTORIA.abajo + 30 : 58) * u, cab = (esHistoria() ? HISTORIA.arriba + 30 : 70) * u;
-    const sitios = [[W - mx, pie, 'right'], [mx, pie, 'left'], [W - mx, cab, 'right'], [mx, cab, 'left']].filter(e => !((e[2] === 'right') == lado && (e[1] < H / 2) === arriba));
+    const Z = zonaAlta(), pie = H - (Z ? Z.abajo + 30 : 58) * u, cab = (Z ? Z.arriba + 30 : 70) * u;
+    const sitios = [[Z && Z.reel ? REEL_X * u : W - mx, pie, 'right'], [mx, pie, 'left'], [W - mx, cab, 'right'], [mx, cab, 'left']].filter(e => !((e[2] === 'right') == lado && (e[1] < H / 2) === arriba));
     const libre = ([sx, sy, sa]) => { const x0 = (sa === 'right' ? sx - todo : sx) - 24 * u, y0 = sy - alto; return !zt.some(z => z.campo !== 'firma' && z.x < x0 + todo + 48 * u && z.x + z.w > x0 && z.y < y0 + 2 * alto && z.y + z.h > y0); };
     [x, y, alin] = sitios.find(libre) || sitios[0];
     if (!medio) y += t * .3;
@@ -1922,8 +1926,12 @@ function cartel(p, W, H, paraGuardar) {
   const BLANCO = '#ffffff', GRIS = 'rgba(255,255,255,.45)';
   // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
   const si = LOOKS[look].cuenta === 'sportsillustratedfc';
-  const hist = esHistoria(), libre = (HISTORIA.arriba + 40) * u, suelo = H - (HISTORIA.abajo + (conFirma || propiaAbajo(p) ? 80 : 24)) * u; // en una historia, el texto va entre lo que tapa Instagram
-  DY = !(hist && FN[look]) && p.sitio !== 'auto' && SITIOS[p.sitio] && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
+  // «hist»: pantalla entera, historia o reel. «bajo»: el texto cae a la altura de los botones de un reel y tiene que ser más estrecho.
+  const Z = zonaAlta(), hist = !!Z, libre = hist ? (Z.arriba + 40) * u : 0, suelo = hist ? H - (Z.abajo + (conFirma || propiaAbajo(p) ? Z.reel ? 96 : 80 : 24)) * u : 0;
+  const bajo = hist && Z.reel && (p.sitio === 'medio' || p.sitio === 'abajo' || p.sitio === 'auto' && (look === 'revista' || si && look !== 'si4')), anCentro = 680 * u;
+  // Borde de arriba de un bloque según la altura elegida; «suyo» es la de la cuenta.
+  const altura = (alto, suyo) => { const s = p.sitio === 'auto' || !SITIOS[p.sitio] ? suyo : p.sitio; return s === 'medio' ? H * .47 - alto / 2 : s === 'abajo' ? suelo - alto : libre; };
+  DY = !hist && p.sitio !== 'auto' && SITIOS[p.sitio] && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
   if (DY && (p.t1.trim() || p.t2.trim())) {
     const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1940,7 +1948,7 @@ function cartel(p, W, H, paraGuardar) {
     // Con las líneas pegadas (2026) las letras van menos apretadas y los tamaños son casi fijos: palabra gigante de unos 225 px sin pasar del 74 % del ancho, líneas pequeñas de 40.
     const pegada = p.sep === 'pegadas', lsDe = tam => !pegada ? -.055 : tam === 'x' ? -.03 : -.012;
     if (pegada) { base.p = 40 * u * k; base.m = 56 * u * k; base.x = 225 * u * k; }
-    const filas = [], topes = {}, an1 = hist ? W - 144 * u : W * .95, an3 = hist ? an1 : W * .93;
+    const filas = [], topes = {}, an1 = bajo ? (cfg.every((o, i) => o.alin === 'izq' || ![p.t1, p.t2, p.cuerpo][i].trim()) ? (REEL_X - 72) * u : anCentro) : hist ? W - 144 * u : W * .95, an3 = hist ? an1 : W * .93;
     const montar = () => [[p.t1, 't1'], [p.t2, 't2'], [p.cuerpo, 'cuerpo']].forEach(([tx, campo], i) => {
       tx = (tx || '').trim(); if (!tx) return;
       const c = cfg[i], dato = hist && p.sep === 'juntas' && campo === 'cuerpo' && c.tam === 'p', fw = dato ? F.in5 : F.w; let max = base[c.tam] * (dato ? .84 : 1);
@@ -1962,7 +1970,7 @@ function cartel(p, W, H, paraGuardar) {
       // a la izquierda, centrado o a la derecha. Las demás se ponen respecto a los bordes del bloque. Así elegir lado siempre mueve algo.
       const jefa = pegada ? filas.reduce((a, b) => b.t > a.t ? b : a) : filas.find(f => f.l.w === BW), borde = Math.min(hist ? 72 * u : W * .04, (W - BW) / 2);
       if (p === pag()) jefaW = jefa.i;
-      const bx = jefa.c.alin === 'izq' ? borde : jefa.c.alin === 'der' ? W - borde - BW : (W - BW) / 2, centro = bx + BW / 2;
+      const bx = jefa.c.alin === 'izq' ? borde : jefa.c.alin === 'der' ? (bajo ? REEL_X * u : W - borde) - BW : (W - BW) / 2, centro = bx + BW / 2;
       let yc = 0; filas.forEach((f, i) => {
         if (i) yc += (filas[i - 1].t + f.t) / 2 * (filas[i - 1].campo === f.campo ? 1.08 : hist && p.sep === 'juntas' && f.campo === 'cuerpo' ? 1.24 : sep); f.yc = yc;
         const m = !hist && f.l.w < BW * .8 ? BW * .012 : 0;
@@ -2023,7 +2031,7 @@ function cartel(p, W, H, paraGuardar) {
   } else if (look === 'minimo') {
     // viniivisuals: blanco liso, sin sombra ni velo (medido: 253 de 255 en toda la letra y el fondo no cambia a su alrededor). Letras apretadas un 5 %.
     ctx.shadowColor = 'transparent';
-    const px = V_PX[p.vTam] * u * k, may = p.vMay === 'si', remates = p.vLetra !== 'helv';
+    const px = V_PX[p.vTam] * u * k * (hist ? 1.3 : 1), may = p.vMay === 'si', remates = p.vLetra !== 'helv';
     const letra = (cual, t) => cual === 'helv' ? { fN: F.helv, fE: F.helvF, t, ls: p.vTam === 'p' ? -.054 : -.048, lsE: -.04, est: 1, cap: .72, inter: .89 }
       // Las letras con remates van más altas a igual tamaño: 59 px las normales y 104 la de «5 MINS».
       : { fN: cual === 'bodoni' ? F.bod6 : F.bod4, fE: cual === 'bodoni' ? F.bod4 : F.bod6, t: t * (p.vTam === 'x' ? 1.316 : 1.5), ls: p.vTam === 'x' ? -.027 : -.04, lsE: p.vTam === 'x' ? -.027 : -.04, est: .69, cap: .7, inter: .82 };
@@ -2035,13 +2043,14 @@ function cartel(p, W, H, paraGuardar) {
       LS = c.ls; LSE = c.lsE; EST = c.est;
       // Con la misma letra, la segunda línea no sale más grande que la primera si esta ha tenido que encoger.
       if (filas.length && filas[0].c.fN === c.fN) c.t = Math.min(c.t, filas[0].t);
-      const b = encajarRico(tx, c.t, c.t * .5, Math.max(2, trozos(tx).length), W * .86, c.fN, c.fE, may);
+      const b = encajarRico(tx, c.t, c.t * .5, Math.max(2, trozos(tx).length), bajo ? anCentro : W * .86, c.fN, c.fE, may);
       if (b) for (const l of b.lineas) filas.push({ l, c, t: b.t, campo });
     });
     // De línea base a línea base: 0,89 veces el tamaño; de una letra a otra, la altura de la de abajo más 17 px (sobre 104).
     let base = 0; filas.forEach((f, i) => { const a = filas[i - 1]; if (a) base += a.c.fN === f.c.fN ? f.t * f.c.inter : f.t * f.c.cap + Math.max(a.t, f.t) * .17; f.base = base; });
     if (filas.length) {
-      const alto1 = filas[0].t * filas[0].c.cap, m = (p.siMov || [])[0] || { dx: 0, dy: 0 }, y0 = HT * .27 - (alto1 + base) / 2 + alto1 + DY + m.dy * W, x = W / 2 + m.dx * W;
+      const alto1 = filas[0].t * filas[0].c.cap, m = (p.siMov || [])[0] || { dx: 0, dy: 0 }, y0 = (hist ? altura(alto1 + base, 'arriba') + 20 * u : HT * .27 - (alto1 + base) / 2 + DY) + alto1 + m.dy * W, x = W / 2 + m.dx * W;
+      if (hist && p.sitio !== 'auto') { const a = Math.max(...filas.map(f => f.l.w)); apoyo({ x: x - a / 2, y: y0 - alto1, w: a, h: alto1 + base }, u, .45); }
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = BLANCO;
       for (const f of filas) {
         LS = f.c.ls; LSE = f.c.lsE;
@@ -2050,13 +2059,13 @@ function cartel(p, W, H, paraGuardar) {
         zt.push({ campo: f.campo, mover: 0, x: x - f.l.w / 2 - 24, y: y - f.t * f.c.cap - 12, w: f.l.w + 48, h: f.t * f.c.cap + 24 });
       }
     }
-    LS = .14; LSE = null; EST = 1; marca(firma.toUpperCase(), W / 2, H - 52 * u, 'center', F.negra, 15 * u, 'rgba(255,255,255,.8)');
+    LS = .14; LSE = null; EST = 1; marca(firma.toUpperCase(), W / 2, hist ? suelo + 60 * u : H - 52 * u, 'center', F.negra, (hist ? 20 : 15) * u, 'rgba(255,255,255,.8)');
   } else if (FN[look]) {
     ctx.shadowColor = 'transparent';
     const c = FN[look](p), [fN, fE] = c.f, luz = look === 'fn4' && p.fnLuz === 'si', may = c.may || (look === 'fn4' && p.fnMay === 'si');
     LS = c.ls; LSE = c.lsE ?? null; WS = c.ws;
     // En una historia se ve de lejos y más rápido: la letra crece y, en las dos finas, la segunda línea pasa a ser un texto pequeño debajo.
-    const t = c.t * u * k * (hist ? { fn3: 1.1, fn5: 1.3, fn2: 1.7, fn4: 1.7 }[look] : 1), an = W * .86, chica = hist && { fn3: F.mont5, fn5: F.news4 }[look];
+    const t = c.t * u * k * (hist ? { fn3: 1.1, fn5: 1.3, fn2: 1.7, fn4: 1.7 }[look] : 1), an = bajo ? anCentro : W * .86, chica = hist && { fn3: F.mont5, fn5: F.news4 }[look];
     // Primero al tamaño exacto medido; si no cabe, encogiendo.
     const caja = (s, max) => { const l = componer(may ? s.trim().toUpperCase() : s.trim(), an, fN, fE, max); return !l.length ? null : l.length <= 4 && l.every(o => o.w <= an) ? { t: max, lineas: l } : encajarRico(s, max, t * .5, 4, an, fN, fE, may); };
     const b1 = caja(p.t1, t);
@@ -2101,25 +2110,25 @@ function cartel(p, W, H, paraGuardar) {
       : ancha ? { fN: F.zal2, fE: mas ? F.zal9 : F.zal7, t: 45, ls: -.08, lsE: -.035, ws: 1.05, est: 1.26, inter: 1.222, may: true, alin: 'centro', sitio: 'medio' }
       : look === 'si2' ? { fN: F.fina, fE: mas ? F.in8 : F.media, t: 51.4, ls: -.052, lsE: -.036, ws: 1, inter: 1.07, alin: 'centro', sitio: 'medio' }
       : { fN: F.in35, fE: mas ? F.in8 : F.in55, t: 51.8, ls: -.05, lsE: -.036, ws: 1, inter: 1.06, alin: 'izq', sitio: 'abajo' };
-    const sitio = p.sitio !== 'auto' && SITIOS[p.sitio] ? p.sitio : c.sitio, izq = c.alin === 'izq', x = izq ? 97 * u : W / 2 + (ancha && p.siEsc === 'auto' ? 16 * u : 0), an = izq ? W - 166 * u : W * .88;
+    const sitio = p.sitio !== 'auto' && SITIOS[p.sitio] ? p.sitio : c.sitio, izq = c.alin === 'izq', x = izq ? 97 * u : W / 2 + (ancha && p.siEsc === 'auto' ? 16 * u : 0), an = bajo ? izq ? (REEL_X - 97) * u : anCentro : izq ? W - 166 * u : W * .88;
     const esc = { recta: 0, poca: .03, escalera: .07 }[p.siEsc] ?? (ancha ? .07 : 0);
     LS = c.ls; LSE = c.lsE; WS = c.ws; EST = c.est || 1;
-    const t = c.t * u * k, campos = [[p.t1, 't1'], [p.t2, 't2']].filter(b => b[0].trim());
+    const t = c.t * u * k * (!hist ? 1 : look === 'si4' ? 1.5 : 1.25), campos = [[p.t1, 't1'], [p.t2, 't2']].filter(b => b[0].trim());
     // Las dos casillas van a un mismo tamaño: el de la que más tenga que encoger.
     const cabe = tx => Math.max(3, trozos(tx).length);
     const tt = Math.min(t, ...campos.map(([tx]) => encajarRico(tx, t, t * .55, cabe(tx), an, c.fN, c.fE, c.may).t));
     const filas = campos.flatMap(([tx, campo]) => encajarRico(tx, tt, tt, 9, an, c.fN, c.fE, c.may).lineas.map(l => ({ l, campo }))), n = filas.length, paso = tt * c.inter;
     // Tres alturas, las que usa la cuenta: el rótulo arriba; la frase centrada, con la primera línea siempre a la misma altura; y la de la izquierda, con la última.
-    const y0 = sitio === 'arriba' ? HT * .186 - paso / 2 : sitio === 'medio' ? H * (ancha ? .4785 : .4808) - paso / 2 : H * .714 + paso / 2 - n * paso;
+    const y0 = hist ? altura(n * paso, c.sitio) : sitio === 'arriba' ? HT * .186 - paso / 2 : sitio === 'medio' ? H * (ancha ? .4785 : .4808) - paso / 2 : H * .714 + paso / 2 - n * paso;
     // Cada línea se puede además mover con el dedo (siMov, en proporción al ancho).
     filas.forEach((f, i) => {
-      const m = (p.siMov || [])[i] || { dx: 0, dy: 0 }, xl = x + (izq ? i : (i - (n - 1) / 2)) * 2 * esc * W + m.dx * W;
+      const m = (p.siMov || [])[i] || { dx: 0, dy: 0 }, fijo = x + (izq ? i : (i - (n - 1) / 2)) * 2 * esc * W, xl = (bajo ? Math.min(fijo, REEL_X * u - (izq ? f.l.w : f.l.w / 2)) : fijo) + m.dx * W; // en un reel, la escalera no se mete bajo los botones
       pintarRico({ t: tt, lineas: [f.l] }, xl, y0 + i * paso + m.dy * W, c.alin, c.inter, c.fN, c.fE, BLANCO, BLANCO, f.campo);
       zt[zt.length - 1].mover = i;
     });
     LSE = null;
     LS = 0; WS = 1; EST = 1;
-    marca(firma, W / 2, H - 58 * u, 'center', F.negra, 24 * u);
+    marca(firma, W / 2, hist ? suelo + 60 * u : H - 58 * u, 'center', F.negra, 24 * u);
   } else if (look === 'revista') {
     // Medido sobre las dos primeras páginas de «Michael Olise to Nike?» (1080 × 1350, 27/12/2026): titular en Lora 400 a 114 px (portada) y 85 px (interior),
     // letras apretadas un 3,7 % e interlineado 1; texto en una de palo que parece Canva Sans (aquí Hanken Grotesk 400: los renglones miden lo mismo que los suyos, al píxel) a 34-35 px con interlineado 1,29. Sin sombra.
@@ -2127,9 +2136,9 @@ function cartel(p, W, H, paraGuardar) {
     ctx.shadowColor = 'transparent';
     if (p.jVelo !== 'no') { ctx.fillStyle = `rgba(0,0,0,${abajo ? .16 : .26})`; ctx.fillRect(0, 0, W, H); if (abajo) velo(H, H * .3, .7); }
     const tT = (grande ? 114 : 85) * u * k, tC = (abajo ? 34 : 34.7) * u * k, iC = 1.29;
-    LS = LT; const b1 = encajarRico(p.t1, tT, tT * .55, 4, abajo ? 735 * u : W * .84, F.lora, F.loraI, p.jMay === 'si');
+    LS = LT; const b1 = encajarRico(p.t1, tT, tT * .55, 4, abajo ? 735 * u : bajo ? anCentro : W * .84, F.lora, F.loraI, p.jMay === 'si');
     LS = 0; conLS(tC); ctx.font = F.hk4(tC);
-    const lc = []; p.cuerpo.split(/\n/).map(l => l.trim()).forEach((l, i, todos) => { if (l) lc.push(...partir(l, abajo ? 705 * u : W * .8, true)); else if (i && i < todos.length - 1 && lc[lc.length - 1] !== '') lc.push(''); });
+    const lc = []; p.cuerpo.split(/\n/).map(l => l.trim()).forEach((l, i, todos) => { if (l) lc.push(...partir(l, abajo ? 705 * u : bajo ? anCentro : W * .8, true)); else if (i && i < todos.length - 1 && lc[lc.length - 1] !== '') lc.push(''); });
     const altoC = lc.reduce((a, l) => a + (l ? tC * iC : tC * .6), 0), t1 = b1 ? b1.t : tT, n1 = b1 ? b1.lineas.length : 0;
     // De la línea base del último renglón del titular a la del primer renglón del texto: 71 px en la portada y 74,5 en la interior.
     const hueco = (abajo ? 74.5 : 71) * u * k, capT = t1 * .7, baja = tC * .22;
@@ -2138,6 +2147,7 @@ function cartel(p, W, H, paraGuardar) {
     let base1 = abajo ? H - 403 * u - (n1 - 1) * t1 : H * .542 - altoB / 2 + capT;
     if (abajo) base1 -= Math.max(0, (H - 403.5 * u) + (lc.length ? hueco + altoC - tC * iC + baja : 0) - (H - 96 * u));
     base1 += DY;
+    if (hist) { const y = altura(altoB, abajo ? 'abajo' : 'medio'); base1 = y + capT; if (p.sitio !== 'auto' && !(abajo && p.sitio === 'abajo')) apoyo({ x: abajo ? x : W * .2, y, w: abajo ? 735 * u : W * .6, h: altoB }, u, .45); }
     const dib = (txt, xx, yy) => ctx.fillText(txt, xx, yy);
     ctx.textBaseline = 'alphabetic'; ctx.fillStyle = BLANCO;
     let y = base1;
@@ -2159,7 +2169,7 @@ function cartel(p, W, H, paraGuardar) {
       for (const l of lc) { if (l) { dib(l, xc, y); ancho = Math.max(ancho, ctx.measureText(l).width); y += tC * iC; } else y += tC * .6; }
       zt.push({ campo: 'cuerpo', x: (abajo ? x : x - ancho / 2) - 24, y: y0 - tC - 10, w: ancho + 48, h: y - y0 + 20 });
     }
-    DY = 0; LS = 0; marca(firma, W - 106 * u, 131 * u, 'right', F.loraI, (firma.length <= 3 ? 49 : 36) * u, BLANCO);
+    DY = 0; LS = 0; marca(firma, W - 106 * u, hist ? (Z.arriba + 40) * u : 131 * u, 'right', F.loraI, (firma.length <= 3 ? 49 : 36) * u, BLANCO);
   }
   LS = 0; LSE = null; WS = 1; EST = 1; conLS(0); DY = 0;
   ctx.restore();
@@ -2173,12 +2183,13 @@ let ecoUltima = 0; // cuántas palabras caen en la última línea del titular, p
 const fechaNota = () => { const d = new Date(); return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 let notaCabe = 1; // cuánto ha tenido que encoger la nota que se está editando; 0 = ni encogida cabe
 function nota(p, W, H, u) {
-  const O = p.qTema === 'oscuro', oro = O ? '#f2c037' : '#d99a00', hist = esHistoria(), reel = aspecto.formato === '9:16', M = 62 * u, an = W - 2 * M;
-  const arriba = (hist ? HISTORIA.arriba + 10 : reel ? REEL.arriba : 0) * u, fin = H - (hist ? HISTORIA.abajo + 80 : reel ? REEL.abajo + 90 : 140) * u;
+  const O = p.qTema === 'oscuro', oro = O ? '#f2c037' : '#d99a00', hist = esHistoria(), reel = aspecto.formato === '9:16', M = (reel ? 86 : 62) * u, an = reel ? REEL_X * u - M : W - 2 * M;
+  const arriba = (hist ? HISTORIA.arriba + 10 : reel ? 240 : 0) * u, fin = H - (hist ? HISTORIA.abajo + 80 : reel ? REEL.abajo + 90 : 140) * u;
   ctx.save(); ctx.shadowColor = 'transparent'; ctx.globalAlpha = 1; ctx.fillStyle = O ? '#111112' : '#ffffff'; ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.lineCap = ctx.lineJoin = 'round'; LS = 0; conLS(1);
   // Cabecera: volver, compartir y más opciones.
-  ctx.save(); ctx.translate(0, arriba); ctx.scale(u, u); ctx.strokeStyle = ctx.fillStyle = oro;
+  ctx.save(); ctx.translate(reel ? 27 * u : 0, arriba); ctx.scale(u * (reel ? .95 : 1), u * (reel ? .95 : 1)); // en un reel, Instagram corta 62 px por cada lado
+  ctx.strokeStyle = ctx.fillStyle = oro;
   ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(82, 96); ctx.lineTo(62, 118); ctx.lineTo(82, 140); ctx.stroke(); ctx.font = F.in4(42); ctx.fillText('Notas', 102, 133);
   ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(882, 108); ctx.lineTo(870, 108); ctx.lineTo(870, 148); ctx.lineTo(914, 148); ctx.lineTo(914, 108); ctx.lineTo(902, 108); ctx.moveTo(892, 128); ctx.lineTo(892, 84); ctx.moveTo(880, 96); ctx.lineTo(892, 84); ctx.lineTo(904, 96); ctx.stroke();
   ctx.beginPath(); ctx.arc(992, 118, 25, 0, 7); ctx.stroke(); for (const d of [-11, 0, 11]) { ctx.beginPath(); ctx.arc(992 + d, 118, 3.4, 0, 7); ctx.fill(); }
@@ -2223,21 +2234,21 @@ function nota(p, W, H, u) {
   }
   if (b.lC.length) { zt.push({ campo: 'cuerpo', x: M - 24, y: b.yC - b.tC, w: an + 48, h: b.fin - b.yC }); const y = b.fin + b.tC * .77; if (y + 12 * u < fin + 30 * u) { ctx.fillStyle = oro; ctx.fillRect(M, y - b.tC * .98, 4 * u, b.tC * 1.23); } }
   LS = 0; conLS(1);
-  const firma = textoFirma(); if (firma) firmaCartel(W, H, u, { texto: firma, x: W / 2, y: hist ? fin + 50 * u : H - 58 * u, alin: 'center', fuente: F.negra, t: Math.round(24 * u * TAMANOS[aspecto.firmaTam]), color: O ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.6)' });
+  const firma = textoFirma(); if (firma) firmaCartel(W, H, u, { texto: firma, x: W / 2, y: hist || reel ? fin + 50 * u : H - 58 * u, alin: 'center', fuente: F.negra, t: Math.round(24 * u * TAMANOS[aspecto.firmaTam]), color: O ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.6)' });
   ctx.restore(); return [];
 }
 function economica(p, W, H, paraGuardar, k, u) {
-  const claro = p.eFondo === 'claro', TINTA = '#11110f', PAPEL = '#f1ede2', texto = claro ? TINTA : PAPEL, hist = esHistoria(), color = hist && !claro && p.eColor === 'rojo' ? '#f0472f' : eColor(p), piso = hist ? 290 * u : 0; // en una historia todo sube por encima de lo que tapa Instagram
+  const claro = p.eFondo === 'claro', TINTA = '#11110f', PAPEL = '#f1ede2', texto = claro ? TINTA : PAPEL, Z = zonaAlta(), hist = !!Z, reel = hist && !!Z.reel, color = hist && !claro && p.eColor === 'rojo' ? '#f0472f' : eColor(p), piso = hist ? (Z.abajo - (reel ? 16 : 40)) * u : 0; // en una historia o un reel todo sube por encima de lo que tapa Instagram
   let x = (hist ? 72 : 57) * u;
   ctx.save(); ctx.shadowColor = 'transparent';
   // Texto: primero se mide, porque de su altura dependen el oscurecido y, en la clara, hasta dónde llega la foto.
-  const t0 = (claro ? 94.8 : 118.5) * u * k, anT = (claro ? 985 : 940) * u;
+  const t0 = (claro ? 94.8 : 118.5) * u * k, anT = (reel ? REEL_X - 72 : claro ? hist ? 936 : 985 : 940) * u;
   LS = -.015; const cortes = trozos(p.t1).length;
   // Si las líneas están elegidas a mano, se encoge hasta un 15 % para respetarlas antes de partir ninguna.
   let b = cortes > 1 ? encajarRico(p.t1, t0, t0 * .85, cortes, anT, F.news6, F.news6) : null;
   if (!b || b.lineas.length > cortes || b.lineas.some(l => l.w > anT)) b = encajarRico(p.t1, t0, t0 * .45, Math.max(5, cortes), anT, F.news6, F.news6);
   const t = b ? b.t : t0, paso = t * (claro ? 1.002 : .99), n = b ? b.lineas.length : 0;
-  const sub = p.cuerpo.trim(), tC0 = (claro ? 39 : 44) * u * k, anC = (claro ? 966 : 900) * u;
+  const sub = p.cuerpo.trim(), tC0 = (claro ? 39 : 44) * u * k, anC = (reel ? REEL_X - 72 : claro ? hist ? 936 : 966 : 900) * u;
   let c = null; LS = 0; conLS(1);
   if (sub) {
     // Si cabe en una línea encogiendo un poco, en una línea, como hacen ellos; si no, se parte.
@@ -2251,7 +2262,7 @@ function economica(p, W, H, paraGuardar, k, u) {
   const baseC = H - (claro ? 170 : c && c.lineas.length > 2 ? 98 : 122) * u - altoC - piso - (hist ? 20 * u : 0);
   let base = (c ? baseC - (n ? 101 * u * Math.min(1, k) : 0) : H - (claro ? 170 : 143) * u - piso) - Math.max(0, n - 1) * paso;
   const sube = t * .75, fin = (c ? baseC + altoC : base + (n - 1) * paso) + t * .22;
-  const mueve0 = claro || p.sitio === 'auto' || p.sitio === 'abajo' ? 0 : Math.round((p.sitio === 'arriba' ? (hist ? (HISTORIA.arriba + 40) * u : H * .115) : H * .5 - (fin - base + sube) / 2) - (base - sube));
+  const mueve0 = claro || p.sitio === 'auto' || p.sitio === 'abajo' ? 0 : Math.round((p.sitio === 'arriba' ? (hist ? (Z.arriba + 40) * u : H * .115) : H * .5 - (fin - base + sube) / 2) - (base - sube));
   // Arrastrado con el dedo (solo con la foto entera: en la clara, la foto depende de dónde esté el texto).
   LS = 0; conLS(1); if (c) ctx.font = F.ar6(c.t);
   const anB = Math.max(1, ...(b ? b.lineas.map(l => l.w) : []), ...(c ? c.lineas.map(l => ctx.measureText(l).width) : []));
@@ -2309,7 +2320,7 @@ function economica(p, W, H, paraGuardar, k, u) {
   const firma = textoFirma(), conFirma = firma && aspecto.firmaDonde !== 'no', pie = H - (claro ? 62 : 51) * u - piso;
   let rot = { desliza: hist ? '' : 'DESLIZA →', datos: 'MIRA LOS DATOS →', pagina: `${paginas.indexOf(p) + 1} DE ${paginas.length}${paginas.indexOf(p) < paginas.length - 1 ? ' →' : ''}`, propio: (p.rotulo || '').trim().toUpperCase() }[p.eRot] || '';
   if (rot) {
-    const flecha = /\s*(→|->)$/.test(rot), T = 22 * u, dcha = W - 64 * u; rot = rot.replace(/\s*(→|->)$/, '');
+    const flecha = /\s*(→|->)$/.test(rot), T = 22 * u, dcha = reel ? REEL_X * u : W - 64 * u; rot = rot.replace(/\s*(→|->)$/, '');
     LS = .17; conLS(T); ctx.font = F.mono3(T); ctx.fillStyle = ctx.strokeStyle = claro ? TINTA : '#f4f2ec';
     const an = ctx.measureText(rot).width, xr = dcha - (flecha ? 12.5 * u + 18 * u : -.17 * T) - an;
     ctx.fillText(rot, xr, pie);
@@ -2318,7 +2329,7 @@ function economica(p, W, H, paraGuardar, k, u) {
     }
     zt.push({ campo: 'rotulo', x: xr - 24, y: pie - 40 * u, w: dcha - xr + 48, h: 64 * u });
   }
-  if (claro && (rot || conFirma)) { ctx.fillStyle = 'rgba(17,17,15,.1)'; ctx.fillRect(x, H - 112 * u - piso, W - 2 * x, 2 * u); }
+  if (claro && (rot || conFirma)) { ctx.fillStyle = 'rgba(17,17,15,.1)'; ctx.fillRect(x, H - 112 * u - piso, (reel ? REEL_X * u - x : W - 2 * x), 2 * u); }
   if (conFirma) {
     LS = 0; conLS(1); ctx.font = F.insS(100); const T = (claro ? 27900 : 25000) / ctx.measureText('Football as a Business').width * u * TAMANOS[aspecto.firmaTam], y = claro ? pie : !hist ? 73 * u : suelto || mueve ? fin + mueve + 62 * u : pie;
     // Si acaba encima de la foto de la portada clara, va en crema para que se lea.
@@ -2347,7 +2358,7 @@ function titularN(texto, max, min, lineas, ancho, f) {
   return b;
 }
 function noticia(p, W, H, paraGuardar, k, u) {
-  const historia = H / W > 1.6, centro = p.nAlin === 'centro', x = centro ? W / 2 : 72 * u, an = 936 * u;
+  const Z = zonaAlta(), historia = !!Z, centro = p.nAlin === 'centro', x = centro ? W / 2 : 72 * u, an = (Z && Z.reel && p.sitio !== 'arriba' ? centro ? 680 : REEL_X - 72 : 936) * u;
   const fT = { remates: F.serif, recta: F.negra, estrecha: F.osw5 }[p.nLetra] || F.serif, fD = p.nLetra === 'remates' ? F.serif4 : F.in4, lsT = { remates: -.015, recta: -.035, estrecha: -.01 }[p.nLetra] || 0;
   ctx.save(); ctx.shadowColor = 'transparent';
   // 1. Se mide el texto: cada pieza con su alto y el aire que lleva debajo.
@@ -2369,7 +2380,7 @@ function noticia(p, W, H, paraGuardar, k, u) {
   const hayTexto = piezas.length > 0, firma = textoFirma(), conFirma = firma && aspecto.firmaDonde !== 'no', enSitio = conFirma && aspecto.firmaDonde !== 'esquina', tF = 28 * u * TAMANOS[aspecto.firmaTam];
   if (enSitio) { if (hayTexto) piezas[piezas.length - 1].aire = 38 * u; piezas.push({ que: 'firma', h: tF * 1.15, aire: 0 }); }
   if (piezas.length) piezas[piezas.length - 1].aire = 0;
-  const alto = piezas.reduce((a, q) => a + q.h + q.aire, 0), pie = H - (historia ? HISTORIA.abajo + (propiaAbajo(p) ? 80 : 0) : propiaAbajo(p) ? 150 : 76) * u, cab = (historia ? HISTORIA.arriba : 76) * u;
+  const alto = piezas.reduce((a, q) => a + q.h + q.aire, 0), pie = H - (historia ? Z.abajo + (propiaAbajo(p) ? 80 : 0) : propiaAbajo(p) ? 150 : 76) * u, cab = (historia ? Z.arriba : 76) * u;
   const mov = (p.siMov || [])[0] || { dx: 0, dy: 0 }, anB = b ? Math.max(...b.lineas.map(l => l.w)) : an / 3, x0 = centro ? x - anB / 2 : x, dx = Math.min(W - 150 * u - x0, Math.max(150 * u - x0 - anB, mov.dx * W));
   // Arrastrado con el dedo, el bloque nunca sale del todo: siempre queda algo de donde cogerlo.
   const y0 = Math.min(H - 150 * u, Math.max(150 * u - alto, (p.sitio === 'arriba' ? cab : p.sitio === 'medio' ? (H - alto) / 2 : pie - alto) + mov.dy * W));
@@ -2380,7 +2391,7 @@ function noticia(p, W, H, paraGuardar, k, u) {
   if (p.nFoto === 'marco') {
     // El marco llena lo que deja libre el texto, por encima o por debajo de él, hasta el alto elegido.
     const abajo = p.sitio === 'arriba', lib0 = abajo ? y0 + alto + 56 * u : cab, lib1 = abajo ? pie : y0 - 56 * u, h = Math.max(H * .16, Math.min(H * parte, lib1 - lib0));
-    r = { x: Math.round(72 * u), y: Math.round(abajo ? lib0 : Math.max(cab * .5, lib1 - h)), w: Math.round(an), h: Math.round(h) };
+    r = { x: Math.round(72 * u), y: Math.round(abajo ? lib0 : Math.max(cab * .5, lib1 - h)), w: Math.round(936 * u), h: Math.round(h) };
   }
   ctx.fillStyle = N_FONDO; ctx.fillRect(0, 0, W, H);
   pintarFotos(p, [r], paraGuardar, '#1b1d22');
@@ -2701,7 +2712,7 @@ function pintarGaleria(h, i) {
 }
 grupos.push(verGaleria);
 // En estos estilos el texto va en un solo bloque que se arrastra; elegir una altura lo devuelve a su columna.
-const enBloque = p => !!FN[p.look] || p.look === 'economica' && p.eFondo !== 'claro' || p.look === 'dostonos' && esHistoria();
+const enBloque = p => !!FN[p.look] || p.look === 'economica' && p.eFondo !== 'claro' || p.look === 'dostonos' && !!zonaAlta();
 opciones('sitio', () => pag().sitio, v => { const p = pag(); p.sitio = v; if (enBloque(p)) p.siMov = []; }, Object.entries(SITIOS));
 $('mVolver').addEventListener('click', () => { pag().siMov = []; refrescar(); });
 grupos.push(() => { const p = pag(); $('mCaja').hidden = !enBloque(p); $('mVolver').disabled = !(p.siMov || []).some(Boolean); });
@@ -3572,7 +3583,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 30';
+const VERSION = '29/12/2026 · 31';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
