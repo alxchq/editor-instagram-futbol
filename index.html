@@ -413,7 +413,6 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     <div class="grupo" data-h="texto" data-t="Tamaño" data-solo="portada cartel"><div class="fila" id="tam"></div></div>
     <div class="grupo" data-h="texto" data-t="Color titular" data-solo="portada"><div class="fila" id="color1"></div></div>
     <div class="grupo" data-h="texto" data-t="Color 2.ª línea" data-solo="portada"><div class="fila" id="color2"></div></div>
-    <div class="grupo" data-h="texto" data-t="Fondo" data-solo="interior"><div class="fila" id="fondo"></div></div>
     <div class="grupo" data-h="texto" data-t="Estilo" data-solo="interior"><div class="fila" id="interior"></div></div>
 
 
@@ -675,7 +674,8 @@ const FILTROS = {
   pelicula: { nombre: 'Película', pasos: [['auto', 1], ['sat', .3], ['mult', '#e0ded9'], ['screen', '#232021'], ['grano', .06]] },
   // El contraste va antes de quitar el color: si no, al repasar la foto encima vuelve parte del color (pasaba hasta la versión 18).
   byn: { nombre: 'Blanco y negro', pasos: [['auto', 1], ['contraste', .35], ['sat', 1], ['vin', .3], ['grano', .06]] },
-  dramatico: { nombre: 'Dramático', pasos: [['auto', 1], ['claridad', 1], ['contraste', .45], ['suave', '#000000', .4], ['sat', .35], ['mult', '#dde1e4'], ['screen', '#06090c'], ['vin', .55], ['grano', .07]] },
+  // Suavizado en la versión 27 (Alex, 29/12/2026: «que se suavice un poquito más»). Antes: claridad 1, contraste .45, suave .4, sat .35, vin .55.
+  dramatico: { nombre: 'Dramático', pasos: [['auto', 1], ['claridad', .7], ['contraste', .34], ['suave', '#000000', .3], ['sat', .3], ['mult', '#e3e6e8'], ['screen', '#06090c'], ['vin', .44], ['grano', .06]] },
   azuloro: { nombre: 'Azul y oro', pasos: [['auto', 1], ['contraste', .5], ['sat', .35], ['mult', '#f2dfc0'], ['screen', '#0a1028'], ['luz', .25], ['vin', .45], ['grano', .06]] },
   recuerdo: { nombre: 'Recuerdo', pasos: [['auto', 1], ['sat', .45], ['mult', '#efe2c8'], ['screen', '#2a2018'], ['suave', '#c08a4a', .25], ['luz', .35], ['vin', .45], ['grano', .12]] },
 };
@@ -728,7 +728,7 @@ const MODELOS = {
   Pospartido: { nota: 'Resultado, la clave y tu opinión', paginas: [
     { estilo: 'portada', plantilla: '2+1', banda: 'centro', t1: 'Deportivo 0-3 Real Madrid', t2: 'Doblete de Mbappé en Riazor' },
     { estilo: 'interior', plantilla: '1', cuerpo: 'La clave del partido en dos frases.', pastilla: 'El mejor: Courtois' },
-    { estilo: 'interior', plantilla: '0', fondo: 'negro', cuerpo: 'Lo digo yo: aquí va tu opinión del partido.', pastilla: '¿Estás de acuerdo?' } ] },
+    { estilo: 'interior', plantilla: '0', cuerpo: 'Lo digo yo: aquí va tu opinión del partido.', pastilla: '¿Estás de acuerdo?' } ] },
   Cita: { nota: 'Lo que ha dicho alguien, en 2 fotos', paginas: [
     { estilo: 'portada', plantilla: '1+1', banda: 'centro', t1: 'Mourinho, sobre el partido', t2: '“Aquí va la frase entre comillas”' } ] },
   'Relato en dos tonos': { nota: 'Una frase por página: el gris plantea y el blanco remata', paginas: [
@@ -914,7 +914,7 @@ function sanear() {
     if (p.fSolo && (typeof p.fSolo !== 'object' || !Object.keys(FP_LISTAS).every(k => Object.hasOwn(FP_LISTAS[k], p.fSolo[k])))) delete p.fSolo;
     if (p.fMov && !(isFinite(p.fMov.dx) && isFinite(p.fMov.dy))) delete p.fMov;
     if (p.estilo === 'cartel') p.plantilla = '1';
-    if (p.fondo !== 'negro') p.fondo = 'blanco';
+    p.fondo = 'blanco'; // el fondo negro de las páginas de texto se quitó en la versión 27 (Alex, 29/12/2026); los carruseles guardados con él pasan a blanco
     for (const c of CAMPOS) if (typeof p[c] !== 'string') p[c] = '';
   }
   if (!paginas.length) empezarCon(prefs.modelo);
@@ -2657,7 +2657,6 @@ grupos.push(() => {
     : 'El jugador se separa solo. Si falla en algún borde, corrígelo con el dedo.';
 });
 opciones('banda', ...dePagina('banda'), Object.entries(BANDAS));
-opciones('fondo', ...dePagina('fondo'), [['blanco', 'Blanco'], ['negro', 'Negro']]);
 opciones('interior', ...deAspecto('interior'), [['bloque', 'Bloque negro'], ['clasico', 'Clásico amarillo']]);
 opciones('plantilla', ...dePagina('plantilla'), iguales(Object.keys(PLANTILLAS)), pintarPlantilla);
 opciones('letra', ...deAspecto('letra'), iguales(Object.keys(LETRAS)), pintarLetra);
@@ -3391,7 +3390,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 27';
+const VERSION = '29/12/2026 · 28';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
