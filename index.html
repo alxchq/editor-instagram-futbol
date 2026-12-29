@@ -288,6 +288,8 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
       <div class="fila" id="grueso"></div>
       <p id="lEstado" role="status"></p>
     </div>
+    <div class="grupo" data-h="fotos" data-t="Foto" data-solo="cartel" data-look="nota"><p class="fijo">La nota del móvil no lleva foto. Si la página tenía una, vuelve al cambiar de estilo.</p></div>
+    <div class="grupo" data-h="fotos" data-t="Filtro" data-solo="cartel" data-look="nota"><p class="fijo">La nota del móvil no lleva foto, así que no hay nada que filtrar.</p></div>
     <div class="grupo" data-h="fotos" data-t="Separación" data-solo="portada"><div class="fila" id="hueco"></div></div>
 
     <div class="grupo" data-h="texto" data-t="Escribir" data-solo="portada">
@@ -404,6 +406,11 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
       <div class="fila" id="nAlto"></div>
       <div class="fila" id="nVelo"></div>
       <p>Cómo va la foto detrás del texto. Con una foto apaisada, mejor «Foto media» o «Foto baja»: se amplía menos y se ve más nítida.</p>
+    </div>
+    <div class="grupo" data-h="texto" data-t="Fecha" data-solo="cartel" data-look="nota">
+      <div class="fila" id="qFecha"></div>
+      <div class="fila" id="qTema"></div>
+      <p>«La de hoy» pone la fecha y la hora del momento en que creas la imagen.</p>
     </div>
     <div class="grupo" data-h="texto" data-t="Altura" data-solo="cartel">
       <div class="fila" id="sitio"></div>
@@ -527,6 +534,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     <h3>Estilos que se enseñan</h3>
     <div class="bloque">
       <div class="ajuste"><div class="fila" id="pEstilos"></div><p>Toca un estilo para quitarlo de la galería o devolverlo. Las páginas que ya lo usan no cambian.</p></div>
+      <div class="ajuste"><h4>Opciones archivadas</h4><div class="fila" id="pArchivo"></div><p>Las que apartaste sin borrarlas: el filtro «Película 1», las líneas diagonales y la nota oscura. «A la vista» las devuelve a sus listas.</p></div>
     </div>
 
     <button type="button" class="ancho" id="pReset">Volver a las preferencias de fábrica</button>
@@ -565,7 +573,7 @@ const RESERVA = ', Impact, "Arial Narrow", sans-serif';
 const COLORES = { Dorado: ['#ffe94a', '#ffb300'], Naranja: ['#ffb03a', '#ff6a00'], Blanco: ['#ffffff', '#ffffff'] };
 const BANDAS = { centro: 'En el centro', abajo: 'Abajo', arriba: 'Arriba' };
 const TAMANOS = { Pequeño: .82, Normal: 1, Grande: 1.2 };
-const total = p => PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
+const total = p => p.estilo === 'cartel' && p.look === 'nota' ? 0 : PLANTILLAS[p.plantilla].reduce((a, b) => a + b, 0);
 
 // Tipo de página «cartel»: una foto a toda página con el texto encima. Cada estilo sale de una cuenta de referencia
 // (ver referencias-estilo/CONCLUSIONES.md, 27/12/2026). En los textos, lo que va entre *asteriscos* se destaca y « / » salta de línea.
@@ -587,15 +595,19 @@ const LOOKS = {
     ayuda: 'Una línea pequeña en mayúsculas gruesas, arriba y centrada («TEN TIMES OVER»). Para partirla en dos, pestaña «Palabras». Letra original: Helvetica negrita (de pago). Aquí: Archivo.' },
   si2: { cuenta: 'sportsillustratedfc', n: 2, que: 'fina y gruesa, centrada', c1: 'Frase', c2: '—', filtro: 'pelicula', t1: 'Frase', t2: '',
     ayuda: 'Escribe la frase y, en la pestaña «Palabras», toca las que van gruesas y las que empiezan línea. En «Letra» se cambia a la ancha inclinada de «AGAINST ALL THE ODDS». Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter; la ancha, Zalando Sans Expanded.' },
-  reportaje: { cuenta: 'sportsillustratedfc', n: 3, que: 'frase abajo a la izquierda', c1: 'Frase', c2: '—', filtro: 'pelicula', t1: 'Frase', t2: '', cuerpo: 'Párrafo (convierte la página en página de texto)',
-    ayuda: 'Escribe la frase y, en la pestaña «Palabras», toca las que van gruesas (el nombre) y las que empiezan línea. Con párrafo es una página de texto. Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter.' },
+  reportaje: { cuenta: 'sportsillustratedfc', n: 3, que: 'frase abajo a la izquierda', c1: 'Frase', c2: '—', filtro: 'pelicula', t1: 'Frase', t2: '',
+    ayuda: 'Escribe la frase y, en la pestaña «Palabras», toca las que van gruesas (el nombre) y las que empiezan línea. Letra original: Helvetica fina y gruesa (de pago). Aquí: Inter.' },
   revista: { cuenta: 'jessicaellyseblack', n: 1, que: 'titular y texto', c1: 'Titular', c2: '—', c3: 'Texto pequeño', filtro: 'ninguno', t1: 'Titular (« / » salta de línea)', t2: '', cuerpo: 'Texto pequeño debajo del titular',
     ayuda: 'Un titular con remates y un texto pequeño debajo. En «Colocación» eliges si va centrado (su portada) o abajo a la izquierda (sus páginas interiores), el tamaño del titular y si sale en MAYÚSCULAS o como lo escribes. Entre *asteriscos*, en cursiva. Letras comprobadas sobre sus páginas: el titular es Lora (la misma) y el texto pequeño, Hanken Grotesk (sus renglones miden lo mismo).' },
   economica: { cuenta: 'footballasabusiness', n: 1, que: 'titular en dos colores', c1: 'Titular', c2: '—', c3: 'Texto pequeño', filtro: 'ninguno', t1: 'Titular (« / » salta de línea)', t2: '', cuerpo: 'Texto pequeño debajo (opcional)',
     ayuda: 'Un titular abajo a la izquierda, en crema, con las palabras que elijas en color. En «Palabras» se tocan las que van en color; en «Color» se cambia el color; en «Fondo», oscuro o claro; en «Rótulo», lo que pone abajo a la derecha. El texto pequeño es opcional. Letras comprobadas sobre sus páginas: Newsreader (la misma) y Archivo.' },
   noticia: { cuenta: 'alxchq', n: 1, que: 'noticia sobre foto fundida', c1: 'Titular', c2: 'Resultado', c3: 'Dato', filtro: 'ninguno', t1: 'Titular (« / » salta de línea)', t2: 'Resultado: Barça 89-107 Real Madrid (opcional)', cuerpo: 'Dato o frase de apoyo (opcional)', rotulo: 'Etiqueta',
     ayuda: 'Tu plantilla de noticias, pensada para historias. La foto se funde con el fondo y debajo van una etiqueta pequeña, el titular y un dato. El titular se ajusta solo para caber en tres líneas. En «Resultado», escrito como «Barça 89-107 Real Madrid», sale el marcador con el ganador en blanco. Entre *asteriscos*, la palabra va apagada. Todo el bloque de texto se arrastra con el dedo.' },
+  nota: { cuenta: 'alxchq', n: 2, que: 'nota del móvil', c1: 'Título', c2: '—', c3: 'Texto', filtro: 'ninguno', t1: 'Título de la nota', t2: '', cuerpo: 'Texto (deja una línea en blanco entre párrafos)', rotulo: 'Fecha',
+    ayuda: 'Una página de texto como las notas del iPhone, para opinar. La fecha y la hora son las del momento en que se crea la imagen; en «Fecha» se cambia. Entre *asteriscos*, la frase va resaltada en amarillo. La letra se ajusta sola para que quepa. No lleva foto. Letra: Inter, muy parecida a la del iPhone.' },
 };
+// Nota del móvil (Alex, 29/12/2026): sustituye a la página de texto de Reportaje. La oscura está archivada.
+const Q_TEMA = { claro: 'Clara', oscuro: 'Oscura' }, Q_FECHA = { hoy: 'La de hoy', propia: 'Escribir otra', no: 'Sin fecha' };
 for (const l of Object.values(LOOKS)) l.nombre = l.cuenta + ' ' + l.n;
 // Noticia (28/12/2026): la misma plantilla que historias/plantilla.py, con sus medidas. Aquí se elige además la etiqueta, la letra, el lado y cómo va la foto.
 const N_ETI = ['Noticia', 'Oficial', 'Acuerdo', 'Rumor', 'Fichaje', 'Mercado', 'Lesión', 'Declaración', 'Convocatoria', 'Once', 'Previa', 'Resultado'];
@@ -612,9 +624,10 @@ const N_MARCADOR = /^(.+?)\s+(\d{1,3})\s*[-–]\s*(\d{1,3})\s+(.+)$/;
 // transp = suma +80 igual en toda la línea; cristal = la foto se ve a través de la letra con el doble de luz; reves = suma luz de +165 a +45.
 // gris = gris 165 liso, que no es de la cuenta: se lee sobre cualquier fondo, también donde lo transparente se pierde (27/12/2026).
 // Los degradados van siempre de izquierda a derecha, cada línea el suyo, y los de 2026 acaban en lo más claro.
-const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', solido: 'De gris a blanco', gris: 'Gris liso', degradado: 'Transparente a claro', transp: 'Transparente', cristal: 'Cristal', reves: 'De claro a transparente' };
+const W_TONOS = { blanco: 'Blanco', suave: 'Blanco suave', solido: 'De gris a blanco', gris: 'Gris liso', degradado: 'Transparente a claro', transp: 'Transparente', cristal: 'Cristal', reves: 'De claro a transparente', solidoR: 'De blanco a gris' };
 const W_VIEJOS = { fondo: 'cristal', degradadoH: 'reves' }; // nombres de versiones anteriores
-const W_RAMPAS = { solido: [[0, 177], [.3, 177], [.42, 207], [.6, 234], [.78, 254], [1, 254]], degradado: [[0, 43], [.3, 43], [.45, 79], [.62, 101], [.78, 120], [1, 120]], reves: [[0, 166], [.5, 102], [1, 45]] };
+const W_RAMPAS = { solido: [[0, 177], [.3, 177], [.42, 207], [.6, 234], [.78, 254], [1, 254]], degradado: [[0, 43], [.3, 43], [.45, 79], [.62, 101], [.78, 120], [1, 120]], reves: [[0, 166], [.5, 102], [1, 45]],
+  solidoR: [[0, 254], [.22, 254], [.4, 234], [.58, 207], [.7, 177], [1, 150]] }; // «solido» al revés (Alex, 29/12/2026)
 const W_TAMS = { p: 'Pequeña', m: 'Mediana', n: 'Mediana +', g: 'Grande', x: 'Gigante' };
 const W_ALIN = { izq: 'Izquierda', centro: 'Centro', der: 'Derecha' };
 const W_SEP = { pegadas: 'Pegadas', juntas: 'Juntas', normal: 'Normal', amplia: 'Amplia' };
@@ -626,6 +639,8 @@ const W_MODELOS = {
   'Gigante de gris a blanco': { sep: 'pegadas', w: [wl('solido', 'p', 'izq'), wl('solido', 'x', 'centro'), wl('solido', 'p', 'der')] },
   'Gigante blanca': { sep: 'pegadas', w: [wl('degradado', 'p', 'izq'), wl('blanco', 'x', 'centro'), wl('degradado', 'p', 'der')] },
   'Gigante blanco suave': { sep: 'pegadas', w: [wl('blanco', 'p', 'izq'), wl('suave', 'x', 'centro'), wl('blanco', 'p', 'der')] },
+  'Gigante apagada': { sep: 'pegadas', w: [wl('blanco', 'p', 'izq'), wl('transp', 'x', 'centro'), wl('blanco', 'p', 'der')] },
+  'Gigante de blanco a gris': { sep: 'pegadas', w: [wl('solidoR', 'p', 'izq'), wl('solidoR', 'x', 'centro'), wl('solidoR', 'p', 'der')] },
   'Todo cristal': { sep: 'pegadas', w: [wl('cristal', 'p', 'izq'), wl('cristal', 'x', 'centro'), wl('cristal', 'p', 'der')] },
   'Palabra de fondo': { sep: 'normal', w: [wl('cristal', 'g', 'centro'), wl('blanco', 'm', 'centro'), wl('transp', 'p', 'centro')] } };
 const W_DEF = W_MODELOS['Dos líneas'].w;
@@ -638,7 +653,9 @@ const J_SITIO = { centro: 'Centrado', abajo: 'Abajo a la izquierda' }, J_TAM = {
 const LETRAS_SI = { normal: 'Normal', ancha: 'Ancha inclinada' };
 const SI_GROSOR = { cuenta: 'Gruesa', mas: 'Muy gruesa' }, SI_ESC = { auto: 'Como la cuenta', recta: 'Líneas rectas', poca: 'Escalera corta', escalera: 'Escalera' };
 // footballasabusiness: un solo estilo (Alex, 27/12/2026). Se eligen las palabras en color, el color, el fondo, el texto pequeño y el rótulo.
-const E_COLORES = { rojo: ['Rojo', '#dc3722'], naranja: ['Naranja', '#f07a24'], dorado: ['Dorado', '#e3b341'], verde: ['Verde', '#3aa76d'], azul: ['Azul', '#4d8df0'], morado: ['Morado', '#9a7bea'], rosa: ['Rosa', '#ee6c9b'] };
+// En el orden que prefiere Alex (29/12/2026): los cuatro primeros son los que se ven de entrada; el verde, el último.
+const E_COLORES = { rojo: ['Rojo', '#dc3722'], dorado: ['Dorado', '#e3b341'], naranja: ['Naranja', '#f07a24'], hielo: ['Azul hielo', '#9cc4ec'], turquesa: ['Turquesa', '#37b7a8'], azul: ['Azul', '#4d8df0'], cobre: ['Cobre', '#d18b5a'],
+                    morado: ['Morado', '#9a7bea'], rosa: ['Rosa', '#ee6c9b'], lima: ['Lima', '#cfdd4e'], verde: ['Verde', '#3aa76d'] };
 const E_FONDO = { oscuro: 'Foto entera, oscuro', claro: 'Foto arriba, claro' }, E_VELO = { suave: 'Oscurecer poco', cuenta: 'Como la cuenta', fuerte: 'Oscurecer más' };
 const E_SUB = { auto: 'Como la cuenta', color: 'En color', neutro: 'Sin color' };
 const E_ROT = { desliza: 'DESLIZA →', datos: 'MIRA LOS DATOS →', pagina: '1 DE 3 →', propio: 'Escribir otro', no: 'Sin rótulo' };
@@ -654,13 +671,14 @@ const V_MODELOS = {
   'calma, london': { vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'no' }, 'THE MASIA MADMAN': { vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'si' },
   'our childhood': { vLetra: 'helv', vLetra2: 'helv', vTam: 'm', vMay: 'no' }, 'BRUNO! BRUNO! BRUNO!': { vLetra: 'helv', vLetra2: 'helv', vTam: 'g', vMay: 'si' },
   '5 MINS / 2 GOALS': { vLetra: 'bodoni', vLetra2: 'helv', vTam: 'x', vMay: 'si' }, 'golden touch': { vLetra: 'bodoniF', vLetra2: 'helv', vTam: 'p', vMay: 'no' } };
-// Dibujos finos sobre el fondo. Los círculos son los de viniivisuals; a fuerza 100 oscurecen como en sus páginas (.73).
-const DIBUJOS = { no: 'Ninguno', circulos: 'Círculos', rayas: 'Rayas', diagonales: 'Diagonales', rayos: 'Rayos', puntos: 'Puntos' }, DIBUJO_FUERZA = .73;
+// Dibujos finos sobre el fondo. Los círculos son los de viniivisuals; a fuerza 100 oscurecen como en sus páginas (.73). Las onduladas, las de futnoire.
+// Los rayos y los puntos se quitaron en la versión 29 (Alex, 29/12/2026).
+const DIBUJOS = { no: 'Ninguno', circulos: 'Círculos', rayas: 'Rayas', ondas: 'Onduladas', diagonales: 'Diagonales' }, DIBUJO_FUERZA = .73;
 // Lo que se le hace al fondo, detrás del jugador (hay que tenerlo separado). «antes»: se hace antes del filtro de color.
 const TRAS = { normal: 'Normal', oscuro: 'Más oscuro', negro: 'Casi negro', gris: 'Blanco y negro', borroso: 'Desenfocado', movido: 'En movimiento' };
 const TRAS_ANTES = { gris: 1, borroso: 1, movido: 1 }, TRAS_SOMBRA = { oscuro: .38, negro: .8 };
 const GRUESO = { fino: 18, medio: 42, gordo: 90 };
-// Filtros de foto. Se hacen mezclando capas de color, sin tocar píxel a píxel, para que el móvil no se frene al arrastrar.
+// Filtros de foto. Se hacen mezclando capas de color, sin tocar píxel a píxel, para que el móvil no se frene al arrastrar. La excepción es «verdes».
 // «auto» iguala antes la luz de la foto (negro, blanco y tono medio), para que el filtro dé lo mismo con fotos de orígenes distintos.
 // La intensidad (100 = como está aquí) multiplica cada paso. «dibujo» y «tras» son los efectos que trae puestos el filtro.
 const FILTROS = {
@@ -670,8 +688,10 @@ const FILTROS = {
   noche: { nombre: 'Noche con líneas', dibujo: 'circulos', tras: 'oscuro', pasos: [['auto', 1], ['contraste', .65], ['sat', .18], ['mult', '#dedcd3'], ['screen', '#0a1015'], ['vin', .4], ['grano', .09]] },
   // Medido en 279 páginas de futnoire: negro levantado a 25, luces altas (203), color apagado (.21) y un punto cálido. Los tonos medios bajan sin apagar las luces.
   cine: { nombre: 'Cine', pasos: [['auto', 1], ['contraste', .45], ['suave', '#000000', .75], ['sat', .5], ['mult', '#e8e4de'], ['screen', '#201d1c'], ['vin', .4], ['grano', .06]] },
-  // Medido en 60 fotos de sportsillustratedfc: el negro nunca baja de (35, 32, 33) ni el blanco pasa de (228, 226, 222), con el color apagado y grano.
-  pelicula: { nombre: 'Película', pasos: [['auto', 1], ['sat', .3], ['mult', '#e0ded9'], ['screen', '#232021'], ['grano', .06]] },
+  // Medido en 399 páginas de sportsillustratedfc (29/12/2026): los verdes y amarillos pasan a un verde azulado apagado (tono 145) y la piel y los rojos se quedan. Elegido por Alex.
+  pelicula: { nombre: 'Película', pasos: [['auto', 1], ['contraste', .45], ['suave', '#000000', .25], ['verdes', .95], ['sat', .14], ['mult', '#e6dedb'], ['screen', '#1c1b1c'], ['grano', .05]] },
+  // La Película de antes de la versión 29, archivada. Medido en 60 fotos de sportsillustratedfc: el negro nunca baja de (35, 32, 33) ni el blanco pasa de (228, 226, 222), con el color apagado y grano.
+  pelicula1: { nombre: 'Película 1', pasos: [['auto', 1], ['sat', .3], ['mult', '#e0ded9'], ['screen', '#232021'], ['grano', .06]] },
   // El contraste va antes de quitar el color: si no, al repasar la foto encima vuelve parte del color (pasaba hasta la versión 18).
   byn: { nombre: 'Blanco y negro', pasos: [['auto', 1], ['contraste', .35], ['sat', 1], ['vin', .3], ['grano', .06]] },
   // Suavizado en la versión 27 (Alex, 29/12/2026: «que se suavice un poquito más»). Antes: claridad 1, contraste .45, suave .4, sat .35, vin .55.
@@ -682,6 +702,8 @@ const FILTROS = {
 const efectoDe = f => ({ dibujo: (FILTROS[f] || {}).dibujo || 'no', tras: (FILTROS[f] || {}).tras || 'normal' });
 // Al cambiar de filtro, los efectos que traía puestos el anterior se cambian por los del nuevo; los que eligió Alex se quedan.
 function ponerFiltro(p, v) { const a = efectoDe(p.filtro), b = efectoDe(v); if (p.dibujo === a.dibujo) p.dibujo = b.dibujo; if (p.tras === a.tras) p.tras = b.tras; p.filtro = v; p.fInt = 100; }
+// Archivo (Alex, 29/12/2026): opciones que no salen a la vista pero siguen funcionando. Se enseñan en Preferencias; si la página usa una, sale igual.
+const ARCHIVO = { dibujo: ['diagonales'], filtro: ['pelicula1'], pFiltro: ['pelicula1'], qTema: ['oscuro'] };
 const F = {
   tight: t => `800 ${t}px "Inter Tight", "Archivo", sans-serif`,
   fina: t => `300 ${t}px "Inter", "Archivo", sans-serif`, media: t => `500 ${t}px "Inter", "Archivo", sans-serif`, negra: t => `700 ${t}px "Inter", "Archivo", sans-serif`,
@@ -749,6 +771,8 @@ const MODELOS = {
     { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula', t1: 'Cuando *Kroos* / mandaba en el Bernabéu' },
     { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula' },
     { estilo: 'cartel', look: 'reportaje', filtro: 'pelicula' } ] },
+  'Nota del móvil': { nota: 'Tu opinión, como una nota del iPhone', paginas: [
+    { estilo: 'cartel', look: 'nota', t1: 'Lo que pienso de esto', cuerpo: 'Aquí va tu opinión, escrita como la escribirías en el móvil.\n\n*Aquí la frase con la que quieres que se queden.*\n\nDespués, el motivo. Y para acabar, una pregunta a quien te lee.' } ] },
   'Historia · Noticia': { formato: 'historia', nota: 'Foto fundida, titular y un dato', paginas: [
     { estilo: 'cartel', look: 'noticia', nEti: 'Oficial', t1: 'Aquí va la noticia en una frase', cuerpo: 'Y aquí el dato que la completa.' } ] },
   'Historia · Declaración': { formato: 'historia', nota: 'La frase entre comillas y quién la dice', paginas: [
@@ -803,11 +827,12 @@ const PREFS = {
   paginaNueva: { igual: 'Como la anterior', interior: 'Página de texto' },
   guias: { si: 'A la vista', no: 'Ocultas' },
   calidad: { ligera: 'Ligera', alta: 'Alta', maxima: 'Máxima' },
+  archivo: { no: 'Guardadas', si: 'A la vista' },
 };
 const CALIDAD = { ligera: .86, alta: .93, maxima: .98 };
 const ACENTOS = { dorado: '#ffd21f', blanco: '#f5f4f0', azul: '#5aa2ff', verde: '#3fdc8a', naranja: '#ff9440', rosa: '#ff6b9d', morado: '#ab90ff' };
 // modelo: con cuál se empieza de cero. filtro: 'estilo' (el de cada estilo) o uno fijo para todas las páginas. ocultos: estilos que no salen en la galería.
-const PREF_BASE = { tema: 'oscuro', acento: 'dorado', tamano: 'normal', rotulos: 'si', ayudas: 'no', animaciones: 'si', vibrar: 'no', alAbrir: 'seguir', paginaNueva: 'igual', guias: 'si', calidad: 'alta', modelo: 'Foto y texto', filtro: 'estilo', nombre: 'alxchq', ocultos: '' };
+const PREF_BASE = { tema: 'oscuro', acento: 'dorado', tamano: 'normal', rotulos: 'si', ayudas: 'no', animaciones: 'si', vibrar: 'no', alAbrir: 'seguir', paginaNueva: 'igual', guias: 'si', calidad: 'alta', modelo: 'Foto y texto', filtro: 'estilo', nombre: 'alxchq', ocultos: '', archivo: 'no' };
 const prefs = { ...PREF_BASE };
 const nombreLimpio = v => String(v).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30);
 function ponerPrefs(g) {
@@ -839,7 +864,7 @@ const filtroDe = look => filtroFijo() || LOOKS[look].filtro;
 let sombraW = null; // lienzo auxiliar para la sombra de winthletic
 let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
 F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
-const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', fInt: 100, dFuerza: 100, ...efectoDe(d && d.filtro), sitio: 'auto', vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'no', letraSI: 'normal', fnLetra: 'gruesa', fnLuz: 'si', fnMay: 'no', siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', ...N_BASE, rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', fInt: 100, dFuerza: 100, ...efectoDe(d && d.filtro), sitio: 'auto', vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'no', letraSI: 'normal', fnLetra: 'gruesa', fnLuz: 'si', fnMay: 'no', siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', ...N_BASE, qTema: 'claro', qFecha: 'hoy', rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
@@ -909,6 +934,8 @@ function sanear() {
     if (!E_VELO[p.eVelo]) p.eVelo = 'cuenta';
     if (!E_SUB[p.eSub]) p.eSub = 'auto';
     if (!E_ROT[p.eRot]) p.eRot = 'desliza';
+    if (!Q_TEMA[p.qTema]) p.qTema = 'claro';
+    if (!Q_FECHA[p.qFecha]) p.qFecha = 'hoy';
     for (const k of Object.keys(N_BASE)) if (!Object.hasOwn(N_LISTAS[k], p[k])) p[k] = N_BASE[k];
     if (p.fSolo && !Object.hasOwn(FP_LISTAS.firmaPres, p.fSolo.firmaPres)) p.fSolo = { ...p.fSolo, firmaPres: { muysutil: '45', sutil: '65', normal: '90', fuerte: '100' }[p.fSolo.firmaPres] || 'auto' }; // nombres de la versión 26
     if (p.fSolo && (typeof p.fSolo !== 'object' || !Object.keys(FP_LISTAS).every(k => Object.hasOwn(FP_LISTAS[k], p.fSolo[k])))) delete p.fSolo;
@@ -922,7 +949,7 @@ function sanear() {
 }
 // «cambio» es la hora del último cambio: al abrir se usa la copia más reciente, para que no vuelvan páginas ya borradas.
 let cambio = 0;
-const sinFotos = () => ({ paginas: paginas.map(({ fotos, ...resto }) => resto), actual, cambio });
+const sinFotos = () => ({ paginas: paginas.map(({ fotos, ...resto }) => resto), actual, cambio, ver: 29 });
 function recordar() { cambio = Date.now(); try { localStorage.setItem('editor-publicaciones', JSON.stringify({ ...aspecto, ...sinFotos() })); } catch (e) {} }
 
 /* ---------- Texto ---------- */
@@ -993,7 +1020,7 @@ const deFP = (p, k) => p.fSolo ? p.fSolo[k] : aspecto[k];
 // En automático: abajo en el centro y, si el estilo escribe abajo a la izquierda, en la esquina contraria para equilibrar.
 // Lo decide el estilo y no lo escrito, para que no salte al cambiar una palabra. En las historias, siempre abajo, alineada con el texto.
 const textoAbajoIzq = p => p.estilo === 'cartel' && (p.look === 'revista' ? p.jSitio === 'abajo' : p.look === 'economica' ? p.eFondo === 'claro' || !['arriba', 'medio'].includes(p.sitio)
-  : p.look === 'noticia' ? p.nAlin === 'izq' && !['arriba', 'medio'].includes(p.sitio) : p.look === 'reportaje' && !p.cuerpo.trim() && p.t1.trim() !== '');
+  : p.look === 'noticia' ? p.nAlin === 'izq' && !['arriba', 'medio'].includes(p.sitio) : p.look === 'reportaje' && p.t1.trim() !== '');
 const sitioFP = p => { const s = deFP(p, 'firmaSitio'); return s !== 'auto' ? s : !esHistoria() && textoAbajoIzq(p) ? 'esquina' : 'abajo'; };
 const opacidadFP = p => { const o = deFP(p, 'firmaPres'); return o === 'auto' ? FP_AUTO[esHistoria() ? 'historia' : 'normal'] : +o; };
 const propiaAbajo = p => conPropia() && !!aspecto.firma.trim() && ['abajo', 'texto', 'esquina'].includes(sitioFP(p));
@@ -1208,22 +1235,15 @@ function hacerDibujo(tipo, w, h) {
   const clave = tipo + w + 'x' + h; if (dibujos.has(clave)) return dibujos.get(clave);
   const perfil = [.42, .45, .6, .97, 1.35, 1.53, 1.59, 1.56, 1.4, 1, .65, .45], c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'), d = x.createImageData(w, h), cx = w / 2, cy = h * .53, tabla = new Uint8Array(256), D = Math.SQRT1_2, u = w / 1080;
+  // Cuánto sube o baja la línea en cada columna. Las rayas, muy poco; las onduladas, como en las portadas de futnoire (una cada 6,7 px, con ondas de unos 15).
+  const onda = Float32Array.from({ length: w }, (_, i) => { const X = i / u; return (tipo === 'ondas' ? 5.2 * Math.sin(X / 27) + 3.4 * Math.sin(X / 41 + 1.3) : 4 * Math.sin(X / 62) + 2.5 * Math.sin(X / 97 + 1.3)) * u; });
   for (let i = 0; i < 256; i++) { const v = i / 256 * 12, a = v | 0, m = perfil[a] + (perfil[(a + 1) % 12] - perfil[a]) * (v - a); tabla[i] = 255 * (1.59 - m) / 1.17; }
   for (let y = 0, k = 3; y < h; y++) for (let i = 0; i < w; i++, k += 4) {
     const dx = i - cx, dy = y - cy;
     if (tipo === 'circulos') d.data[k] = tabla[Math.sqrt(dx * dx + dy * dy) * 256 / 5.5 & 255];
-    else if (tipo === 'rayas') d.data[k] = tabla[y * 256 / 5.5 & 255];
+    else if (tipo === 'rayas') d.data[k] = tabla[(y + onda[i] + 40) * 256 / 5.5 & 255];
     else if (tipo === 'diagonales') d.data[k] = tabla[(i + y) * D * 256 / 5.5 & 255];
-    else if (tipo === 'rayos') {
-      // 240 rayos desde el centro; cerca del centro se juntan demasiado y se apagan.
-      const r = Math.sqrt(dx * dx + dy * dy) / u;
-      d.data[k] = r < 90 ? 0 : tabla[(Math.atan2(dy, dx) / Math.PI * 120 + 240) * 256 & 255] * Math.min(1, (r - 90) / 170);
-    } else {
-      // Trama de puntos a 45°, más gordos hacia los bordes.
-      const p = 11 * u, a = (i + y) * D / p, b = (i - y) * D / p, fa = a - Math.floor(a) - .5, fb = b - Math.floor(b) - .5;
-      const rad = .13 + .3 * Math.min(1, Math.sqrt(dx * dx + dy * dy) / (h * .7)), q = (rad - Math.sqrt(fa * fa + fb * fb)) / .1;
-      d.data[k] = q <= 0 ? 0 : q >= 1 ? 255 : 255 * q;
-    }
+    else { const v = .5 + .5 * Math.cos((y + onda[i] + 2.2 * u * Math.sin(y / u / 90 + i / u / 160)) * 2 * Math.PI / (6.7 * u)); d.data[k] = 255 * v * v * .9; }
   }
   x.putImageData(d, 0, 0); if (dibujos.size > 3) dibujos.clear(); dibujos.set(clave, c); return c;
 }
@@ -1403,6 +1423,29 @@ const gris = v => { const n = Math.max(0, Math.min(255, Math.round(v * 255))); r
 let ruido = null;
 const hechas = new Map(), vistas = new Set();
 const montada = document.createElement('canvas');
+// Pasa los verdes y amarillos a un verde azulado apagado, sin tocar la piel, los rojos ni lo que casi no tiene color (una camiseta blanca).
+// Va píxel a píxel: mientras se arrastra se hace a un tercio del tamaño, y al soltar, entero.
+const verde = document.createElement('canvas'), lapizV = verde.getContext('2d', { willReadFrequently: true });
+let verdeReducido = false; // lo pintado a un tercio no se guarda en «hechas»: si no, podría salir en la imagen creada
+function apagarVerdes(r, fuerza) {
+  const x0 = Math.max(0, Math.floor(r.x)), y0 = Math.max(0, Math.floor(r.y)), an = Math.min(lienzo.width, Math.ceil(r.x + r.w)) - x0, al = Math.min(lienzo.height, Math.ceil(r.y + r.h)) - y0;
+  if (an < 1 || al < 1) return;
+  const e = dedos.size && movido ? 3 : 1; if (e > 1) verdeReducido = true;
+  const w = Math.ceil(an / e), h = Math.ceil(al / e);
+  if (verde.width !== w || verde.height !== h) { verde.width = w; verde.height = h; }
+  lapizV.globalCompositeOperation = 'copy'; lapizV.drawImage(lienzo, x0, y0, an, al, 0, 0, w, h);
+  const D = lapizV.getImageData(0, 0, w, h), d = D.data, s = (x, m, n) => { x = Math.min(1, Math.max(0, (x - m) / (n - m))); return x * x * (3 - 2 * x); };
+  for (let j = 0; j < d.length; j += 4) {
+    const R = d[j], G = d[j + 1], B = d[j + 2], mx = Math.max(R, G, B), cr = mx - Math.min(R, G, B); d[j + 3] = 0;
+    // Solo del amarillo al turquesa: ahí el azul nunca es el que más manda por mucho, ni el rojo gana al verde de largo.
+    if (cr < 6 || cr < mx * .1) continue;
+    const t = mx === R ? (G - B) / cr * 60 : mx === G ? 120 + (B - R) / cr * 60 : 240 + (R - G) / cr * 60;
+    if (t <= 36 || t >= 195) continue;
+    const l = .299 * R + .587 * G + .114 * B;
+    d[j] = l * .6; d[j + 1] = l * .89; d[j + 2] = l * .76; d[j + 3] = 255 * fuerza * s(t, 36, 64) * (1 - s(t, 165, 195)) * s(cr / mx, .1, .34);
+  }
+  lapizV.putImageData(D, 0, 0); ctx.drawImage(verde, 0, 0, w, h, x0, y0, an, al);
+}
 function aplicarFiltro(p, f, r, pintar, conLineas) {
   const pasos = (FILTROS[p.filtro] || FILTROS.ninguno).pasos, k = p.fInt / 100, llenar = () => ctx.fillRect(r.x, r.y, r.w, r.h);
   let hecho = false;
@@ -1442,7 +1485,8 @@ function aplicarFiltro(p, f, r, pintar, conLineas) {
     } else if (op === 'vin') {
       const cx = r.x + r.w / 2, cy = r.y + r.h / 2, g = ctx.createRadialGradient(cx, cy, Math.min(r.w, r.h) * .35, cx, cy, Math.hypot(r.w, r.h) * .62);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${Math.min(.92, a * k)})`); ctx.fillStyle = g; llenar();
-    } else if (op === 'grano') {
+    } else if (op === 'verdes') apagarVerdes(r, Math.min(1, a * k));
+    else if (op === 'grano') {
       if (!ruido) {
         ruido = document.createElement('canvas'); ruido.width = ruido.height = 256;
         const c = ruido.getContext('2d'), d = c.createImageData(256, 256);
@@ -1487,8 +1531,9 @@ function pintarFotos(p, rects, paraGuardar, vacio) {
         const x = montada.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(lienzo, r.x, r.y, r.w, r.h, 0, 0, w, h);
         pintar = c => c.drawImage(montada, r.x, r.y, r.w, r.h);
       }
+      verdeReducido = false;
       aplicarFiltro(p, f, r, pintar, () => pintarLineas(p, f, r, q));
-      if (clave && vistas.has(clave)) {
+      if (clave && !verdeReducido && vistas.has(clave)) {
         let c = null; if (hechas.size >= 5) { const [vieja, lienzoViejo] = hechas.entries().next().value; hechas.delete(vieja); c = lienzoViejo; }
         c = c || document.createElement('canvas'); if (c.width !== w0 || c.height !== h0) { c.width = w0; c.height = h0; }
         const x = c.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(lienzo, x0, y0, w0, h0, 0, 0, w0, h0); hechas.set(clave, c);
@@ -1805,11 +1850,11 @@ function apoyo(c, u, a, rgb = '0,0,0') {
 }
 function cartel(p, W, H, paraGuardar) {
   const look = LOOKS[p.look] ? p.look : 'dostonos', k = TAMANOS[p.tam] || TAMANOS[aspecto.tam], u = W / 1080, r = { x: 0, y: 0, w: W, h: H };
-  const paginaTexto = look === 'reportaje' && !!p.cuerpo.trim();
   if (look === 'economica') return economica(p, W, H, paraGuardar, k, u);
   if (look === 'noticia') return noticia(p, W, H, paraGuardar, k, u);
+  if (look === 'nota') return nota(p, W, H, k, u);
   ctx.fillStyle = '#0d0d0e'; ctx.fillRect(0, 0, W, H);
-  pintarFotos(p, [r], paraGuardar || paginaTexto, '#1b1d22');
+  pintarFotos(p, [r], paraGuardar, '#1b1d22');
   const velo = (desde, hasta, a) => {
     const g = ctx.createLinearGradient(0, desde, 0, hasta);
     g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.55, `rgba(0,0,0,${a * .45})`); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1823,9 +1868,8 @@ function cartel(p, W, H, paraGuardar) {
   const BLANCO = '#ffffff', GRIS = 'rgba(255,255,255,.45)';
   // Texto movido de sitio: se desplaza todo el bloque y se oscurece un poco la zona donde cae, para que se siga leyendo.
   const si = LOOKS[look].cuenta === 'sportsillustratedfc';
-  const conParrafo = !!(LOOKS[look].cuerpo && p.cuerpo.trim()) && look !== 'dostonos' && look !== 'revista';
   const hist = esHistoria(), libre = (HISTORIA.arriba + 40) * u, suelo = H - (HISTORIA.abajo + (conFirma || propiaAbajo(p) ? 80 : 24)) * u; // en una historia, el texto va entre lo que tapa Instagram
-  DY = !(hist && FN[look]) && p.sitio !== 'auto' && SITIOS[p.sitio] && !conParrafo && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
+  DY = !(hist && FN[look]) && p.sitio !== 'auto' && SITIOS[p.sitio] && look !== 'dostonos' && !si ? Math.round((DESTINO[p.sitio] - (look === 'revista' ? (p.jSitio === 'abajo' ? .6 : .44) : ORIGEN[look])) * H) : 0;
   if (DY && (p.t1.trim() || p.t2.trim())) {
     const c = DESTINO[p.sitio] * H + H * .08, g = ctx.createLinearGradient(0, c - H * .26, 0, c + H * .26);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1878,7 +1922,7 @@ function cartel(p, W, H, paraGuardar) {
       if (hist && (mv.dx || mv.dy || p.sitio === 'medio')) apoyo({ x: x0 + mv.dx, y: y0 + mv.dy, w: BW, h: altoB }, u, .62);
       else if (hist && p.sitio === 'abajo') { const a = y0 - 330 * u, g = ctx.createLinearGradient(0, a, 0, H); [[0, 0], [.3, .45], [.45, .68], [.75, .84], [1, .88]].forEach(([d, o]) => g.addColorStop(d, `rgba(0,0,0,${o})`)); ctx.save(); ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillRect(0, a, W, H - a); ctx.restore(); }
       else if (p.sitio === 'abajo') velo(H, H * .45, .8); else if (p.sitio !== 'medio') velo(0, Math.min(H * .6, y0 + altoB + H * .22), filas.some(f => f.c.tono === 'cristal') ? .25 : pegada ? .5 : .82); // en sus páginas de 2026 el fondo no es negro: si se oscurece mucho, lo transparente se queda gris
-      const fuerte = t => t === 'blanco' || t === 'suave' || t === 'solido' || t === 'gris';
+      const fuerte = t => t === 'blanco' || t === 'suave' || t === 'solido' || t === 'solidoR' || t === 'gris';
       // Sombra corta justo debajo de la letra (medida: 5 px abajo, 38 %). Se recorta por dentro para que no ensucie las letras transparentes.
       // La época de las líneas separadas (2025) no lleva sombra.
       const sombra = (texto, x, y, t, fw) => {
@@ -1906,7 +1950,7 @@ function cartel(p, W, H, paraGuardar) {
         else {
           const g = ctx.createLinearGradient(xa, 0, xb, 0);
           for (const [d, v] of W_RAMPAS[tono]) g.addColorStop(d, `rgb(${v},${v},${v})`);
-          if (tono !== 'solido') ctx.globalCompositeOperation = 'lighter';
+          if (tono !== 'solido' && tono !== 'solidoR') ctx.globalCompositeOperation = 'lighter';
           ctx.fillStyle = g;
         }
         letrero(ctx, tk.p, x, y); ctx.restore();
@@ -1996,43 +2040,31 @@ function cartel(p, W, H, paraGuardar) {
   } else if (si) {
     // sportsillustratedfc: texto blanco limpio, sin oscurecer la foto. Tamaños, separaciones y alturas medidos sobre las capturas (27/12/2026).
     LS = 0;
-    if (paginaTexto) {
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = p.fotos[0] ? 'rgba(16,16,17,.9)' : '#141415'; ctx.fillRect(0, 0, W, H);
-      const x = 96 * u, c = encajarParrafos(p.cuerpo, Math.round(36 * k * u), Math.round(22 * u), W - 2 * x, H * .68, F.fina, 1.42);
-      let y = 120 * u;
-      zt.push({ campo: 'cuerpo', x, y, w: W - 2 * x, h: c.h });
-      ctx.font = F.fina(c.t); ctx.fillStyle = '#ecebe7'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      for (const linea of c.lineas) { const h = linea ? c.t * 1.42 : c.t * .7; if (linea) ctx.fillText(linea, x, y + h / 2); y += h; }
-      const pie = encajarRico(p.t1, 22 * u, 16 * u, 1, W * .6, F.media, F.negra, true);
-      if (pie) { LS = .06; pintarRico(pie, x, H - 110 * u, 'izq', 1.2, F.media, F.negra, '#9b9b98', '#d8d8d4', 't1'); LS = 0; }
-    } else {
-      ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 10 * u; ctx.shadowOffsetY = u;
-      // Letras, grosores y separaciones: comparadas con 85 familias gratuitas sobre nueve páginas suyas (27/12/2026). La parte gruesa lleva su propia separación (lsE).
-      const mas = p.siGrosor === 'mas', ancha = look === 'si2' && p.letraSI === 'ancha';
-      const c = look === 'si4' ? { fN: F.ar6, fE: F.ar6, t: 28.4, ls: -.075, lsE: -.075, ws: 2.2, inter: 1.16, may: true, alin: 'centro', sitio: 'arriba' }
-        : ancha ? { fN: F.zal2, fE: mas ? F.zal9 : F.zal7, t: 45, ls: -.08, lsE: -.035, ws: 1.05, est: 1.26, inter: 1.222, may: true, alin: 'centro', sitio: 'medio' }
-        : look === 'si2' ? { fN: F.fina, fE: mas ? F.in8 : F.media, t: 51.4, ls: -.052, lsE: -.036, ws: 1, inter: 1.07, alin: 'centro', sitio: 'medio' }
-        : { fN: F.in35, fE: mas ? F.in8 : F.in55, t: 51.8, ls: -.05, lsE: -.036, ws: 1, inter: 1.06, alin: 'izq', sitio: 'abajo' };
-      const sitio = p.sitio !== 'auto' && SITIOS[p.sitio] ? p.sitio : c.sitio, izq = c.alin === 'izq', x = izq ? 97 * u : W / 2 + (ancha && p.siEsc === 'auto' ? 16 * u : 0), an = izq ? W - 166 * u : W * .88;
-      const esc = { recta: 0, poca: .03, escalera: .07 }[p.siEsc] ?? (ancha ? .07 : 0);
-      LS = c.ls; LSE = c.lsE; WS = c.ws; EST = c.est || 1;
-      const t = c.t * u * k, campos = [[p.t1, 't1'], [p.t2, 't2']].filter(b => b[0].trim());
-      // Las dos casillas van a un mismo tamaño: el de la que más tenga que encoger.
-      const cabe = tx => Math.max(3, trozos(tx).length);
-      const tt = Math.min(t, ...campos.map(([tx]) => encajarRico(tx, t, t * .55, cabe(tx), an, c.fN, c.fE, c.may).t));
-      const filas = campos.flatMap(([tx, campo]) => encajarRico(tx, tt, tt, 9, an, c.fN, c.fE, c.may).lineas.map(l => ({ l, campo }))), n = filas.length, paso = tt * c.inter;
-      // Tres alturas, las que usa la cuenta: el rótulo arriba; la frase centrada, con la primera línea siempre a la misma altura; y la de la izquierda, con la última.
-      const y0 = sitio === 'arriba' ? HT * .186 - paso / 2 : sitio === 'medio' ? H * (ancha ? .4785 : .4808) - paso / 2 : H * .714 + paso / 2 - n * paso;
-      // Cada línea se puede además mover con el dedo (siMov, en proporción al ancho).
-      filas.forEach((f, i) => {
-        const m = (p.siMov || [])[i] || { dx: 0, dy: 0 }, xl = x + (izq ? i : (i - (n - 1) / 2)) * 2 * esc * W + m.dx * W;
-        pintarRico({ t: tt, lineas: [f.l] }, xl, y0 + i * paso + m.dy * W, c.alin, c.inter, c.fN, c.fE, BLANCO, BLANCO, f.campo);
-        zt[zt.length - 1].mover = i;
-      });
-      LSE = null;
-      LS = 0; WS = 1; EST = 1;
-    }
+    ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 10 * u; ctx.shadowOffsetY = u;
+    // Letras, grosores y separaciones: comparadas con 85 familias gratuitas sobre nueve páginas suyas (27/12/2026). La parte gruesa lleva su propia separación (lsE).
+    const mas = p.siGrosor === 'mas', ancha = look === 'si2' && p.letraSI === 'ancha';
+    const c = look === 'si4' ? { fN: F.ar6, fE: F.ar6, t: 28.4, ls: -.075, lsE: -.075, ws: 2.2, inter: 1.16, may: true, alin: 'centro', sitio: 'arriba' }
+      : ancha ? { fN: F.zal2, fE: mas ? F.zal9 : F.zal7, t: 45, ls: -.08, lsE: -.035, ws: 1.05, est: 1.26, inter: 1.222, may: true, alin: 'centro', sitio: 'medio' }
+      : look === 'si2' ? { fN: F.fina, fE: mas ? F.in8 : F.media, t: 51.4, ls: -.052, lsE: -.036, ws: 1, inter: 1.07, alin: 'centro', sitio: 'medio' }
+      : { fN: F.in35, fE: mas ? F.in8 : F.in55, t: 51.8, ls: -.05, lsE: -.036, ws: 1, inter: 1.06, alin: 'izq', sitio: 'abajo' };
+    const sitio = p.sitio !== 'auto' && SITIOS[p.sitio] ? p.sitio : c.sitio, izq = c.alin === 'izq', x = izq ? 97 * u : W / 2 + (ancha && p.siEsc === 'auto' ? 16 * u : 0), an = izq ? W - 166 * u : W * .88;
+    const esc = { recta: 0, poca: .03, escalera: .07 }[p.siEsc] ?? (ancha ? .07 : 0);
+    LS = c.ls; LSE = c.lsE; WS = c.ws; EST = c.est || 1;
+    const t = c.t * u * k, campos = [[p.t1, 't1'], [p.t2, 't2']].filter(b => b[0].trim());
+    // Las dos casillas van a un mismo tamaño: el de la que más tenga que encoger.
+    const cabe = tx => Math.max(3, trozos(tx).length);
+    const tt = Math.min(t, ...campos.map(([tx]) => encajarRico(tx, t, t * .55, cabe(tx), an, c.fN, c.fE, c.may).t));
+    const filas = campos.flatMap(([tx, campo]) => encajarRico(tx, tt, tt, 9, an, c.fN, c.fE, c.may).lineas.map(l => ({ l, campo }))), n = filas.length, paso = tt * c.inter;
+    // Tres alturas, las que usa la cuenta: el rótulo arriba; la frase centrada, con la primera línea siempre a la misma altura; y la de la izquierda, con la última.
+    const y0 = sitio === 'arriba' ? HT * .186 - paso / 2 : sitio === 'medio' ? H * (ancha ? .4785 : .4808) - paso / 2 : H * .714 + paso / 2 - n * paso;
+    // Cada línea se puede además mover con el dedo (siMov, en proporción al ancho).
+    filas.forEach((f, i) => {
+      const m = (p.siMov || [])[i] || { dx: 0, dy: 0 }, xl = x + (izq ? i : (i - (n - 1) / 2)) * 2 * esc * W + m.dx * W;
+      pintarRico({ t: tt, lineas: [f.l] }, xl, y0 + i * paso + m.dy * W, c.alin, c.inter, c.fN, c.fE, BLANCO, BLANCO, f.campo);
+      zt[zt.length - 1].mover = i;
+    });
+    LSE = null;
+    LS = 0; WS = 1; EST = 1;
     marca(firma, W / 2, H - 58 * u, 'center', F.negra, 24 * u);
   } else if (look === 'revista') {
     // Medido sobre las dos primeras páginas de «Michael Olise to Nike?» (1080 × 1350, 27/12/2026): titular en Lora 400 a 114 px (portada) y 85 px (interior),
@@ -2083,6 +2115,59 @@ function cartel(p, W, H, paraGuardar) {
 // footballasabusiness, medido sobre sus nueve portadas (1080 × 1350, 27/12/2026). Titular: Newsreader 600 en su corte para titulares, 118,5 px, letras apretadas
 // un 1,5 % y una línea cada 117,3 px (en la portada clara, 94,8 y 95). Texto pequeño: Archivo 600, 44 px, y hasta 40 para que quepa en una línea. Rótulo: IBM Plex Mono 300 a 22 px, letras separadas un 17 %.
 let ecoUltima = 0; // cuántas palabras caen en la última línea del titular, para el botón «Última línea en color»
+// La nota del móvil. Medidas sobre 1080 de ancho; si el texto no cabe, encoge todo a la vez. No lleva foto: devuelve cero huecos.
+const fechaNota = () => { const d = new Date(); return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function nota(p, W, H, k, u) {
+  const O = p.qTema === 'oscuro', oro = O ? '#f2c037' : '#d99a00', hist = esHistoria(), reel = aspecto.formato === '9:16', M = 62 * u, an = W - 2 * M;
+  const arriba = (hist ? HISTORIA.arriba + 10 : reel ? REEL.arriba : 0) * u, fin = H - (hist ? HISTORIA.abajo + 80 : reel ? REEL.abajo + 90 : 140) * u;
+  ctx.save(); ctx.shadowColor = 'transparent'; ctx.globalAlpha = 1; ctx.fillStyle = O ? '#111112' : '#ffffff'; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.lineCap = ctx.lineJoin = 'round'; LS = 0; conLS(1);
+  // Cabecera: volver, compartir y más opciones.
+  ctx.save(); ctx.translate(0, arriba); ctx.scale(u, u); ctx.strokeStyle = ctx.fillStyle = oro;
+  ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(82, 96); ctx.lineTo(62, 118); ctx.lineTo(82, 140); ctx.stroke(); ctx.font = F.in4(42); ctx.fillText('Notas', 102, 133);
+  ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(882, 108); ctx.lineTo(870, 108); ctx.lineTo(870, 148); ctx.lineTo(914, 148); ctx.lineTo(914, 108); ctx.lineTo(902, 108); ctx.moveTo(892, 128); ctx.lineTo(892, 84); ctx.moveTo(880, 96); ctx.lineTo(892, 84); ctx.lineTo(904, 96); ctx.stroke();
+  ctx.beginPath(); ctx.arc(992, 118, 25, 0, 7); ctx.stroke(); for (const d of [-11, 0, 11]) { ctx.beginPath(); ctx.arc(992 + d, 118, 3.4, 0, 7); ctx.fill(); }
+  ctx.restore();
+  const fecha = p.qFecha === 'no' ? '' : p.qFecha === 'propia' ? p.rotulo.trim() : fechaNota();
+  if (fecha) {
+    let t = 29 * u; ctx.font = F.in4(t); const cabe = an / ctx.measureText(fecha).width; if (cabe < 1) ctx.font = F.in4(t *= cabe);
+    ctx.textAlign = 'center'; ctx.fillStyle = O ? '#8e8e93' : '#8a8a8e'; ctx.fillText(fecha, W / 2, arriba + 232 * u); ctx.textAlign = 'left';
+    if (p.qFecha === 'propia') { const w = ctx.measureText(fecha).width; zt.push({ campo: 'rotulo', x: W / 2 - w / 2 - 24, y: arriba + 190 * u, w: w + 48, h: 62 * u }); }
+  }
+  // El título y los párrafos. Un salto de línea baja de renglón; una línea en blanco separa párrafos.
+  const titulo = p.t1.replace(/\*/g, '').trim(), parrafos = p.cuerpo.replace(/==/g, '*').trim().split('\n').map(l => l.trim()), y0 = arriba + (fecha ? 330 : 262) * u;
+  let b;
+  for (let e = 1; e >= .45; e -= .03) {
+    const tT = 66 * u * k * e, tC = 47 * u * k * e; let y = y0;
+    LS = -.024; const lT = titulo ? componer(titulo, an, F.negra, F.negra, tT) : [];
+    LS = -.0085; const lC = [];
+    y += lT.length ? lT.length * tT * 1.18 + tT * .3 : 0;
+    const yC = y; let hueco = false;
+    if (parrafos.some(Boolean)) for (const l of parrafos) {
+      if (!l) { hueco = true; continue; }
+      if (lC.length) y += tC * (hueco ? .77 : .12); hueco = false;
+      for (const r of componer(l, an, F.in4, F.in6, tC)) { lC.push({ ...r, y }); y += tC * 1.383; }
+    }
+    b = { tT, tC, lT, lC, yC, fin: y };
+    if (y <= fin && [...lT, ...lC].every(l => l.w <= an + 1)) break;
+  }
+  LS = -.024; conLS(b.tT); ctx.font = F.negra(b.tT); ctx.fillStyle = O ? '#ffffff' : '#111111';
+  b.lT.forEach((l, i) => { let x = M; for (const tk of l.tk) { x += tk.s; ctx.fillText(tk.p, x, y0 + i * b.tT * 1.18); x += tk.w; } });
+  if (b.lT.length) zt.push({ campo: 't1', x: M - 24, y: y0 - b.tT, w: an + 48, h: b.lT.length * b.tT * 1.18 + b.tT * .3 });
+  LS = -.0085; conLS(b.tC);
+  for (const l of b.lC) {
+    // Primero el amarillo, de la primera a la última palabra resaltada seguida; encima, las letras.
+    let x = M, desde = null; const tramos = [];
+    for (const tk of l.tk) { x += tk.s; if (tk.e) { if (desde === null) desde = x; } else if (desde !== null) { tramos.push([desde, x - tk.s]); desde = null; } x += tk.w; }
+    if (desde !== null) tramos.push([desde, x]);
+    ctx.fillStyle = O ? 'rgba(242,192,55,.28)' : 'rgba(255,214,70,.6)'; for (const [a, z] of tramos) ctx.fillRect(a - 6 * u, l.y - b.tC * .98, z - a + 12 * u, b.tC * 1.3);
+    ctx.fillStyle = O ? '#f4f4f4' : '#161616'; x = M; for (const tk of l.tk) { x += tk.s; ctx.font = (tk.e ? F.in6 : F.in4)(b.tC); ctx.fillText(tk.p, x, l.y); x += tk.w; }
+  }
+  if (b.lC.length) { zt.push({ campo: 'cuerpo', x: M - 24, y: b.yC - b.tC, w: an + 48, h: b.fin - b.yC }); const y = b.fin + b.tC * .77; if (y + 12 * u < fin + 30 * u) { ctx.fillStyle = oro; ctx.fillRect(M, y - b.tC * .98, 4 * u, b.tC * 1.23); } }
+  LS = 0; conLS(1);
+  const firma = textoFirma(); if (firma) firmaCartel(W, H, u, { texto: firma, x: W / 2, y: hist ? fin + 50 * u : H - 58 * u, alin: 'center', fuente: F.negra, t: Math.round(24 * u * TAMANOS[aspecto.firmaTam]), color: O ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.6)' });
+  ctx.restore(); return [];
+}
 function economica(p, W, H, paraGuardar, k, u) {
   const claro = p.eFondo === 'claro', TINTA = '#11110f', PAPEL = '#f1ede2', texto = claro ? TINTA : PAPEL, hist = esHistoria(), color = hist && !claro && p.eColor === 'rojo' ? '#f0472f' : eColor(p), piso = hist ? 290 * u : 0; // en una historia todo sube por encima de lo que tapa Instagram
   let x = (hist ? 72 : 57) * u;
@@ -2319,7 +2404,7 @@ function dibujar(modo = 'vista', p = pag()) {
   if (modo === 'vista') {
     celdas = rects; zonasTexto = zt;
     // Sale mientras la página no tiene foto, o con la herramienta Texto abierta: una página solo de foto no la lleva encima.
-    if (!CAMPOS.some(c => (p[c] || '').trim()) && (!p.fotos.some(Boolean) || herramienta === 'texto')) pistaTexto(p, W, H);
+    if (!camposDe(p).some(([c]) => (p[c] || '').trim()) && (!total(p) || !p.fotos.some(Boolean) || herramienta === 'texto')) pistaTexto(p, W, H);
     if (contexto === 'foto' && rects[elegida]) {
       const r = rects[elegida];
       ctx.strokeStyle = COLORES.Dorado[0]; ctx.lineWidth = 8; ctx.strokeRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
@@ -2436,7 +2521,8 @@ function opciones(idCaja, leer, escribir, lista, pintar) {
     b.addEventListener('click', () => { escribir(valor); refrescar(); });
     caja.appendChild(b);
   }
-  grupos.push(() => caja.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.valor === leer())));
+  const guardadas = ARCHIVO[idCaja] || [];
+  grupos.push(() => { const v = leer(); caja.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.valor === v); if (guardadas.length) b.hidden = guardadas.includes(b.dataset.valor) && b.dataset.valor !== v && prefs.archivo !== 'si'; }); });
 }
 const pintarColor = (b, valor) => {
   b.className = 'color';
@@ -2467,7 +2553,9 @@ const iguales = lista => lista.map(x => [x, x]);
 function pasarTexto(p, de, a) {
   if ((de === 'interior') === (a === 'interior')) return;
   for (const [desde, hacia] of a === 'interior' ? [['t1', 'cuerpo'], ['t2', 'pastilla']] : [['cuerpo', 't1'], ['pastilla', 't2']])
-    if (p[desde].trim() && !EJEMPLOS.has(p[desde])) p[hacia] = p[desde];
+    if (p[desde].trim() && !EJEMPLOS.has(p[desde]))
+      // El texto largo de una nota, una revista… no se pierde: va debajo del titular.
+      p[hacia] = hacia === 'cuerpo' && de === 'cartel' && p.cuerpo.trim() && !EJEMPLOS.has(p.cuerpo) ? p[desde] + '\n\n' + p.cuerpo : p[desde];
   if (a === 'cartel') p.cuerpo = '';
 }
 const ponerLook = (v, p = pag()) => {
@@ -2482,6 +2570,9 @@ const ponerLook = (v, p = pag()) => {
 const liso = s => s.replace(/\*/g, '').replace(/\s+\/\s+/g, ' ');
 function ponerEstilo(p, clave) {
   const de = p.estilo, a = LOOKS[clave] ? 'cartel' : clave;
+  // La nota tiene título y texto, como la página de texto: entre las dos, el texto largo sigue siendo el texto y la frase resaltada va en amarillo.
+  const aNota = clave === 'nota' && de === 'interior', deNota = de === 'cartel' && p.look === 'nota' && a === 'interior';
+  const largo = aNota ? [EJEMPLOS.has(p.cuerpo) ? '' : p.cuerpo.trim(), p.pastilla.trim() && !EJEMPLOS.has(p.pastilla) && `*${p.pastilla.trim()}*`].filter(Boolean).join('\n\n') : deNota ? [p.t1, ...p.cuerpo.split(/\n\s*\n/).filter(t => !p.pastilla.trim() || t.trim() !== `*${p.pastilla.trim()}*`)].map(t => t.replace(/\*|==/g, '').trim()).filter(Boolean).join('\n\n') : '';
   if (de !== a) {
     // Las marcas de «foto con texto encima» (*destacado* y « / » para saltar de línea) no valen en portada ni en texto: al salir se quitan
     // y se guarda el original, que vuelve al regresar si no se ha escrito otra cosa. Así se puede ir probando estilos sin perder nada.
@@ -2494,17 +2585,17 @@ function ponerEstilo(p, clave) {
     }
   }
   if (a === 'cartel' && p.look !== clave) ponerLook(clave, p);
+  if (aNota) { p.t1 = p.t2 = ''; p.cuerpo = largo; } else if (deNota && largo) p.cuerpo = largo;
 }
 // En sportsillustratedfc hay una sola frase y las líneas se eligen en «Palabras»: lo que hubiera en la segunda casilla se une con un corte.
 function unirLineas(p) {
   if (p.estilo !== 'cartel' || !conPalabras(p.look) || !p.t2.trim()) return;
   // En footballasabusiness, la segunda casilla era el remate en color.
   if (p.look === 'economica') { const t2 = p.t2.replace(/\*/g, '').trim(); p.t2Antes = p.t1.trim() ? t2 : ''; p.t1 = [p.t1.trim(), t2 && `*${t2}*`].filter(Boolean).join(' / '); p.t2 = ''; return; }
-  if (p.cuerpo.trim()) return;
   p.t2Antes = p.t1.trim() ? p.t2.trim() : ''; p.t1 = [p.t1.trim(), p.t2.trim()].filter(Boolean).join(' / '); p.t2 = '';
 }
 // Nombres propios de cada estilo (propuesta del 27/12/2026). Debajo sigue saliendo la cuenta de la que viene, con su número.
-const NOMBRE_LOOK = { dostonos: 'Tonos', fn3: 'Fina redonda', fn4: 'Geométrica', fn2: 'Ancha', fn5: 'Remates finos', minimo: 'Mínimo', si4: 'Rótulo', si2: 'Fina y gruesa', reportaje: 'Reportaje', revista: 'Revista', economica: 'Dos colores', noticia: 'Noticia' };
+const NOMBRE_LOOK = { dostonos: 'Tonos', fn3: 'Fina redonda', fn4: 'Geométrica', fn2: 'Ancha', fn5: 'Remates finos', minimo: 'Mínimo', si4: 'Rótulo', si2: 'Fina y gruesa', reportaje: 'Reportaje', revista: 'Revista', economica: 'Dos colores', noticia: 'Noticia', nota: 'Nota del móvil' };
 const ESTILOS = [
   { clave: 'portada', nombre: 'Portada', de: 'fotos y titular', ayuda: 'Una o varias fotos con una franja negra y el titular en color. Cuántas fotos y cómo se reparten se elige en Foto.' },
   { clave: 'interior', nombre: 'Texto', de: 'madr7dismo', ayuda: 'Página blanca o negra con texto, una frase resaltada y, si quieres, fotos arriba.' },
@@ -2614,6 +2705,10 @@ for (const [id, marca] of [['eNada', () => false], ['eRemate', (i, n) => i >= n 
     for (const l of lineas) for (const tk of l) tk.e = marca(i++, n);
     p.t1 = aTexto(lineas.map(l => l.reduce((a, tk) => { tk.j && a.length ? a[a.length - 1].push(tk) : a.push([tk]); return a; }, []))); refrescar();
   });
+// Nota del móvil
+opciones('qFecha', () => pag().qFecha, v => { pag().qFecha = v; if (v === 'propia') setTimeout(() => editar('rotulo'), 0); }, Object.entries(Q_FECHA));
+opciones('qTema', ...dePagina('qTema'), Object.entries(Q_TEMA));
+grupos.push(() => { $('qTema').hidden = [...$('qTema').children].filter(b => !b.hidden).length < 2; });
 // Noticia
 opciones('nEti', () => pag().nEti, v => { pag().nEti = v; if (v === 'propia') setTimeout(() => editar('rotulo'), 0); }, Object.entries(N_ETIS));
 for (const k of ['nLetra', 'nAlin', 'nFoto', 'nAlto', 'nVelo']) opciones(k, ...dePagina(k), Object.entries(N_LISTAS[k]));
@@ -2709,7 +2804,7 @@ grupos.push(() => document.querySelectorAll('#panel button[data-campo]').forEach
 
 // Preferencias
 const dePref = k => [() => prefs[k], v => { prefs[k] = v; if (k === 'ayudas') verAyuda = false; aplicarPrefs(); }];
-for (const [id, k] of [['pTema', 'tema'], ['pTamano', 'tamano'], ['pRotulos', 'rotulos'], ['pAyudas', 'ayudas'], ['pAnim', 'animaciones'], ['pVibrar', 'vibrar'], ['pAlAbrir', 'alAbrir'], ['pPagina', 'paginaNueva'], ['pGuias', 'guias'], ['pCalidad', 'calidad']])
+for (const [id, k] of [['pTema', 'tema'], ['pTamano', 'tamano'], ['pRotulos', 'rotulos'], ['pAyudas', 'ayudas'], ['pAnim', 'animaciones'], ['pVibrar', 'vibrar'], ['pAlAbrir', 'alAbrir'], ['pPagina', 'paginaNueva'], ['pGuias', 'guias'], ['pCalidad', 'calidad'], ['pArchivo', 'archivo']])
   opciones(id, ...dePref(k), Object.entries(PREFS[k]));
 opciones('pAcento', ...dePref('acento'), Object.entries(PREFS.acento), (b, valor, nombre) => { const i = document.createElement('i'); i.className = 'punto'; i.style.background = ACENTOS[valor]; b.append(i, nombre); });
 opciones('pModelo', ...dePref('modelo'), iguales(Object.keys(MODELOS)));
@@ -2826,9 +2921,9 @@ $('fotoFiltro').addEventListener('click', () => { contexto = 'pagina'; abrir('fi
 // De la herramienta abierta se enseña un grupo de opciones cada vez; si tiene varios, salen pestañas para pasar de uno a otro.
 function verPanel() {
   const estilo = pag().estilo, todos = [...document.querySelectorAll('#panel .grupo')];
-  // Con párrafo, la página 3 de sportsillustratedfc es una página de texto: la frase pasa a ser el pie y no se coloca ni se engorda.
-  const deTexto = estilo === 'cartel' && pag().look === 'reportaje' && !!pag().cuerpo.trim();
-  const vis = todos.filter(g => herramientaDe(g) === herramienta && (!g.dataset.firma || (g.dataset.firma === 'estilo') !== conPropia()) && !(deTexto && g.dataset.h === 'texto' && ['Líneas', 'Grosor', 'Altura'].includes(g.dataset.t)) && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gJugador' && pag().dibujo === 'no' && pag().tras === 'normal'));
+  // La nota del móvil no lleva foto ni se cambia de altura: de Foto y de Filtros solo sale su explicación.
+  const deNota = estilo === 'cartel' && pag().look === 'nota';
+  const vis = todos.filter(g => herramientaDe(g) === herramienta && (!g.dataset.firma || (g.dataset.firma === 'estilo') !== conPropia()) && !(deNota && !g.dataset.look && (g.dataset.h === 'fotos' || g.dataset.t === 'Altura')) && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gJugador' && pag().dibujo === 'no' && pag().tras === 'normal'));
   if (!vis.some(g => g.dataset.t === ficha)) ficha = vis[0] ? vis[0].dataset.t : '';
   todos.forEach(g => { g.hidden = !(vis.includes(g) && g.dataset.t === ficha); });
   const caja = $('fichas'), donde = caja.scrollLeft;
@@ -3113,6 +3208,7 @@ $('entera').addEventListener('click', () => { const f = pag().fotos[elegida]; if
 const imagenesDe = dt => [...((dt && dt.files) || [])].filter(a => a.type.startsWith('image/'));
 function ponerSueltas(a) {
   const p = pag();
+  if (p.estilo === 'cartel' && p.look === 'nota') { avisar('La nota del móvil no lleva foto. Cambia de estilo para ponerla.'); return; }
   if (!total(p)) p.plantilla = '1';
   const hayLibre = [...Array(total(p)).keys()].some(i => !p.fotos[i]);
   repartir(a, hayLibre && p.fotos[elegida] ? undefined : elegida);
@@ -3192,7 +3288,7 @@ lienzo.addEventListener('pointerdown', e => {
       if (pag().fotos[i] && contexto !== 'foto') { contexto = 'foto'; herramienta = ''; }
       refrescar();
     }
-  } else if (dedos.size === 2 && pag().fotos[elegida]) {
+  } else if (dedos.size === 2 && pag().fotos[elegida] && celdas[elegida]) {
     const [a, b] = [...dedos.values()];
     // Se apunta qué punto de la foto queda entre los dos dedos, para que al acercar ese punto no se mueva de su sitio.
     const f = pag().fotos[elegida], r = celdas[elegida], q = encuadre(f, r), m = centroDedos(a, b);
@@ -3390,7 +3486,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 28';
+const VERSION = '29/12/2026 · 29';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
@@ -3422,6 +3518,8 @@ function empezar(dato) {
   // «Empezar de cero»: si hace más de media hora del último cambio, no se recupera el carrusel anterior. Antes de eso sí,
   // porque el móvil a veces recarga la página al volver de otra aplicación y se perdería lo que se estaba haciendo.
   const deCero = prefs.alAbrir === 'nuevo' && Date.now() - (origen.cambio || 0) > 30 * 60000;
+  // Hasta la versión 28, Reportaje con párrafo era una página de texto: ahora es la nota del móvil, con la frase como título.
+  if (Array.isArray(origen.paginas) && !(origen.ver >= 29)) for (const p of origen.paginas) if (p && p.estilo === 'cartel' && p.look === 'reportaje' && typeof p.cuerpo === 'string' && p.cuerpo.trim()) p.look = 'nota';
   if (Array.isArray(origen.paginas) && !deCero) { paginas = origen.paginas.filter(p => p && typeof p === 'object').map(nueva); actual = origen.actual | 0; }
   sanear();
   $('firma').value = aspecto.firma;
