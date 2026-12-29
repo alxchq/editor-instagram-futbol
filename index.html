@@ -424,7 +424,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
 
     <div class="grupo" data-h="firma" data-t="Firma"><div class="fila" id="firmaTipo"></div><p class="fijo" id="ayudaTipoFirma"></p></div>
     <div class="grupo" data-h="firma" data-t="Sitio" data-firma="mia"><div class="fila" id="firmaSitio"></div><div class="fila"><button type="button" id="firmaVolver">Devolverla a su sitio</button></div><p id="ayudaSitioFirma"></p></div>
-    <div class="grupo" data-h="firma" data-t="Transparencia" data-firma="mia"><div class="fila" id="firmaPres"></div><p>«Normal» es la de siempre. Las sutiles dejan ver la foto a través; «Fuerte» no es transparente y lleva más sombra.</p></div>
+    <div class="grupo" data-h="firma" data-t="Transparencia" data-firma="mia"><div class="fila" id="firmaPres"></div><div class="fila"><span class="eti">Opacidad</span><input type="range" id="firmaOpa" min="20" max="100" step="5" value="90" aria-label="Opacidad de la firma"><output id="firmaOpaVer"></output></div><p>«Automática» es un 90 % en las publicaciones y un 55 % en las historias, más discreta. Con la barra la subes o la bajas a tu gusto.</p></div>
     <div class="grupo" data-h="firma" data-t="Color de letra" data-firma="mia"><div class="fila" id="firmaTinta"></div><p>«Automático» mira la foto debajo de la firma: blanca casi siempre y oscura si el fondo es claro, como una camiseta blanca.</p></div>
     <div class="grupo" data-h="firma" data-t="Detalle" data-firma="mia"><div class="fila" id="firmaDetalle"></div><p>Para piezas especiales: una raya a cada lado o el icono de Instagram delante.</p></div>
     <div class="grupo" data-h="firma" data-t="Vale para" data-firma="mia"><div class="fila" id="firmaVale"></div><p>Con «Solo esta página», el sitio, la transparencia, el color y el detalle que elijas aquí no cambian las demás.</p></div>
@@ -776,14 +776,15 @@ const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '',
                   // En «Foto con texto encima» el icono y el color van aparte: de entrada, como la cuenta de cada estilo (sin icono y con su color).
                   firmaIconoC: 'nada', firmaColorC: 'estilo',
-                  // La firma propia de la cuenta («Mi firma»), igual en todas las páginas. Con firmaTipo «estilo» sale la de cada estilo.
-                  firmaTipo: 'estilo', firmaSitio: 'abajo', firmaPres: 'normal', firmaTinta: 'auto', firmaDetalle: 'nada',
+                  // La firma propia de la cuenta («Mi firma»), igual en todas las páginas. Es la de entrada (Alex, 29/12/2026); con firmaTipo «estilo» sale la de la cuenta de cada estilo.
+                  firmaTipo: 'mia', firmaSitio: 'auto', firmaPres: 'auto', firmaTinta: 'auto', firmaDetalle: 'nada',
                   // El formato que había antes de empezar una historia, para volver a él con un modelo de publicación.
                   formatoAntes: '' };
-// Opciones de la firma propia. La presencia es la transparencia: alfa de la letra y, aparte, la de su sombra.
-const FP_LISTAS = { firmaSitio: { abajo: 'Abajo', texto: 'Bajo el texto', lado: 'De lado', esquina: 'En una esquina', no: 'Sin firma' }, firmaPres: { muysutil: 'Muy sutil', sutil: 'Sutil', normal: 'Normal', fuerte: 'Fuerte' },
+// Opciones de la firma propia. firmaPres es la opacidad: 'auto' o un tanto por ciento de 20 a 100, de 5 en 5.
+const FP_PRES = { auto: 'Automática', 45: 'Muy sutil', 65: 'Sutil', 90: 'Normal', 100: 'Fuerte' };
+const FP_LISTAS = { firmaSitio: { auto: 'Automático', abajo: 'Abajo', texto: 'Bajo el texto', lado: 'De lado', esquina: 'En una esquina', no: 'Sin firma' }, firmaPres: { auto: 1, ...Object.fromEntries(Array.from({ length: 17 }, (_, i) => [20 + i * 5, 1])) },
                     firmaTinta: { auto: 'Automático', blanca: 'Blanca', oscura: 'Oscura', dorada: 'Dorada' }, firmaDetalle: { nada: 'Nada', rayas: 'Dos rayas', icono: 'Icono' } };
-const FP_ALFA = { muysutil: .45, sutil: .65, normal: .9, fuerte: 1 };
+const FP_AUTO = { normal: 90, historia: 55 }; // en las historias, mucho más discreta (Alex, 29/12/2026)
 const VALIDOS = { interior: { bloque: 1, clasico: 1 }, formato: FORMATOS, color1: COLORES, color2: COLORES, letra: LETRAS, tam: TAMANOS, hueco: { Pegadas: 1, Separadas: 1 },
                   firmaDonde: { franja: 1, esquina: 1, no: 1 }, firmaIcono: { instagram: 1, foto: 1, nada: 1 }, firmaEstilo: { limpia: 1, borde: 1 }, firmaColor: COLORES, firmaTam: TAMANOS,
                   firmaIconoC: { instagram: 1, foto: 1, nada: 1 }, firmaColorC: { estilo: 1, ...COLORES },
@@ -850,11 +851,13 @@ function leerGuardado() {
     for (const k of Object.keys(aspecto)) if (typeof g[k] === 'string') aspecto[k] = g[k];
     // 26/12/2026: el arranque pasa a 3:4, que es lo que enseña la cuadrícula del perfil. Se aplica una sola vez a quien tenía 4:5 guardado.
     if (!localStorage.getItem('editor-arranque-34')) { aspecto.formato = '3:4'; localStorage.setItem('editor-arranque-34', '1'); }
+    // 29/12/2026: la firma propia pasa a ser la de entrada. Se aplica una sola vez a lo que ya estuviera guardado.
+    if (!localStorage.getItem('editor-firma-propia')) { aspecto.firmaTipo = 'mia'; aspecto.firmaSitio = aspecto.firmaPres = 'auto'; localStorage.setItem('editor-firma-propia', '1'); }
     return g;
   } catch (e) { return {}; }
 }
 function sanear() {
-  const base = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', firmaIconoC: 'nada', firmaColorC: 'estilo', firmaTipo: 'estilo', firmaSitio: 'abajo', firmaPres: 'normal', firmaTinta: 'auto', firmaDetalle: 'nada' };
+  const base = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', firmaIconoC: 'nada', firmaColorC: 'estilo', firmaTipo: 'mia', firmaSitio: 'auto', firmaPres: 'auto', firmaTinta: 'auto', firmaDetalle: 'nada' };
   for (const k of Object.keys(VALIDOS)) if (!VALIDOS[k][aspecto[k]]) aspecto[k] = base[k];
   for (const p of paginas) {
     if (!PLANTILLAS[p.plantilla]) p.plantilla = '1';
@@ -907,6 +910,7 @@ function sanear() {
     if (!E_SUB[p.eSub]) p.eSub = 'auto';
     if (!E_ROT[p.eRot]) p.eRot = 'desliza';
     for (const k of Object.keys(N_BASE)) if (!Object.hasOwn(N_LISTAS[k], p[k])) p[k] = N_BASE[k];
+    if (p.fSolo && !Object.hasOwn(FP_LISTAS.firmaPres, p.fSolo.firmaPres)) p.fSolo = { ...p.fSolo, firmaPres: { muysutil: '45', sutil: '65', fuerte: '100' }[p.fSolo.firmaPres] || 'auto' }; // nombres de la versión 26
     if (p.fSolo && (typeof p.fSolo !== 'object' || !Object.keys(FP_LISTAS).every(k => Object.hasOwn(FP_LISTAS[k], p.fSolo[k])))) delete p.fSolo;
     if (p.fMov && !(isFinite(p.fMov.dx) && isFinite(p.fMov.dy))) delete p.fMov;
     if (p.estilo === 'cartel') p.plantilla = '1';
@@ -986,7 +990,14 @@ const conPropia = () => aspecto.firmaTipo !== 'estilo';
 const textoFirma = () => conPropia() ? '' : aspecto.firma.trim();
 // Cada ajuste de la firma propia vale para todas las páginas, salvo en las que llevan los suyos (p.fSolo).
 const deFP = (p, k) => p.fSolo ? p.fSolo[k] : aspecto[k];
-const propiaAbajo = p => conPropia() && !!aspecto.firma.trim() && ['abajo', 'texto', 'esquina'].includes(deFP(p, 'firmaSitio'));
+// En automático: abajo en el centro y, si el estilo escribe abajo a la izquierda, en la esquina contraria para equilibrar.
+// Lo decide el estilo y no lo escrito, para que no salte al cambiar una palabra. En las historias, siempre abajo, alineada con el texto.
+const textoAbajoIzq = p => p.estilo === 'cartel' && (p.look === 'revista' ? p.jSitio === 'abajo' : p.look === 'economica' ? p.eFondo === 'claro' || !['arriba', 'medio'].includes(p.sitio)
+  : p.look === 'noticia' ? p.nAlin === 'izq' && !['arriba', 'medio'].includes(p.sitio) : p.look === 'reportaje' && !p.cuerpo.trim() && p.t1.trim() !== '');
+const sitioFP = p => { const s = deFP(p, 'firmaSitio'); return s !== 'auto' ? s : !esHistoria() && textoAbajoIzq(p) ? 'esquina' : 'abajo'; };
+const opacidadFP = p => { const o = deFP(p, 'firmaPres'); return o === 'auto' ? FP_AUTO[esHistoria() ? 'historia' : 'normal'] : +o; };
+const propiaAbajo = p => conPropia() && !!aspecto.firma.trim() && ['abajo', 'texto', 'esquina'].includes(sitioFP(p));
+
 // La firma de la cuenta (Alex, 29/12/2026): Inter 700 en mayúsculas, separación .14, con sombra. «mia» es el punto medio entre la que salía en futnoire
 // y viniivisuals (15 px, 80 %) y la de prueba (26 px, 95 %), que se guarda como «grande».
 const FP_TIPOS = { mia: { t: 20, alfa: 1, sombra: .5, borr: 8 }, grande: { t: 26, alfa: 1.055, sombra: .55, borr: 10 } };
@@ -1005,9 +1016,9 @@ function luzDebajo(x, y, w, h) {
 }
 let luzVista = null;
 function firmaPropia(p, W, H) {
-  const texto = aspecto.firma.trim().toUpperCase(), sitio = deFP(p, 'firmaSitio');
+  const texto = aspecto.firma.trim().toUpperCase(), sitio = sitioFP(p);
   if (!conPropia() || !texto || sitio === 'no') return;
-  const u = W / 1080, c = FP_TIPOS[aspecto.firmaTipo], t = c.t * u, det = deFP(p, 'firmaDetalle'), pres = deFP(p, 'firmaPres'), tinta = deFP(p, 'firmaTinta');
+  const u = W / 1080, c = FP_TIPOS[aspecto.firmaTipo], t = c.t * u, det = deFP(p, 'firmaDetalle'), pres = opacidadFP(p), tinta = deFP(p, 'firmaTinta');
   ctx.save(); ctx.shadowColor = 'transparent';
   LS = .14; conLS(t); ctx.font = F.negra(t);
   // Detrás de la última letra queda su separación: no cuenta para centrar.
@@ -1018,7 +1029,7 @@ function firmaPropia(p, W, H) {
   const pieEco = p.estilo === 'cartel' && p.look === 'economica' && !hist && !reel;
   // En una portada con la franja abajo va dentro de la franja, en el hueco que se le ha dejado bajo el texto.
   const enFranja = p.estilo === 'portada' && p.banda === 'abajo' && !!(p.t1.trim() || p.t2.trim()) && sitio !== 'lado';
-  const fila = H - (enFranja ? 42 : hist ? HISTORIA.abajo + 30 : reel ? REEL.abajo + 40 : pieEco ? p.eFondo === 'claro' ? 69 : 58 : 96) * u, m = (reel ? REEL.derecha + 20 : 70) * u;
+  const fila = H - (enFranja ? 42 : hist ? HISTORIA.abajo + 30 : reel ? REEL.abajo + 40 : pieEco ? p.eFondo === 'claro' ? 69 : 58 : 96) * u, m = (reel ? REEL.derecha + 20 : pieEco ? 62 : 70) * u;
   const textos = enFranja ? [] : zt.filter(z => z.campo !== 'firma'), ocupa = (cx, cy, w = todo, h = alto) => textos.some(z => z.x + 24 < cx + w / 2 + 16 * u && z.x + z.w - 24 > cx - w / 2 - 16 * u && z.y < cy + h / 2 + 6 * u && z.y + z.h > cy - h / 2 - 6 * u);
   let cx = W / 2, cy = fila, giro = false;
   const izq = m + todo / 2, der = W - m - todo / 2, tope = H - 34 * u;
@@ -1051,19 +1062,20 @@ function firmaPropia(p, W, H) {
   // Con el dedo arrastrando no se vuelve a mirar el fondo, que en el móvil es lento: se mira al soltar.
   if (!luzVista || !(dedos.size && movido)) luzVista = luzDebajo(cx - w / 2, cy - h / 2, w, h);
   const [luz0, luz1] = luzVista, oscura = tinta === 'oscura' || tinta === 'auto' && luz0 > FP_CLARO;
-  const alfa = Math.min(1, FP_ALFA[pres] * c.alfa), color = tinta === 'dorada' ? '#e6c15a' : oscura ? '#111111' : '#ffffff';
+  // Letra clara con parte del fondo claro (o al revés): cuánto contraste falta. En automático, además, la opacidad sube un poco para que se lea.
+  const falta = oscura ? Math.max(0, .55 - luz0) : Math.max(0, luz1 - .42), sube = deFP(p, 'firmaPres') === 'auto' ? Math.min(.25, falta) : 0;
+  const alfa = Math.min(1, pres / 100 * c.alfa + sube), color = tinta === 'dorada' ? '#e6c15a' : oscura ? '#111111' : '#ffffff';
   ctx.translate(cx, cy); if (giro) ctx.rotate(-Math.PI / 2);
   // La transparencia se aplica a la letra con su sombra: la sutil lleva también la sombra más floja.
   ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.shadowColor = oscura ? 'rgba(255,255,255,.5)' : `rgba(0,0,0,${pres === 'fuerte' ? .7 : c.sombra})`; ctx.shadowBlur = c.borr * u; ctx.shadowOffsetY = oscura ? 0 : u;
+  ctx.shadowColor = oscura ? 'rgba(255,255,255,.5)' : `rgba(0,0,0,${pres === 100 ? .7 : c.sombra})`; ctx.shadowBlur = c.borr * u; ctx.shadowOffsetY = oscura ? 0 : u;
   const x0 = -todo / 2, xt = x0 + (raya || ico) + sep;
   const pinta = (dx, a) => {
     ctx.globalAlpha = a; ctx.fillText(texto, xt + dx, t * .36);
     if (ico) iconoIg(x0 + dx, 0, ico, color, t * .11, t * .06, t * .075);
     if (raya) { const g = 1.6 * u * c.t / 20; ctx.globalAlpha = a * .7; ctx.fillStyle = color; ctx.fillRect(x0 + dx, -g / 2, raya, g); ctx.fillRect(-x0 - raya + dx, -g / 2, raya, g); }
   };
-  // Letra clara con parte del fondo claro (o al revés): se refuerza solo la sombra, pintada con las letras fuera del lienzo para no engordarlas.
-  const falta = oscura ? Math.max(0, .55 - luz0) : Math.max(0, luz1 - .42);
+  // Donde falta contraste se refuerza solo la sombra, pintada con las letras fuera del lienzo para no engordarlas.
   if (falta) {
     ctx.save(); ctx.shadowColor = oscura ? '#ffffff' : '#000000'; ctx.shadowBlur = 16 * u * c.t / 20;
     const lejos = W * 3; ctx.shadowOffsetX = giro ? 0 : lejos; ctx.shadowOffsetY = giro ? lejos : 0;
@@ -2654,14 +2666,18 @@ opciones('color1', ...deAspecto('color1'), iguales(Object.keys(COLORES)), pintar
 opciones('color2', ...deAspecto('color2'), iguales(['Blanco', 'Dorado', 'Naranja']), pintarColor);
 opciones('hueco', ...deAspecto('hueco'), iguales(['Pegadas', 'Separadas']));
 opciones('formato', ...deAspecto('formato'), [['3:4', 'Vertical 3:4'], ['4:5', 'Vertical 4:5'], ['1:1', 'Cuadrado'], ['9:16', 'Reel 9:16'], ['historia', 'Historia 9:16']]);
-opciones('firmaTipo', ...deAspecto('firmaTipo'), [['estilo', 'La de cada estilo'], ['mia', 'Mi firma'], ['grande', 'Mi firma, grande']]);
-for (const k of Object.keys(FP_LISTAS)) opciones(k, () => deFP(pag(), k), v => { const p = pag(); if (p.fSolo) p.fSolo = { ...p.fSolo, [k]: v }; else aspecto[k] = v; if (k === 'firmaSitio') { if (p.fSolo) delete p.fMov; else for (const q of paginas) if (!q.fSolo) delete q.fMov; } }, Object.entries(FP_LISTAS[k]));
+opciones('firmaTipo', ...deAspecto('firmaTipo'), [['mia', 'Mi firma'], ['grande', 'Mi firma, grande'], ['estilo', 'La de cada estilo']]);
+const ponerFP = (k, v) => { const p = pag(); if (p.fSolo) p.fSolo = { ...p.fSolo, [k]: v }; else aspecto[k] = v; };
+for (const k of Object.keys(FP_LISTAS)) opciones(k, () => deFP(pag(), k), v => { const p = pag(); ponerFP(k, v); if (k === 'firmaSitio') { if (p.fSolo) delete p.fMov; else for (const q of paginas) if (!q.fSolo) delete q.fMov; } }, k === 'firmaPres' ? ['auto', '45', '65', '90', '100'].map(v => [v, FP_PRES[v]]) : Object.entries(FP_LISTAS[k]));
+$('firmaOpa').addEventListener('input', e => { ponerFP('firmaPres', e.target.value); $('firmaOpaVer').textContent = e.target.value + ' %'; dibujar('vista'); });
+$('firmaOpa').addEventListener('change', () => refrescar());
 opciones('firmaVale', () => pag().fSolo ? 'esta' : 'todas', v => { const p = pag(); if (v === 'todas') delete p.fSolo; else if (!p.fSolo) p.fSolo = Object.fromEntries(Object.keys(FP_LISTAS).map(k => [k, aspecto[k]])); }, [['todas', 'Todas las páginas'], ['esta', 'Solo esta página']]);
 $('firmaVolver').addEventListener('click', () => { delete pag().fMov; refrescar(); });
 grupos.push(() => {
+  $('firmaOpa').value = opacidadFP(pag()); $('firmaOpaVer').textContent = opacidadFP(pag()) + ' %';
   $('firmaVolver').hidden = !pag().fMov; $('pFirmaDonde').hidden = conPropia();
   $('ayudaTipoFirma').textContent = conPropia() ? `Letra Inter negrita, en mayúsculas y separada, a ${FP_TIPOS[aspecto.firmaTipo].t} px sobre 1080, con sombra suave. Igual en todos los estilos.` : 'Cada estilo lleva la firma de su cuenta de referencia, con su letra y en su sitio.';
-  $('ayudaSitioFirma').textContent = { abajo: 'Centrada, o alineada con el texto que tenga justo encima. Va algo por encima del borde para que no se pueda recortar sin perder foto. Si hay un texto ahí, pasa a un lado.', texto: 'Pegada al texto, con su alineación. Es la que menos se recorta.', lado: 'En vertical, a media altura del borde derecho.', esquina: 'Abajo a la derecha; a la izquierda si hay texto.', no: 'Esta firma no sale.' }[deFP(pag(), 'firmaSitio')] + (deFP(pag(), 'firmaSitio') === 'no' ? '' : ' También puedes arrastrarla con el dedo: se mueve solo en esta página.');
+  $('ayudaSitioFirma').textContent = { auto: 'Abajo en el centro y, en los estilos con el texto abajo a la izquierda, en la esquina contraria.', abajo: 'Centrada, o alineada con el texto que tenga justo encima. Va algo por encima del borde para que no se pueda recortar sin perder foto. Si hay un texto ahí, pasa a un lado.', texto: 'Pegada al texto, con su alineación. Es la que menos se recorta.', lado: 'En vertical, a media altura del borde derecho.', esquina: 'Abajo a la derecha; a la izquierda si hay texto.', no: 'Esta firma no sale.' }[deFP(pag(), 'firmaSitio')] + (deFP(pag(), 'firmaSitio') === 'no' ? '' : ' También puedes arrastrarla con el dedo: se mueve solo en esta página.');
 });
 opciones('firmaDonde', ...deAspecto('firmaDonde'), [['franja', 'Con el texto'], ['esquina', 'En una esquina'], ['no', 'Sin firma']]);
 // El icono y el color de la firma se guardan aparte para «Foto con texto encima» (firmaIconoC, firmaColorC): ahí cada estilo trae los suyos.
@@ -2700,7 +2716,7 @@ opciones('pAcento', ...dePref('acento'), Object.entries(PREFS.acento), (b, valor
 opciones('pModelo', ...dePref('modelo'), iguales(Object.keys(MODELOS)));
 opciones('pFiltro', ...dePref('filtro'), [['estilo', 'El de cada estilo'], ...Object.entries(FILTROS).map(([c, f]) => [c, f.nombre])]);
 opciones('pFormato', ...deAspecto('formato'), [['3:4', 'Vertical 3:4'], ['4:5', 'Vertical 4:5'], ['1:1', 'Cuadrado'], ['9:16', 'Reel 9:16'], ['historia', 'Historia 9:16']]);
-opciones('pFirmaTipo', ...deAspecto('firmaTipo'), [['estilo', 'La de cada estilo'], ['mia', 'Mi firma'], ['grande', 'Mi firma, grande']]);
+opciones('pFirmaTipo', ...deAspecto('firmaTipo'), [['mia', 'Mi firma'], ['grande', 'Mi firma, grande'], ['estilo', 'La de cada estilo']]);
 opciones('pFirmaDonde', ...deAspecto('firmaDonde'), [['franja', 'En su sitio'], ['esquina', 'En una esquina'], ['no', 'Sin firma']]);
 for (const e of ESTILOS) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.valor = e.clave; b.textContent = e.nombre + ' · ' + e.de;
@@ -3375,7 +3391,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 26';
+const VERSION = '29/12/2026 · 27';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
