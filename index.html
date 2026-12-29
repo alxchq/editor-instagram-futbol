@@ -1081,7 +1081,7 @@ function firmaPropia(p, W, H) {
   const pieEco = p.estilo === 'cartel' && p.look === 'economica' && !hist && !reel;
   // En una portada con la franja abajo va dentro de la franja, en el hueco que se le ha dejado bajo el texto.
   const enFranja = p.estilo === 'portada' && p.banda === 'abajo' && !!(p.t1.trim() || p.t2.trim()) && sitio !== 'lado';
-  const fila = H - (enFranja ? 42 : hist ? HISTORIA.abajo + 30 : reel ? REEL.abajo + 40 : pieEco ? p.eFondo === 'claro' ? 69 : 58 : 96) * u, m = (reel ? REEL.derecha + 20 : pieEco ? 62 : 70) * u;
+  const fila = H - (enFranja ? 42 + (zonaAlta() ? zonaAlta().abajo : 0) : hist ? HISTORIA.abajo + 30 : reel ? REEL.abajo + 40 : pieEco ? p.eFondo === 'claro' ? 69 : 58 : 96) * u, m = (reel ? REEL.derecha + 20 : pieEco ? 62 : 70) * u;
   const textos = enFranja ? [] : zt.filter(z => z.campo !== 'firma'), ocupa = (cx, cy, w = todo, h = alto) => textos.some(z => z.x + 24 < cx + w / 2 + 16 * u && z.x + z.w - 24 > cx - w / 2 - 16 * u && z.y < cy + h / 2 + 6 * u && z.y + z.h > cy - h / 2 - 6 * u);
   let cx = W / 2, cy = fila, giro = false;
   const izq = (reel ? 72 * u : m) + todo / 2, der = W - m - todo / 2, tope = H - 34 * u;
@@ -1093,7 +1093,7 @@ function firmaPropia(p, W, H) {
   };
   const enFila = orden => { const x = orden.find(x => !ocupa(x, fila)); return x === undefined ? null : [x, fila]; };
   if (sitio === 'lado') {
-    giro = true; cy = H / 2; const d = W - 64 * u, i = 64 * u;
+    giro = true; cy = reel ? 700 * u : H / 2; /* en reel, por encima de los botones */ const d = W - 64 * u, i = 64 * u;
     cx = ocupa(d, cy, alto, todo) && !ocupa(i, cy, alto, todo) ? i : d;
   } else {
     // Si su sitio está ocupado por un texto prueba siempre en el mismo orden, para que no cambie sin motivo de una página a otra.
@@ -1575,7 +1575,9 @@ function pintarFotos(p, rects, paraGuardar, vacio) {
 }
 
 function portada(p, W, H, paraGuardar) {
-  const filas = PLANTILLAS[p.plantilla], ancho = W - 2 * MARGEN, k = TAMANOS[p.tam] || TAMANOS[aspecto.tam], kf = TAMANOS[aspecto.firmaTam];
+  // En reel e historia la franja deja libre lo que tapa Instagram arriba y abajo; en reel, abajo y en el centro, también los botones de la derecha.
+  const alta = zonaAlta(), libre = alta ? (p.banda === 'abajo' ? alta.abajo : p.banda === 'arriba' ? alta.arriba : 0) : 0;
+  const filas = PLANTILLAS[p.plantilla], ancho = alta && alta.reel && p.banda !== 'arriba' ? 2 * (REEL_X - W / 2) : W - 2 * MARGEN, k = TAMANOS[p.tam] || TAMANOS[aspecto.tam], kf = TAMANOS[aspecto.firmaTam];
   const firma = textoFirma(), enFranja = firma && aspecto.firmaDonde === 'franja', enEsquina = firma && aspecto.firmaDonde === 'esquina';
   const b1 = encajar(p.t1, 104 * k, 64 * k, 2, ancho, fuenteTitular);
   const b2 = encajar(p.t2, 60 * k, 42 * k, 3, ancho, fuenteTitular);
@@ -1586,7 +1588,7 @@ function portada(p, W, H, paraGuardar) {
   if (propiaAbajo(p) && p.banda === 'abajo' && bloques.length) bloques.push([{ t: FP_TIPOS[aspecto.firmaTipo].t, lineas: [''] }, null, 2.6, 'hueco']);
   let altoBanda = 0;
   for (const [b, , inter] of bloques) altoBanda += b.lineas.length * b.t * inter;
-  if (altoBanda) altoBanda = Math.round(altoBanda + 40);
+  if (altoBanda) altoBanda = Math.round(altoBanda + 40) + libre;
 
   let yBanda, zonas;
   if (p.banda === 'abajo') { yBanda = H - altoBanda; zonas = [[0, yBanda, filas]]; }
@@ -1609,7 +1611,7 @@ function portada(p, W, H, paraGuardar) {
     }
     ctx.fillStyle = '#000'; ctx.fillRect(0, yBanda, W, altoBanda);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let y = yBanda + 20;
+    let y = yBanda + 20 + (p.banda === 'arriba' ? libre : 0);
     for (const [b, colores, inter, campo] of bloques) {
       if (campo === 'hueco') continue;
       const esFirma = campo === 'firma';
@@ -1633,7 +1635,7 @@ function portada(p, W, H, paraGuardar) {
   if (enEsquina) {
     // Etiqueta pequeña en la esquina que queda lejos de la franja de texto.
     const t = Math.round(30 * kf), m = medirFirma(t), w = m.todo + t * 1.2, h = t * 1.9;
-    const x = W - w - 28, y = p.banda === 'abajo' ? 28 : H - h - 28;
+    const enBajo = p.banda !== 'abajo', x = (alta && alta.reel && enBajo ? REEL_X : W) - w - 28, y = enBajo ? H - h - 28 - (alta ? alta.abajo : 0) : 28 + (alta ? alta.arriba : 0);
     ctx.fillStyle = 'rgba(0,0,0,.55)'; redondeado(x, y, w, h, h / 2); ctx.fill();
     pintarFirma(x + t * .6, y + h / 2, t);
     zt.push({ campo: 'firma', x, y, w, h });
@@ -1642,7 +1644,7 @@ function portada(p, W, H, paraGuardar) {
 }
 
 function interior(p, W, H, paraGuardar) {
-  const filas = PLANTILLAS[p.plantilla], hayFotos = filas.length > 0, M = 72, ancho = W - 2 * M;
+  const filas = PLANTILLAS[p.plantilla], hayFotos = filas.length > 0, alta = zonaAlta(), M = alta && alta.reel && !hayFotos ? W - REEL_X : 72, ancho = W - 2 * M;
   const claro = p.fondo !== 'negro';
   ctx.fillStyle = claro ? '#ffffff' : '#000000'; ctx.fillRect(0, 0, W, H);
 
@@ -1657,16 +1659,16 @@ function interior(p, W, H, paraGuardar) {
   if (estrecha) frase = frase.toUpperCase();
   if (frase) { for (; tf > 26; tf -= 2) { ctx.font = fFrase(tf); if (ctx.measureText(frase).width <= anchoT - caja) break; } }
   const altoFrase = frase ? tf * (caja ? 2 : 1.5) : 0;
-  const altoMax = (hayFotos ? H * .46 : H - 2 * M - 80) - (frase ? altoFrase + sep : 0);
+  const altoMax = (hayFotos ? alta && alta.reel ? H * REEL.botonesDesde - alta.arriba : H * .46 : alta ? H - alta.arriba - alta.abajo - 200 : H - 2 * M - 80) - (frase ? altoFrase + sep : 0);
   const cuerpo = encajarParrafos(estrecha ? p.cuerpo.toUpperCase() : p.cuerpo, hayFotos ? (estrecha ? 72 : 50) : (estrecha ? 92 : 60), 28, anchoT, altoMax, fCuerpo, inter);
   const altoBloque = (cuerpo ? cuerpo.h : 0) + (frase ? altoFrase + (cuerpo ? sep : 0) : 0);
 
-  let y = hayFotos ? M : Math.round((H - altoBloque) / 2);
+  let y = hayFotos ? alta ? alta.arriba : M : Math.round((H + (alta ? alta.arriba - alta.abajo : 0) - altoBloque) / 2);
   const arribaFotos = altoBloque ? y + altoBloque + 56 : 0, y0 = y, xt = izq ? M + 40 : W / 2;
   const oro = (a, b) => degradado(claro ? ['#e6ad00', '#c98a00'] : COLORES.Dorado, a, b);
   ctx.textAlign = izq ? 'left' : 'center'; ctx.textBaseline = 'middle';
   if (izq && altoBloque) { ctx.fillStyle = oro(y0, y0 + altoBloque); ctx.fillRect(M, y0 + 6, 12, altoBloque - 12); }
-  if (v === 'bloque' && paginas.length > 1 && paginas.includes(p)) {
+  if (v === 'bloque' && !alta && paginas.length > 1 && paginas.includes(p)) {
     ctx.save(); ctx.font = fuenteTitular(30); ctx.textAlign = 'right'; ctx.fillStyle = claro ? '#9aa0aa' : '#7d838d';
     ctx.fillText(`${paginas.indexOf(p) + 1}/${paginas.length}`, W - 40, 40); ctx.restore();
   }
@@ -1706,10 +1708,11 @@ function interior(p, W, H, paraGuardar) {
     ctx.font = `700 ${t}px ${TEXTO}`; ctx.textBaseline = 'middle';
     const an = ctx.measureText(firma).width, conFoto = aspecto.firmaIcono === 'foto' && avatarImg, conPunto = aspecto.firmaIcono === 'instagram';
     const icono = conFoto ? t * 1.5 : conPunto ? t * .8 : 0, sep = icono ? t * .4 : 0;
+    const bajo = alta ? alta.abajo : 0, borde = alta && alta.reel ? REEL_X : W;
     if (hayFotos) {
       // Tarjeta blanca sobre la foto, centrada o en la esquina.
       const w = an + icono + sep + t * 1.6, h = t * 2.3;
-      const x = aspecto.firmaDonde === 'esquina' ? W - w - 32 : (W - w) / 2, yy = H - h - (aspecto.firmaDonde === 'esquina' ? 32 : 44);
+      const x = aspecto.firmaDonde === 'esquina' ? borde - w - 32 : (W - w) / 2, yy = H - bajo - h - (aspecto.firmaDonde === 'esquina' ? 32 : 44);
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
       ctx.fillStyle = '#ffffff'; redondeado(x, yy, w, h, h * .28); ctx.fill(); ctx.restore();
       const xi = x + t * .8, yc = yy + h / 2;
@@ -1717,7 +1720,7 @@ function interior(p, W, H, paraGuardar) {
       else if (conPunto) { ctx.fillStyle = degradado(COLORES.Dorado, yc - icono / 2, yc + icono / 2); ctx.beginPath(); ctx.arc(xi + icono / 2, yc, icono / 2, 0, 7); ctx.fill(); }
       ctx.fillStyle = '#111111'; ctx.textAlign = 'left'; ctx.fillText(firma, xi + icono + sep, yc + 2);
     } else {
-      const todo = an + icono + sep, x = aspecto.firmaDonde === 'esquina' ? W - todo - 56 : (W - todo) / 2, yc = H - 72;
+      const todo = an + icono + sep, x = aspecto.firmaDonde === 'esquina' ? borde - todo - 56 : (W - todo) / 2, yc = H - bajo - (alta ? 40 : 72);
       if (conFoto) circuloAvatar(x + icono / 2, yc, icono / 2);
       else if (conPunto) { ctx.fillStyle = degradado(COLORES.Dorado, yc - icono / 2, yc + icono / 2); ctx.beginPath(); ctx.arc(x + icono / 2, yc, icono / 2, 0, 7); ctx.fill(); }
       ctx.fillStyle = claro ? '#6b7079' : '#a9aeb7'; ctx.textAlign = 'left'; ctx.fillText(firma, x + icono + sep, yc + 2);
@@ -3583,7 +3586,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 31';
+const VERSION = '29/12/2026 · 32';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
