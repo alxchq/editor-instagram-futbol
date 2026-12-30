@@ -2392,7 +2392,7 @@ function noticia(p, W, H, paraGuardar, k, u) {
   const y0 = Math.min(H - 150 * u, Math.max(150 * u - alto, (p.sitio === 'arriba' ? cab : p.sitio === 'medio' ? (H - alto) / 2 : pie - alto) + mov.dy * W));
 
   // 2. La foto, en su hueco; se copia aparte para fundirla o ponerle marco sobre un fondo hecho con ella misma.
-  const f = p.fotos[0], parte = { alta: .677, media: .53, baja: .42 }[p.nAlto] * (historia ? 1 : 1.12);
+  const f = p.fotos[0], parte = { alta: .677, media: .53, baja: .42 }[p.nAlto] * (historia ? 1 : 1.12) + (esHistoria() ? .057 : 0); // en historia, 110 px más: lo que bajó el texto en la versión 36
   let r = { x: 0, y: 0, w: W, h: p.nFoto === 'entera' ? H : Math.round(H * parte) };
   if (p.nFoto === 'marco') {
     // El marco llena lo que deja libre el texto, por encima o por debajo de él, hasta el alto elegido.
@@ -2534,16 +2534,17 @@ function guiaReel(W, H) {
   ctx.stroke();
   ctx.restore();
 }
-// Lo que Instagram pone encima de una historia: arriba tu foto y tu nombre, abajo la casilla de responder. Aproximado, sin medir en el móvil de Alex:
-// es el margen que se suele recomendar (un 14 % arriba) y, abajo, donde acaba el texto en historias/plantilla.py.
-const HISTORIA = { arriba: 250, abajo: 330 };
+// Lo que Instagram pone encima de una historia: arriba tu foto y tu nombre, abajo la casilla de responder. Medido en el móvil de Alex (30/12/2026, 1080 × 2400):
+// arriba tapa 155 px (se dejan 250, lo que se suele recomendar) y abajo nada, porque la casilla de responder va fuera de la imagen. En un móvil de pantalla
+// 9:16 esa casilla sí queda encima y ocuparía unos 195 px (143 medidos más su aire; calculado, no visto): de ahí los 220. Hasta la versión 35 eran 330.
+const HISTORIA = { arriba: 250, abajo: 220 };
 function guiaHistoria(W, H) {
   const t = HISTORIA.arriba * H / 1920, b = H - HISTORIA.abajo * H / 1920;
   ctx.save(); ctx.fillStyle = 'rgba(40,150,255,.16)'; ctx.fillRect(0, 0, W, t); ctx.fillRect(0, b, W, H - b);
   ctx.strokeStyle = '#2896ff'; ctx.lineWidth = 4; ctx.setLineDash([6, 10]); ctx.beginPath(); ctx.moveTo(0, t); ctx.lineTo(W, t); ctx.moveTo(0, b); ctx.lineTo(W, b); ctx.stroke(); ctx.restore();
 }
 function avisoFormato() {
-  if (esHistoria()) { $('avisoFormato').textContent = '1080×1920, para subirla como historia. ' + (prefs.guias === 'no' ? 'Las guías están ocultas: se enseñan en Preferencias.' : 'Azul: donde Instagram pone tu nombre (arriba) y la casilla de responder (abajo). Es aproximado; mejor sin texto ahí. No sale en la imagen guardada.'); return; }
+  if (esHistoria()) { $('avisoFormato').textContent = '1080×1920, para subirla como historia. ' + (prefs.guias === 'no' ? 'Las guías están ocultas: se enseñan en Preferencias.' : 'Azul: donde Instagram pone tu nombre (arriba) y la casilla de responder (abajo: en los móviles alargados queda fuera de la imagen; en los más cortos, encima). Mejor sin texto ahí. No sale en la imagen guardada.'); return; }
   const [W, H] = FORMATOS[aspecto.formato], c = Math.round(recorteLado(W, H)), a = Math.round(recorteAlto(W, H));
   $('avisoFormato').textContent = prefs.guias === 'no' && (a || c) ? `${W}×${H}. Las guías de lo que Instagram corta o tapa están ocultas: se enseñan en Preferencias.` : a
     ? `${W}×${H}, para subirla como reel. Rojo: lo que no se ve en la cuadrícula del perfil (${a} px arriba y abajo). Azul: lo que Instagram tapa o corta al abrir el reel en el móvil (cabecera, nombre, pie, botones y bordes; medido en el móvil de Alex). Nada de esto sale en la imagen guardada.`
@@ -3590,7 +3591,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '29/12/2026 · 35';
+const VERSION = '30/12/2026 · 36';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
