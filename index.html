@@ -2487,6 +2487,7 @@ function dibujar(modo = 'vista', p = pag()) {
     }
     if (prefs.guias === 'si') guiaCuadricula(W, H);
   }
+  return rects;
 }
 // Página sin nada escrito: una pista sobre la imagen que abre la casilla al tocarla. Solo en la vista previa.
 function pistaTexto(p, W, H) {
@@ -3515,8 +3516,8 @@ $('crear').addEventListener('click', async () => {
   for (let i = 0; i < paginas.length; i++) {
     const p = paginas[i];
     vacios += [...Array(total(p)).keys()].filter(j => !p.fotos[j]).length;
-    dibujar('guardar', p);
-    if (p.fotos.some((f, j) => f && celdas[j] && (ampliada(f, celdas[j]) > AMPLIA_MAX || blanda(f, celdas[j])))) flojas.push(i + 1);
+    const huecos = dibujar('guardar', p);
+    if (p.fotos.some((f, j) => f && huecos[j] && (ampliada(f, huecos[j]) > AMPLIA_MAX || blanda(f, huecos[j])))) flojas.push(i + 1);
     const blob = await aBlob();
     if (!blob) { fallo = true; continue; }
     const figura = document.createElement('figure'), img = document.createElement('img'), boton = document.createElement('button');
