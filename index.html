@@ -609,7 +609,7 @@ const total = p => p.estilo === 'cartel' && p.look === 'nota' ? 0 : PLANTILLAS[p
 // (ver referencias-estilo/CONCLUSIONES.md, 27/12/2026). En los textos, lo que va entre *asteriscos* se destaca y « / » salta de línea.
 const CUENTAS = ['winthletic', 'futnoire', 'viniivisuals', 'sportsillustratedfc', 'jessicaellyseblack', 'footballasabusiness'];
 const LOOKS = {
-  dostonos: { cuenta: 'winthletic', n: 1, que: 'texto en tonos', c1: 'Línea 1', c2: 'Línea 2', c3: 'Línea 3', cuerpo: 'Línea 3 (opcional)', filtro: 'oscuro', t1: 'Línea 1', t2: 'Línea 2',
+  dostonos: { cuenta: 'winthletic', n: 1, que: 'texto en tonos', c1: 'Línea 1', c2: 'Línea 2', c3: 'Línea 3', cuerpo: 'Línea 3 (opcional)', filtro: 'contraste', t1: 'Línea 1', t2: 'Línea 2',
     ayuda: 'Una sola letra y hasta tres líneas. En la pestaña «Líneas» eliges para cada una el tono, el tamaño y el lado. Su regla: una sola parte manda en blanco y el resto se apaga. El cristal necesita una foto con luz o color detrás; sobre negro casi no se ve. Entre *asteriscos*, la palabra cambia de tono. Letra original: Helvetica gruesa y apretada (de pago). Aquí: Inter 900 apretada, o tu propio archivo de letra.' },
   fn3: { cuenta: 'futnoire', n: 1, que: 'fina de puntas redondas', c1: 'Título', c2: '2.ª línea', filtro: 'cine', t1: 'Título', t2: 'Segunda línea (opcional)',
     ayuda: 'La de Messi, «Third time.». Una línea fina con las puntas redondeadas, sin efecto. Entre *asteriscos*, más gruesa. Letra original sin identificar. Aquí: Montserrat fina con las puntas redondeadas.' },
@@ -716,6 +716,8 @@ const GRUESO = { fino: 18, medio: 42, gordo: 90 };
 const FILTROS = {
   ninguno: { nombre: 'Sin filtro', pasos: [] },
   oscuro: { nombre: 'Oscuro', pasos: [['auto', 1], ['sat', .2], ['mult', '#b9b9b9'], ['vin', .38], ['grano', .05]] },
+  // El de entrada en Tonos desde la versión 39 (Alex, 31/12/2026). «Oscuro» multiplica toda la foto por un gris, también los blancos, y la deja apagada; este deja la luz en el jugador y oscurece sombras y bordes.
+  contraste: { nombre: 'Contraste', pasos: [['auto', 1], ['claridad', .45], ['contraste', .4], ['sat', .1], ['vin', .5], ['grano', .05]] },
   // Medido en las páginas de viniivisuals: negro (10, 16, 20), sombras frías, piel natural, blanco (224, 234, 232), grano, y las líneas solo en el fondo.
   noche: { nombre: 'Noche con líneas', dibujo: 'circulos', tras: 'oscuro', pasos: [['auto', 1], ['contraste', .65], ['sat', .18], ['mult', '#dedcd3'], ['screen', '#0a1015'], ['vin', .4], ['grano', .09]] },
   // Medido en 279 páginas de futnoire: negro levantado a 25, luces altas (203), color apagado (.21) y un punto cálido. Los tonos medios bajan sin apagar las luces.
@@ -786,10 +788,10 @@ const MODELOS = {
   Cita: { nota: 'Lo que ha dicho alguien, en 2 fotos', paginas: [
     { estilo: 'portada', plantilla: '1+1', banda: 'centro', t1: 'Mourinho, sobre el partido', t2: '“Aquí va la frase entre comillas”' } ] },
   'Relato en dos tonos': { nota: 'Una frase por página: el gris plantea y el blanco remata', paginas: [
-    { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'Dudaron de él.', t2: 'El tiempo le dio la razón.' },
-    { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'Dijeron que no valía.', t2: 'Hoy nadie lo discute.' },
-    { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'rodeado', t2: 'pero nunca superado.', sep: 'normal', w: W_MODELOS['Palabra de fondo'].w },
-    { estilo: 'cartel', look: 'dostonos', filtro: 'oscuro', t1: 'esto ya es', t2: 'legado', sep: 'pegadas', w: W_MODELOS['Gigante transparente'].w } ] },
+    { estilo: 'cartel', look: 'dostonos', filtro: 'contraste', t1: 'Dudaron de él.', t2: 'El tiempo le dio la razón.' },
+    { estilo: 'cartel', look: 'dostonos', filtro: 'contraste', t1: 'Dijeron que no valía.', t2: 'Hoy nadie lo discute.' },
+    { estilo: 'cartel', look: 'dostonos', filtro: 'contraste', t1: 'rodeado', t2: 'pero nunca superado.', sep: 'normal', w: W_MODELOS['Palabra de fondo'].w },
+    { estilo: 'cartel', look: 'dostonos', filtro: 'contraste', t1: 'esto ya es', t2: 'legado', sep: 'pegadas', w: W_MODELOS['Gigante transparente'].w } ] },
   Homenaje: { nota: 'Foto teñida de azul y un título mínimo', paginas: [
     { estilo: 'cartel', look: 'minimo', filtro: 'noche', t1: 'hey jude' },
     { estilo: 'cartel', look: 'fn4', filtro: 'cine', t1: 'Una noche más.', t2: 'La de siempre.' } ] },
@@ -3702,7 +3704,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '31/12/2026 · 38';
+const VERSION = '31/12/2026 · 39';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
