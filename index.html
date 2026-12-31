@@ -108,7 +108,7 @@ button.icono { width: var(--alto); min-width: var(--alto); padding: 0; backgroun
 #panel { position: relative; }
 .fichas.sola { position: absolute; right: 8px; top: 6px; padding: 0; background: none; z-index: 2; }
 .fichas.sola .info { background: var(--alza); border-radius: 50%; }
-.fichas.sola ~ .grupo > .fila:first-child { padding-right: 48px; }
+.fichas.sola:not([hidden]) ~ .grupo > .fila:first-child { margin-right: 46px; padding-right: 0; } /* los botones pasan por debajo de la «i», no detrás de ella */
 .fila { display: flex; align-items: stretch; gap: 7px; overflow-x: auto; padding: 8px 12px; }
 .fila > * { flex: 0 0 auto; }
 .fila > button { font-size: 14px; }
@@ -116,6 +116,7 @@ button.icono { width: var(--alto); min-width: var(--alto); padding: 0; backgroun
 .fila + .fila { padding-top: 0; }
 .fila:empty { display: none; }
 .fila.reparto > button { flex: 1 1 0; min-width: 0; padding: 0 6px; }
+.fila.reparto > button[data-i] { flex-direction: column; gap: 3px; padding: 7px 4px; font-size: 13px; } /* cuatro en fila: el icono al lado no cabe */
 .grupo p.rotulo { padding: 8px 14px 0; font-weight: 600; color: var(--texto); font-size: 13px; }
 .fila.apretada { gap: 6px; padding-top: 6px; }
 .fila .suelta { display: contents; } .fila .suelta > * { flex: 0 0 auto; font-size: 14px; }
@@ -3103,7 +3104,7 @@ function camposDe(p) {
   return [['t1', l.c1], ...(l.t2 ? [['t2', l.c2]] : []), ...(l.cuerpo ? [['cuerpo', l.c3 || 'Párrafo']] : [])];
 }
 function editar(campo) {
-  campoActivo = campo; clearTimeout(relojEscribir);
+  campoActivo = campo; clearTimeout(relojEscribir); $('mensaje').hidden = true; // al escribir, el aviso taparía el texto; el de la foto vuelve a salir al crear
   if (['t1', 't2', 'cuerpo'].includes(campo)) lineaW = ['t1', 't2', 'cuerpo'].indexOf(campo);
   for (const c of ESCRIBIBLES) $(c).hidden = c !== campo;
   const delLook = pag().estilo === 'cartel' && LOOKS[pag().look][campo];
@@ -3508,13 +3509,14 @@ $('crear').addEventListener('click', async () => {
   clearTimeout(relojMinis);
   caja.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
   caja.textContent = ''; creadas = [];
-  let vacios = 0, fallo = false;
+  let vacios = 0, fallo = false; const flojas = [];
   const d = new Date(), dos = n => String(n).padStart(2, '0');
   const marca = `${d.getFullYear()}${dos(d.getMonth() + 1)}${dos(d.getDate())}-${dos(d.getHours())}${dos(d.getMinutes())}`;
   for (let i = 0; i < paginas.length; i++) {
     const p = paginas[i];
     vacios += [...Array(total(p)).keys()].filter(j => !p.fotos[j]).length;
     dibujar('guardar', p);
+    if (p.fotos.some((f, j) => f && celdas[j] && (ampliada(f, celdas[j]) > AMPLIA_MAX || blanda(f, celdas[j])))) flojas.push(i + 1);
     const blob = await aBlob();
     if (!blob) { fallo = true; continue; }
     const figura = document.createElement('figure'), img = document.createElement('img'), boton = document.createElement('button');
@@ -3532,6 +3534,7 @@ $('crear').addEventListener('click', async () => {
   if (fallo) avisos.push('Alguna imagen no se ha podido crear. Prueba con fotos más pequeñas.');
   if (vacios) avisos.push(`${vacios} hueco${vacios > 1 ? 's' : ''} sin foto: en la imagen sale${vacios > 1 ? 'n' : ''} vacío${vacios > 1 ? 's' : ''}.`);
   if (deEjemplo) avisos.push('Queda texto de ejemplo sin cambiar.');
+  if (flojas.length) avisos.push(paginas.length > 1 ? `Hay foto pequeña o poco nítida en la página ${flojas.join(', ').replace(/, (\d+)$/, ' y $1')}: mírala a tamaño real.` : 'La foto es pequeña o poco nítida: mírala a tamaño real antes de subirla.');
   caja.classList.toggle('varias', creadas.length > 1);
   abrirHoja('hoja');
   avisar(avisos.length ? 'Aviso: ' + avisos.join(' ') : '');
@@ -3591,7 +3594,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '30/12/2026 · 36';
+const VERSION = '31/12/2026 · 37';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
