@@ -166,6 +166,7 @@ input[type=range] { width: 100%; accent-color: var(--acento); height: 40px; }
 .herramientas .borrar { color: var(--aviso); }
 .herramientas .atras { flex: 0 0 auto; min-width: 44px; background: var(--alza); color: var(--texto); margin-right: 4px; }
 #barraFoto button { color: var(--texto); flex: 1 0 auto; min-width: 46px; padding: 4px 3px; }
+.otras button { padding: 3px; flex: 0 0 auto; } .otras canvas { display: block; width: 66px; height: 84px; border-radius: 8px; }
 html[data-rotulos=no] .herramientas button { min-height: 46px; }
 html[data-rotulos=no] .herramientas button span { display: none; }
 
@@ -275,6 +276,10 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
     <div class="grupo" data-h="fotos" data-t="Foto" data-solo="cartel">
       <div class="fila"><button type="button" id="fotoCartel" data-i="cambiar">Elegir o cambiar la foto</button><button type="button" class="pegar" data-i="pegar">Pegar</button></div>
       <p>La foto ocupa toda la imagen. Arrástrala para encuadrar y pellizca para acercar.</p>
+    </div>
+    <div class="grupo" id="gOtras" data-h="fotos" data-t="De otra página">
+      <div class="fila otras" id="otras"></div>
+      <p>Pone aquí una foto que ya usas en otra página, sin volver a buscarla.</p>
     </div>
     <div class="grupo" data-h="fotos" data-t="Filtro">
       <div class="fila" id="filtro"></div>
@@ -436,6 +441,9 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
       <p>Sube o baja el texto de esta página. «La del estilo» lo deja donde lo pone la cuenta de referencia. También puedes arrastrarlo con el dedo al hueco que deje la foto.</p>
     </div>
     <div class="grupo" data-h="texto" data-t="Tamaño" data-solo="portada cartel"><div class="fila" id="tam"></div></div>
+    <div class="grupo" data-h="texto" data-t="Tamaño" data-solo="cartel" data-look="fn2 fn3 fn4 fn5">
+      <div class="fila"><span class="eti">Agrandar</span><input type="range" id="fnTam" min="100" max="300" step="10" value="100" aria-label="Agrandar el texto"><output id="fnTamVer"></output></div>
+    </div>
     <div class="grupo" data-h="texto" data-t="Color titular" data-solo="portada"><div class="fila" id="color1"></div></div>
     <div class="grupo" data-h="texto" data-t="Color 2.ª línea" data-solo="portada"><div class="fila" id="color2"></div></div>
     <div class="grupo" data-h="texto" data-t="Estilo" data-solo="interior"><div class="fila" id="interior"></div></div>
@@ -534,7 +542,7 @@ a.boton { font-weight: 600; color: var(--texto); background: var(--alza); paddin
 
     <h3>Funcionamiento</h3>
     <div class="bloque">
-      <div class="ajuste"><h4>Al abrir el editor</h4><div class="fila" id="pAlAbrir"></div><p>«Empezar de cero» pone el modelo de partida si hace más de media hora del último cambio. Las fotos no se guardan nunca: al volver a abrir quedan los textos y los estilos, con los huecos de foto vacíos.</p></div>
+      <div class="ajuste"><h4>Al abrir el editor</h4><div class="fila" id="pAlAbrir"></div><p>«Empezar de cero» pone el modelo de partida si hace más de media hora del último cambio. Las fotos se guardan solo en este móvil y se borran al empezar otra pieza: al volver a abrir sigue todo como estaba.</p></div>
       <div class="ajuste"><h4>Modelo de partida</h4><div class="fila" id="pModelo"></div><p>El que se pone si eliges empezar siempre de cero, y el primero de la lista de «Nuevo».</p></div>
       <div class="ajuste"><h4>Al añadir una página</h4><div class="fila" id="pPagina"></div><p>«Como la anterior» copia el estilo, el filtro y los ajustes de la última página, sin su texto ni su foto. Después de una portada siempre va una página de texto.</p></div>
       <div class="ajuste"><h4>Filtro de las fotos</h4><div class="fila" id="pFiltro"></div><p>«El de cada estilo» pone el de su cuenta de referencia. Con uno fijo, todas las páginas nuevas y todos los cambios de estilo llevan ese, para que toda la cuenta tenga el mismo tono. En cada página se sigue pudiendo cambiar.</p></div>
@@ -798,7 +806,7 @@ const MODELOS = {
   'Nota del móvil': { nota: 'Tu opinión, como una nota del iPhone', paginas: [
     { estilo: 'cartel', look: 'nota', t1: 'Lo que pienso de esto', cuerpo: 'Aquí va tu opinión, escrita como la escribirías en el móvil.\n\n*Aquí la frase con la que quieres que se queden.*\n\nDespués, el motivo. Y para acabar, una pregunta a quien te lee.' } ] },
   'Historia · Noticia': { formato: 'historia', nota: 'Foto fundida, titular y un dato', paginas: [
-    { estilo: 'cartel', look: 'noticia', nEti: 'Oficial', t1: 'Aquí va la noticia en una frase', cuerpo: 'Y aquí el dato que la completa.' } ] },
+    { estilo: 'cartel', look: 'noticia', nEti: 'Noticia', t1: 'Aquí va la noticia en una frase', cuerpo: 'Y aquí el dato que la completa.' } ] },
   'Historia · Declaración': { formato: 'historia', nota: 'La frase entre comillas y quién la dice', paginas: [
     { estilo: 'cartel', look: 'noticia', nEti: 'Declaración', t1: '«La frase, tal como la dijo»', cuerpo: 'Quién lo ha dicho y dónde.' } ] },
   'Historia · Resultado': { formato: 'historia', nota: 'El marcador y lo más importante', paginas: [
@@ -819,7 +827,7 @@ const CAMPOS = ['t1', 't2', 'cuerpo', 'pastilla', 'rotulo'];
 const EJEMPLOS = new Set(Object.values(MODELOS).flatMap(m => m.paginas.flatMap(p => CAMPOS.map(c => p[c]).filter(Boolean))));
 
 /* ---------- Estado ---------- */
-// Aspecto y firma: se recuerdan entre visitas. Las fotos del carrusel no se guardan en ningún sitio.
+// Aspecto y firma: se recuerdan entre visitas. Las fotos del carrusel se guardan solo en este aparato, hasta empezar otra pieza.
 const aspecto = { interior: 'bloque', formato: '3:4', color1: 'Dorado', color2: 'Blanco', letra: 'Oswald', tam: 'Normal', hueco: 'Pegadas',
                   firma: '@alxchq', firmaDonde: 'franja', firmaIcono: 'instagram', firmaEstilo: 'limpia', firmaColor: 'Blanco', firmaTam: 'Normal', avatar: '',
                   // En «Foto con texto encima» el icono y el color van aparte: de entrada, como la cuenta de cada estilo (sin icono y con su color).
@@ -888,7 +896,7 @@ const filtroDe = look => filtroFijo() || LOOKS[look].filtro;
 let sombraW = null; // lienzo auxiliar para la sombra de winthletic
 let letraW = false; // letra cargada por Alex desde su móvil para winthletic; no sale de su aparato
 F.w = t => letraW ? `${t}px LetraPropia, "Inter", sans-serif` : `900 ${t}px "Inter", "Inter Tight", sans-serif`; // Inter 900 apretada: la gratuita que más se acerca a la Helvetica negra de winthletic (comparadas 26 letras el 27/12/2026)
-const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', fInt: 100, dFuerza: 100, ...efectoDe(d && d.filtro), sitio: 'auto', vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'no', letraSI: 'normal', fnLetra: 'gruesa', fnLuz: 'si', fnMay: 'no', siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', ...N_BASE, qTema: 'claro', qFecha: 'hoy', qColor: 'amarillo', qTit: 100, qTex: 100, rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
+const nueva = d => ({ estilo: 'interior', plantilla: '1', banda: 'centro', fondo: 'blanco', look: 'dostonos', filtro: 'ninguno', fInt: 100, dFuerza: 100, ...efectoDe(d && d.filtro), sitio: 'auto', vLetra: 'helv', vLetra2: 'helv', vTam: 'p', vMay: 'no', letraSI: 'normal', fnLetra: 'gruesa', fnLuz: 'si', fnMay: 'no', fnTam: 100, siGrosor: 'cuenta', siEsc: 'auto', eColor: 'rojo', eFondo: 'oscuro', eVelo: 'cuenta', eSub: 'auto', eRot: 'desliza', ...N_BASE, qTema: 'claro', qFecha: 'hoy', qColor: 'amarillo', qTit: 100, qTex: 100, rotulo: '', t1: '', t2: '', cuerpo: '', pastilla: '', ...d, fotos: [] });
 let paginas = [], actual = 0, elegida = 0, celdas = [], avatarImg = null;
 const pag = () => paginas[actual];
 
@@ -934,6 +942,7 @@ function sanear() {
     if (!FN_LETRA[p.fnLetra]) p.fnLetra = 'gruesa';
     if (!FN_LUZ[p.fnLuz]) p.fnLuz = FN_PROPIO[p.fnLetra].fnLuz;
     if (!FN_MAY[p.fnMay]) p.fnMay = FN_PROPIO[p.fnLetra].fnMay;
+    p.fnTam = Number.isFinite(p.fnTam) ? Math.min(300, Math.max(100, p.fnTam)) : 100;
     if (!LOOKS[p.look]) p.look = 'dostonos';
     if (Array.isArray(p.w)) p.w = p.w.map(o => o && W_VIEJOS[o.tono] ? { ...o, tono: W_VIEJOS[o.tono] } : o);
     if (!Array.isArray(p.w) || p.w.length !== 3 || !p.w.every(o => o && W_TONOS[o.tono] && W_TAMS[o.tam] && W_ALIN[o.alin])) p.w = W_DEF;
@@ -975,8 +984,10 @@ function sanear() {
 }
 // «cambio» es la hora del último cambio: al abrir se usa la copia más reciente, para que no vuelvan páginas ya borradas.
 let cambio = 0;
-const sinFotos = () => ({ paginas: paginas.map(({ fotos, ...resto }) => resto), actual, cambio, ver: 30 });
-function recordar() { cambio = Date.now(); try { localStorage.setItem('editor-publicaciones', JSON.stringify({ ...aspecto, ...sinFotos() })); } catch (e) {} }
+// De cada foto se apunta con qué clave está guardada en el aparato y cómo está encuadrada (guardarFotos). «fotosG» son las que aún se están leyendo al abrir.
+const apunteDe = f => f && f.clave ? { c: f.clave, m: clavesMascara.get(f.mascara), zoom: f.zoom, px: f.px, py: f.py, entera: f.entera, aire: f.aire } : null;
+const sinFotos = () => ({ paginas: paginas.map(({ fotos, fotosG, ...resto }) => ({ ...resto, fotosG: Array.from({ length: Math.max(fotos.length, (fotosG || []).length) }, (_, i) => apunteDe(fotos[i]) || (fotosG || [])[i] || null) })), actual, cambio, ver: 30 });
+function recordar() { guardarFotos(); cambio = Date.now(); try { localStorage.setItem('editor-publicaciones', JSON.stringify({ ...aspecto, ...sinFotos() })); } catch (e) {} }
 
 /* ---------- Texto ---------- */
 const fuenteTitular = t => LETRAS[aspecto.letra].replace('SIZE', Math.round(t)) + RESERVA;
@@ -1229,11 +1240,18 @@ function pintarAire(f, r, q) {
   const yT = huecoDe(f, r).y, alto = yT - r.y; if (alto < 1) return;
   // El relleno entra un poco en la foto y se deshace, para que no se note dónde acaba (se probó a reflejar la foto: el pelo salía dos veces).
   const m = borrosa(f), funde = Math.min(alto, r.h * .07), fila = Math.min(m.height - 1, Math.max(0, Math.floor((yT - q.y) / q.h * m.height)));
+  // Si el pelo toca el borde de la foto, su color subía como una mancha: lo que se aparta mucho del color normal de esa fila se acerca a él.
+  const linea = document.createElement('canvas'), z = linea.getContext('2d'); linea.width = m.width; linea.height = 1; z.drawImage(m, 0, fila, m.width, 1, 0, 0, m.width, 1);
+  const D = z.getImageData(0, 0, m.width, 1), v = D.data;
+  const medio = [0, 1, 2].map(k => Array.from({ length: m.width }, (_, i) => v[i * 4 + k]).sort((a, b) => a - b)[m.width >> 1]);
+  for (let i = 0; i < v.length; i += 4) { const lejos = Math.hypot(v[i] - medio[0], v[i + 1] - medio[1], v[i + 2] - medio[2]), e = Math.min(1, Math.max(0, 1 - (lejos - 20) / 30)); for (let k = 0; k < 3; k++) v[i + k] = medio[k] + (v[i + k] - medio[k]) * e; }
+  z.putImageData(D, 0, 0);
   prepararCapa({ w: r.w, h: alto + funde });
   lapiz.imageSmoothingEnabled = true; lapiz.imageSmoothingQuality = 'high';
-  lapiz.drawImage(m, 0, fila, m.width, 1, q.x - r.x, 0, q.w, capa.height);
+  lapiz.drawImage(linea, q.x - r.x, 0, q.w, capa.height);
   const s = lapiz.createLinearGradient(0, 0, 0, alto); s.addColorStop(0, 'rgba(0,0,0,.35)'); s.addColorStop(1, 'rgba(0,0,0,0)'); lapiz.fillStyle = s; lapiz.fillRect(0, 0, capa.width, alto);
-  const g = lapiz.createLinearGradient(0, alto, 0, alto + funde); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  const g = lapiz.createLinearGradient(0, alto + 2, 0, alto + funde); // 2 px enteros por debajo del borde: con la tarjeta gráfica, su primera fila sale a medias y se veía una raya
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   lapiz.globalCompositeOperation = 'destination-in'; lapiz.fillStyle = g; lapiz.fillRect(0, 0, capa.width, capa.height); lapiz.globalCompositeOperation = 'source-over';
   ctx.drawImage(capa, r.x, r.y);
 }
@@ -1321,6 +1339,18 @@ function fondoAntes(p, f, r, q, pintar) {
   lapiz.globalCompositeOperation = 'destination-out'; lapiz.drawImage(m, q.x - r.x, q.y - r.y, q.w, q.h);
   ctx.drawImage(capa, r.x, r.y, r.w, r.h); return true;
 }
+// Con un fondo claro, el borde del jugador lleva algo de ese color y al oscurecer el fondo quedaba un filo blanco: ahí la silueta se encoge un poco.
+const sinFilos = new WeakMap();
+function sinFilo(f, m) {
+  if (trazo) return m; if (sinFilos.has(m)) return sinFilos.get(m);
+  const w = m.width, h = m.height, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h;
+  x.drawImage(m, 0, 0); const a = x.getImageData(0, 0, w, h).data; x.globalCompositeOperation = 'copy'; x.drawImage(f.img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, A = (i, j) => i >= 0 && j >= 0 && i < w && j < h ? a[(j * w + i) * 4 + 3] : 0; let luz = 0, n = 0;
+  for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) if (A(i, j) < 20 && (A(i - 7, j) > 200 || A(i + 7, j) > 200 || A(i, j + 7) > 200)) { const k = (j * w + i) * 4; luz += d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11; n++; }
+  let fin = m;
+  if (n && luz / n > 130) { x.drawImage(m, 0, 0); x.globalCompositeOperation = 'destination-in'; for (const [i, j] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) x.drawImage(m, i, j); fin = c; }
+  sinFilos.set(m, fin); return fin;
+}
 // Lo que va después del color y antes del grano: el dibujo y el fondo más oscuro.
 function pintarLineas(p, f, r, q) {
   const fuerza = p.dibujo === 'no' ? 0 : Math.min(1, DIBUJO_FUERZA * p.dFuerza / 100), m = jugador(f), sombra = m ? TRAS_SOMBRA[p.tras] || 0 : 0;
@@ -1330,7 +1360,7 @@ function pintarLineas(p, f, r, q) {
   // En las páginas de viniivisuals el fondo queda además más oscuro que el jugador.
   if (sombra) { lapiz.globalAlpha = sombra; lapiz.fillStyle = '#04080c'; lapiz.fillRect(0, 0, capa.width, capa.height); }
   lapiz.globalAlpha = 1;
-  if (m) { lapiz.globalCompositeOperation = 'destination-out'; lapiz.drawImage(m, q.x - r.x, q.y - r.y, q.w, q.h); }
+  if (m) { lapiz.globalCompositeOperation = 'destination-out'; lapiz.drawImage(sombra ? sinFilo(f, m) : m, q.x - r.x, q.y - r.y, q.w, q.h); }
   ctx.globalAlpha = 1; ctx.drawImage(capa, r.x, r.y, r.w, r.h);
 }
 // Con el pincel en la mano se ve en verde lo que cuenta como jugador. No sale en la imagen guardada.
@@ -1860,7 +1890,7 @@ function encajarPegadas(filas, fuente, W, centro) {
     [...tk.p].forEach((ch, i, todo) => {
       const x = xx + ctx.measureText(todo.slice(0, i).join('')).width, m = ctx.measureText(ch), t = G.yc - m.actualBoundingBoxAscent, s = G.yc + m.actualBoundingBoxDescent;
       if (t < xTop - u * .06) { estorbos[0].push([(ch === 'd' ? x + m.width * .55 : x) - lado, x + m.width * (/[bhk]/.test(ch) ? .45 : 1) + lado]); techo = Math.min(techo, t); }
-      if (s > base + u * .06) { estorbos[1].push([x - lado, x + m.width + lado]); suelo = Math.max(suelo, s); }
+      if (s > base + u * .06) { estorbos[1].push([x - lado, x + m.width + lado, !/\p{L}/u.test(ch)]); suelo = Math.max(suelo, s); }
     });
     xx += tk.w;
   }
@@ -1868,7 +1898,7 @@ function encajarPegadas(filas, fuente, W, centro) {
     const a = G.x, b = G.x + G.l.w, w = f.l.w, alin = f.c.alin;
     if (alin === 'centro') { const x = centro - w / 2; return obs.some(o => x < o[1] && x + w > o[0]) ? null : { x }; }
     // La derecha es la izquierda vista en un espejo.
-    const d = alin === 'der', E = d ? obs.map(o => [-o[1], -o[0]]).reverse() : obs, ini = d ? -b : a, fin = d ? -a : b, tope = d ? -W * .96 : W * .04;
+    const d = alin === 'der', E = d ? obs.map(o => [-o[1], -o[0], o[2]]).reverse() : obs, ini = d ? -b : a, fin = d ? -a : b, tope = d ? -W * .96 : W * .04;
     let x0 = ini, resto = E;
     if (E.length && E[0][0] <= ini + u * .02) { x0 = E[0][1]; resto = E.slice(1); } // la palabra empieza por letra alta: se arranca detrás de ella
     const fino = resto.length ? resto[0][0] : fin + u * .1;
@@ -1877,7 +1907,8 @@ function encajarPegadas(filas, fuente, W, centro) {
     if (e >= .88) return { x: d ? -x0 - w * e : x0, e };
     if (resto === E && E.length && fino - w >= Math.max(tope, ini - u * .5)) return { x: d ? -fino : fino - w };
     // Partida en un solo punto, dejando que la letra alta pase entre dos palabras.
-    const pal = d ? [...f.l.tk].reverse() : f.l.tk; if (!resto.length || pal.some(t => t.j) || pal.length < 2) return null;
+    // Alrededor de un signo («¿», una coma) no se parte: la línea baja entera por debajo.
+    const pal = d ? [...f.l.tk].reverse() : f.l.tk; if (!resto.length || resto[0][2] || pal.some(t => t.j) || pal.length < 2) return null;
     fuente(f); const esp = ctx.measureText(' ').width, hasta = resto[1] ? resto[1][0] : fin + u * .1, ancho = l => l.reduce((s, t) => s + t.w, 0) + esp * (l.length - 1);
     let mejor = null;
     for (let n = 1; n < pal.length; n++) {
@@ -2072,17 +2103,19 @@ function cartel(p, W, H, paraGuardar) {
     const c = FN[look](p), [fN, fE] = c.f, luz = look === 'fn4' && p.fnLuz === 'si', may = c.may || (look === 'fn4' && p.fnMay === 'si');
     LS = c.ls; LSE = c.lsE ?? null; WS = c.ws;
     // En una historia se ve de lejos y más rápido: la letra crece y, en las dos finas, la segunda línea pasa a ser un texto pequeño debajo.
-    const t = c.t * u * k * (hist ? { fn3: 1.1, fn5: 1.3, fn2: 1.7, fn4: 1.7 }[look] : 1), an = bajo ? anCentro : W * .86, chica = hist && { fn3: F.mont5, fn5: F.news4 }[look];
+    const t = c.t * u * k * (hist ? { fn3: 1.1, fn5: 1.3, fn2: 1.7, fn4: 1.7 }[look] : 1) * p.fnTam / 100, an = bajo ? anCentro : W * .86, chica = hist && { fn3: F.mont5, fn5: F.news4 }[look];
     // Primero al tamaño exacto medido; si no cabe, encogiendo.
     const caja = (s, max) => { const l = componer(may ? s.trim().toUpperCase() : s.trim(), an, fN, fE, max); return !l.length ? null : l.length <= 4 && l.every(o => o.w <= an) ? { t: max, lineas: l } : encajarRico(s, max, t * .5, 4, an, fN, fE, may); };
     const b1 = caja(p.t1, t);
     let b2 = null; if (chica && b1) { LS = -.01; LSE = null; b2 = encajarRico(p.t2, t * (look === 'fn5' ? .54 : .46), t * .3, 4, an, chica, chica); LS = c.ls; LSE = c.lsE ?? null; } else b2 = caja(p.t2, b1 ? b1.t : t);
     // Del borde de arriba de las letras al último renglón, para colocarlo, moverlo y oscurecer debajo.
     const bs = [b1, b2].filter(Boolean), cab = bs.length ? bs[0].t * .78 : 0, altoT = bs.reduce((a, b) => a + b.lineas.length * b.t * c.inter, 0), anchoT = Math.max(0, ...bs.flatMap(b => b.lineas.map(l => l.w)));
-    let base = hist ? cab + (p.sitio === 'medio' ? H * .45 - altoT / 2 : p.sitio === 'abajo' ? suelo - altoT : libre) : c.base / 1440 * HT + DY;
+    let base = hist ? cab + (p.sitio === 'medio' ? H * .45 - altoT / 2 : p.sitio === 'abajo' ? suelo - altoT : libre) : c.base / 1440 * HT + DY + (cab && p.fnTam > 100 ? cab * (1 - 100 / p.fnTam) : 0);
     const caj = { x: (W - anchoT) / 2, y: base - cab, w: anchoT, h: altoT }, mv = bs.length ? arrastrado(p, caj, W, H, u) : { dx: 0, dy: 0 };
     base += mv.dy; caj.x += mv.dx; caj.y += mv.dy;
-    if (bs.length && (hist || mv.dx || mv.dy)) apoyo(caj, u, .5); else { ctx.shadowColor = 'rgba(0,0,0,.5)'; velo(0, H * .42, .5); ctx.shadowColor = 'transparent'; }
+    // En una publicación, el texto movido lleva la sombra pegada a las letras (pinta, más abajo): el óvalo se veía como una mancha.
+    const suelta = !hist && !!(mv.dx || mv.dy);
+    if (bs.length && hist) apoyo(caj, u, .5); else if (bs.length && !suelta && !DY) velo(0, H * .42, .5);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = ctx.lineCap = 'round';
     const pinta = lejos => {
       let y = base;
@@ -2103,6 +2136,7 @@ function cartel(p, W, H, paraGuardar) {
     };
     // La luz es un halo blanco pegado a las letras: medido, se apaga a unos 9 px. Se pinta solo el halo, con las letras fuera del lienzo, para no engordarlas.
     if (luz) { ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.55)'; ctx.shadowBlur = t * .3; ctx.shadowOffsetY = 0; ctx.shadowOffsetX = W * 3; pinta(W * 3); ctx.restore(); zt = zt.filter(z => z.campo !== 't1' && z.campo !== 't2'); }
+    if (suelta) { ctx.save(); ctx.shadowOffsetY = 0; ctx.shadowOffsetX = W * 3; for (const [a, b] of [[.75, 90], [.7, 45], [.5, 16]]) { ctx.shadowColor = `rgba(0,0,0,${a})`; ctx.shadowBlur = b * u; pinta(W * 3); } ctx.restore(); zt = zt.filter(z => z.campo !== 't1' && z.campo !== 't2'); }
     pinta(0);
     LSE = null; WS = 1; LS = .14;
     if (hist && bs.length) marca(firma.toUpperCase(), caj.x + caj.w / 2, caj.y + caj.h + (chica && b1 && b2 ? 58 : 40) * u, 'center', F.negra, 20 * u, 'rgba(255,255,255,.65)');
@@ -2832,7 +2866,7 @@ opciones('filtro', () => pag().filtro, v => ponerFiltro(pag(), v), Object.entrie
 opciones('dibujo', ...dePagina('dibujo'), Object.entries(DIBUJOS));
 opciones('tras', ...dePagina('tras'), Object.entries(TRAS));
 // Deslizadores de la página: mientras se mueve solo se redibuja; al soltar se refresca todo.
-for (const k of ['fInt', 'dFuerza', 'qTit', 'qTex']) {
+for (const k of ['fInt', 'dFuerza', 'qTit', 'qTex', 'fnTam']) {
   $(k).addEventListener('input', e => { pag()[k] = +e.target.value; $(k + 'Ver').textContent = e.target.value + ' %'; dibujar('vista'); if (k[0] === 'q') avisoNota(); });
   $(k).addEventListener('change', () => refrescar());
   grupos.push(() => { $(k).value = pag()[k]; $(k + 'Ver').textContent = pag()[k] + ' %'; });
@@ -2982,7 +3016,7 @@ function pintarMinis() {
 // Vale para todo: textos, fotos, encuadres, páginas borradas, modelo nuevo y aspecto. Los cambios muy seguidos (escribir, arrastrar) cuentan como uno.
 let historial = [], rehechos = [], ultima = null, ultimoApunte = 0;
 const copia = () => ({ aspecto: { ...aspecto }, paginas: paginas.map(p => ({ ...p, fotos: p.fotos.map(f => f && { ...f }) })), actual });
-const huella = c => JSON.stringify([c.aspecto, c.paginas], (k, v) => k === 'img' || k === 'mini' || k === 'nit' || k === 'mascara' ? undefined : v);
+const huella = c => JSON.stringify([c.aspecto, c.paginas], (k, v) => k === 'img' || k === 'mini' || k === 'nit' || k === 'mascara' || k === 'archivo' ? undefined : v);
 function apuntar() {
   const c = copia(), h = huella(c);
   if (ultima && h !== ultima.h) {
@@ -3008,7 +3042,7 @@ $('adelanteHist').addEventListener('click', () => volverA(rehechos.pop(), histor
 /* ---------- Herramientas ---------- */
 const HERRAMIENTAS = [['estilo', 'Estilo'], ['fotos', 'Foto'], ['texto', 'Texto'], ['filtro', 'Filtros'], ['firma', 'Firma'], ['formato', 'Formato'], ['pagina', 'Página']];
 // Los grupos de opciones de las fotos se reparten en dos herramientas: en Foto, las fotos y su reparto; en Filtros, todo lo que cambia cómo se ven.
-const DE_FOTO = ['Distribución', 'Foto', 'Separación'];
+const DE_FOTO = ['Distribución', 'Foto', 'De otra página', 'Separación'];
 const herramientaDe = g => g.dataset.h !== 'fotos' ? g.dataset.h : DE_FOTO.includes(g.dataset.t) ? 'fotos' : 'filtro';
 for (const [h, nombre] of HERRAMIENTAS) {
   const b = document.createElement('button');
@@ -3025,8 +3059,9 @@ $('fotoFiltro').addEventListener('click', () => { contexto = 'pagina'; abrir('fi
 function verPanel() {
   const estilo = pag().estilo, todos = [...document.querySelectorAll('#panel .grupo')];
   // La nota del móvil no lleva foto ni se cambia de altura: de Foto y de Filtros solo sale su explicación.
-  const deNota = estilo === 'cartel' && pag().look === 'nota';
-  const vis = todos.filter(g => herramientaDe(g) === herramienta && (!g.dataset.firma || (g.dataset.firma === 'estilo') !== conPropia()) && !(deNota && !g.dataset.look && (g.dataset.h === 'fotos' || g.dataset.t === 'Altura' || g.dataset.h === 'texto' && g.dataset.t === 'Tamaño')) && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gJugador' && pag().dibujo === 'no' && pag().tras === 'normal'));
+  const deNota = estilo === 'cartel' && pag().look === 'nota', otras = otrasFotos();
+  if (herramienta === 'fotos') verOtras(otras);
+  const vis = todos.filter(g => herramientaDe(g) === herramienta && (!g.dataset.firma || (g.dataset.firma === 'estilo') !== conPropia()) && !(g.id === 'gOtras' && !otras.length) && !(deNota && !g.dataset.look && (g.dataset.h === 'fotos' || g.dataset.t === 'Altura' || g.dataset.h === 'texto' && g.dataset.t === 'Tamaño')) && (!g.dataset.solo || g.dataset.solo.split(' ').includes(estilo)) && g.dataset.no !== estilo && (!g.dataset.look || g.dataset.look.split(' ').includes(pag().look)) && !(g.dataset.t === 'Altura' && estilo === 'cartel' && pag().look === 'economica' && pag().eFondo === 'claro') && !(g.id === 'gJugador' && pag().dibujo === 'no' && pag().tras === 'normal'));
   if (!vis.some(g => g.dataset.t === ficha)) ficha = vis[0] ? vis[0].dataset.t : '';
   todos.forEach(g => { g.hidden = !(vis.includes(g) && g.dataset.t === ficha); });
   const caja = $('fichas'), donde = caja.scrollLeft;
@@ -3209,6 +3244,49 @@ $('nuevo').addEventListener('click', () => {
   abrirHoja('hojaNuevo'); verModelos(esHistoria());
 });
 
+/* ---------- Fotos guardadas en el aparato ---------- */
+// El móvil recarga a veces la página al volver de otra aplicación. Las fotos de la pieza se guardan en este navegador (no salen de él) y vuelven con su encuadre
+// y con lo retocado del jugador. Al abrir se borran las que ya no usa ninguna página, si tienen más de un día: antes, puede estar abierta en otra pestaña.
+const bdFotos = () => new Promise((ok, no) => { const r = indexedDB.open('editor-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+let bdF = null; const almacen = async modo => (await (bdF = bdF || bdFotos())).transaction('f', modo).objectStore('f');
+const pedir = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const claveNueva = () => Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+const guardadas = new Set(), pendientes = new Set(), clavesMascara = new WeakMap();
+async function guardarUna(clave, blob) {
+  if (guardadas.has(clave) || pendientes.has(clave)) return;
+  pendientes.add(clave);
+  try { const b = await blob(); if (b) { await pedir((await almacen('readwrite')).put(b, clave)); guardadas.add(clave); } } catch (e) {} // sin sitio o sin permiso: se sigue como antes, sin guardarla
+  pendientes.delete(clave);
+}
+function guardarFotos() {
+  for (const p of paginas) for (const f of p.fotos) if (f && f.clave) {
+    guardarUna(f.clave, async () => f.archivo);
+    const m = f.mascara; if (!m || trazo) continue;
+    if (!clavesMascara.has(m)) clavesMascara.set(m, claveNueva());
+    guardarUna(clavesMascara.get(m), () => new Promise(ok => m.toBlob(ok, 'image/png')));
+  }
+}
+const todasGuardadas = () => paginas.every(p => p.fotos.every(f => !f || guardadas.has(f.clave)));
+async function traerFotos() {
+  const leidas = new Map(), leer = c => { if (!leidas.has(c)) leidas.set(c, (async () => { const b = await pedir((await almacen('readonly')).get(c)); return b ? cargar(b) : null; })().catch(() => null)); return leidas.get(c); };
+  let hay = false;
+  for (const p of paginas.filter(p => Array.isArray(p.fotosG))) {
+    for (const [i, g] of p.fotosG.entries()) {
+      if (!g || typeof g.c !== 'string') continue;
+      const de = await leer(g.c), m = typeof g.m === 'string' ? await leer(g.m) : null; if (!de || p.fotos[i]) continue;
+      const n = (v, min, max, d) => Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d;
+      const f = { ...de, clave: g.c, zoom: n(g.zoom, .1, 20, 1), px: n(g.px, 0, 1, .5), py: n(g.py, 0, 1, .5), aire: n(g.aire, 0, .4, 0), entera: g.entera === true };
+      guardadas.add(g.c);
+      if (m) { const c = document.createElement('canvas'); c.width = m.img.naturalWidth; c.height = m.img.naturalHeight; c.getContext('2d').drawImage(m.img, 0, 0); f.mascara = c; f.mv = ++serie; clavesMascara.set(c, g.m); guardadas.add(g.m); }
+      p.fotos[i] = f; hay = true;
+    }
+    delete p.fotosG;
+  }
+  if (hay) { ultima = null; refrescar(); } // que vuelvan no cuenta como un cambio que deshacer
+  const usa = new Set(paginas.flatMap(p => p.fotos.flatMap(f => f ? [f.clave, clavesMascara.get(f.mascara)] : [])));
+  try { const a = await almacen('readwrite'); for (const c of await pedir(a.getAllKeys())) if (!usa.has(c) && !(Date.now() - parseInt(c, 10) < 864e5)) a.delete(c); } catch (e) {}
+}
+
 /* ---------- Fotos ---------- */
 // Todos los botones que abren la galería pasan por aquí. Un doble toque pedía el selector dos veces, y en Android se pueden abrir los dos: al elegir la foto
 // en uno aparece el otro y hay que elegirla otra vez (aviso de Alex, 28/12/2026). El segundo toque se ignora hasta que se elige, se cancela
@@ -3227,7 +3305,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sele
 function cargar(archivo) {
   return new Promise((bien, mal) => {
     const img = new Image();
-    img.onload = () => bien({ img, zoom: 1, px: .5, py: .5, id: ++serie });
+    img.onload = () => bien({ img, archivo, clave: claveNueva(), zoom: 1, px: .5, py: .5, id: ++serie });
     img.onerror = () => mal(new Error('No se ha podido abrir ' + archivo.name));
     img.src = URL.createObjectURL(archivo);
   });
@@ -3306,6 +3384,27 @@ $('muchas').addEventListener('change', e => {
   if (!p.fotos.some(Boolean) && a.length !== total(p)) p.plantilla = plantillaPara(p, a.length);
   repartir(a);
 });
+// Las fotos que están en las demás páginas y no en esta, una vez cada una.
+function otrasFotos() {
+  const aqui = new Set(pag().fotos.filter(Boolean).map(f => f.img)), v = new Map();
+  for (const p of paginas) if (p !== pag()) for (const f of p.fotos) if (f && !aqui.has(f.img) && !v.has(f.img)) v.set(f.img, f);
+  return [...v.values()];
+}
+let otrasHuella = '';
+function verOtras(fotos) {
+  const h = fotos.map(f => f.clave).join(); if (h === otrasHuella) return; otrasHuella = h;
+  $('otras').replaceChildren(...fotos.map((f, i) => {
+    const b = document.createElement('button'), c = document.createElement('canvas'), e = Math.max(132 / f.img.naturalWidth, 168 / f.img.naturalHeight), w = f.img.naturalWidth * e, a = f.img.naturalHeight * e;
+    c.width = 132; c.height = 168; c.getContext('2d').drawImage(f.img, (132 - w) / 2, (168 - a) / 2, w, a);
+    b.type = 'button'; b.setAttribute('aria-label', 'Usar la foto ' + (i + 1) + ' de las otras páginas'); b.appendChild(c);
+    b.addEventListener('click', () => {
+      const p = pag(); if (!total(p)) p.plantilla = '1';
+      const libre = [...Array(total(p)).keys()].find(j => !p.fotos[j]), j = p.fotos[elegida] && libre !== undefined ? libre : elegida;
+      p.fotos[j] = { ...f, zoom: 1, px: .5, py: .5, aire: 0, entera: false, id: ++serie }; refrescar();
+    });
+    return b;
+  }));
+}
 $('varias').addEventListener('click', () => abrirFotos('muchas'));
 $('cambiar').addEventListener('click', () => abrirFotos('una'));
 $('fotoCartel').addEventListener('click', () => { elegida = 0; abrirFotos('una'); });
@@ -3595,7 +3694,7 @@ $('abrirIg').addEventListener('click', () => {
 
 /* ---------- Versión ---------- */
 // Se cambia en cada publicación. Sale abajo del todo, para saber qué versión está cargada.
-const VERSION = '31/12/2026 · 37';
+const VERSION = '31/12/2026 · 38';
 $('version').textContent = 'Editor de publicaciones · versión ' + VERSION;
 // En la copia web (fuera de Claude) el móvil puede quedarse con una versión vieja guardada. Al abrir y al volver a la aplicación
 // se mira la que hay publicada: si es otra y no hay fotos puestas ni eligiéndose, se carga sola; si las hay, sale un botón para no perder el trabajo.
@@ -3609,7 +3708,7 @@ if (!window.claude && location.protocol.startsWith('http')) {
       let intentada = null; try { intentada = sessionStorage.getItem('version-intentada'); } catch (e) {}
       if (intentada !== nueva && !esperandoFoto && !paginas.some(p => p.fotos.some(Boolean))) { try { sessionStorage.setItem('version-intentada', nueva); } catch (e) {} ir(); return; }
       const b = document.createElement('button');
-      b.type = 'button'; b.id = 'hayNueva'; b.textContent = 'Hay una versión nueva del editor. Toca para cargarla (las fotos puestas se pierden).';
+      b.type = 'button'; b.id = 'hayNueva'; b.textContent = 'Hay una versión nueva del editor. Toca para cargarla' + (todasGuardadas() ? ': tus fotos y textos siguen.' : ' (las fotos puestas se pierden).');
       b.addEventListener('click', ir);
       $('app').prepend(b);
     } catch (e) {}
@@ -3635,6 +3734,7 @@ function empezar(dato) {
   sanear();
   $('firma').value = aspecto.firma;
   refrescar(true);
+  traerFotos().catch(() => {});
   if (aspecto.avatar) ponerAvatar(aspecto.avatar);
   const letras = [...Object.values(LETRAS).map(l => l.replace('SIZE', 60)), `600 40px "Archivo"`, `700 40px "Archivo"`, ...Object.values(F).map(f => f(40))];
   Promise.all(letras.map(l => document.fonts?.load(l))).then(() => { galeriaHuella = ''; refrescar(); }).catch(() => {});
